@@ -1,25 +1,56 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { Analytics } from "@vercel/analytics/next";
+
+import "@/styles/system.css";
+import "@/styles/layout.css";
+import "@/styles/motion.css";
+import "@/styles/unime.css";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: "UniMe: a platform for university life",
   description:
-    "Explore UniMe’s proposed coding support, website and app development, IoT help, computer setup, IT tutoring and student tech marketplace.",
+    "Vote which campus IT services and student tech marketplace features UniMe launches first for Sri Lankan university students.",
   applicationName: "UniMe",
+  alternates: {
+    canonical: "/",
+  },
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
-    title: "UniMe: a platform for university life",
-    description: "In development for Sri Lankan university communities. Registration is not open yet.",
+    title: "UniMe — A platform for university life",
+    description:
+      "Vote which campus IT services and student tech marketplace features launch first (~3 min). For Sri Lankan university students.",
+    url: "/",
+    siteName: "UniMe",
     type: "website",
     locale: "en_LK",
+    images: [
+      {
+        url: "/share.png",
+        width: 1200,
+        height: 630,
+        alt: "UniMe — Campus pilot for Sri Lankan university students",
+      },
+    ],
   },
-  twitter: { card: "summary" },
+  twitter: {
+    card: "summary_large_image",
+    title: "UniMe — A platform for university life",
+    description:
+      "Vote which campus IT services and student tech marketplace features launch first (~3 min).",
+    images: ["/share.png"],
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fafcfb",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafcfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#081311" },
+  ],
   viewportFit: "cover",
 };
 
@@ -42,13 +73,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               "(function(){try{var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.dataset.tone=t;}catch(e){}})();",
           }}
         />
-        <link rel="stylesheet" href="/assets/system.css" />
-        <link rel="stylesheet" href="/assets/layout/layout.css" />
-        <link rel="stylesheet" href="/assets/motion/motion.css" />
-        <link rel="stylesheet" href="/unime.css?v=20" />
       </head>
       <body>
         {children}
+        <Analytics />
       </body>
     </html>
   );

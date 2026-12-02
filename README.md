@@ -4,7 +4,7 @@ A student platform for university communities in Sri Lanka, starting with IT sup
 
 UniMe is in early development. A student survey is helping identify common problems and choose which services to launch first.
 
-[Take the student survey](https://forms.gle/3QY4jTiZkqCAArmc9) · [Web development guide](web/README.md) · [Download the A4 survey poster](output/pdf/uni-me-survey-wall-poster-A4.pdf)
+[Live site](https://uni-me.vercel.app) · [Take the student survey](https://forms.gle/3QY4jTiZkqCAArmc9) · [Web development guide](web/README.md) · [Download the A4 survey poster](output/pdf/uni-me-survey-wall-poster-A4.pdf)
 
 ## Current status
 
@@ -28,16 +28,17 @@ The wider platform vision includes boarding, rentals, and other student services
 ## Site highlights
 
 - **Responsive UI & theme support:** light and dark mode toggle persisted in `localStorage`, defaulting to system preference.
-- **Motion & interaction:** GSAP (`ScrollTrigger`, `ScrollToPlugin`) animations, Lenis smooth scrolling on desktop fine pointers, interactive 3D hero visual, and scroll-spy navigation.
+- **Instant hero entrance & scroll motion:** 0ms CSS `@keyframes` hero entrance (zero hydration flash), GSAP (`ScrollTrigger`, `ScrollToPlugin`) scroll reveals, Lenis smooth scrolling on desktop fine pointers, interactive 3D hero visual, and scroll-spy navigation.
+- **Survey conversion flow:** primary voting CTAs across hero, navbar, service rows, footer, dismissible scroll dock (`SurveyDock`), and 1-tap campus sharing (`ShareButton` via Web Share API / WhatsApp).
+- **SEO & social sharing:** 1200×630 OpenGraph / Twitter preview card (`share.png`), `robots.txt`, `sitemap.xml`, and cookie-free Vercel Web Analytics.
 - **Accessibility & resilience:** respects `prefers-reduced-motion`, includes skip-to-content and keyboard navigation, and stays readable with JavaScript disabled.
-- **Static export:** builds cleanly to static HTML, CSS, and JS in `web/out/`.
 
 ## Tech stack
 
-- **Framework:** Next.js 16 (App Router, static export)
+- **Framework:** Next.js 16 (App Router, static export, bundled CSS)
 - **UI & language:** React 19, TypeScript 5
 - **Styling & typography:** Custom CSS design system and Geist fonts (`GeistSans`, `GeistMono`)
-- **Motion:** GSAP 3 and Lenis
+- **Motion & analytics:** GSAP 3, Lenis, and `@vercel/analytics`
 
 ## Run locally
 
@@ -85,15 +86,18 @@ The project has no `start` script because it uses static export; use `npm run de
 web/
   src/app/
     page.tsx              Landing page content and proposed services
-    layout.tsx            Metadata, Geist fonts, theme init, and stylesheets
+    layout.tsx            Metadata, OpenGraph, Geist fonts, bundled CSS, and Analytics
     icon.svg              Favicon
   src/components/
-    Navbar.tsx            Responsive header, mobile menu, and theme toggle
+    Navbar.tsx            Responsive header, mobile menu, theme toggle, and vote CTA
     HeroVisual.tsx        Interactive 3D hero visual and blueprint graphic
     GsapMotion.tsx        GSAP scroll triggers, Lenis smooth scroll, and motion
     FooterDirectory.tsx   Collapsible footer navigation groups
+    SurveyDock.tsx        Dismissible scroll survey dock
+    ShareButton.tsx       Native Web Share / WhatsApp share button
     Brand.tsx             Shared UniMe mark and wordmark
-  public/                 Stylesheets, vendored design assets, and static files
+  src/styles/             Bundled CSS stylesheets and third-party asset license
+  public/                 OpenGraph preview (share.png), robots.txt, and sitemap.xml
   next.config.ts          Next.js static export configuration
   .env.example            Public site URL configuration example
   README.md               Web development notes
@@ -110,4 +114,4 @@ The survey asks about students' current needs, existing alternatives, preferred 
 
 ## Third-party licenses
 
-Vendored design assets retain their [license](web/public/assets/LICENSE). Bundled font license files are included in [web/public/fonts/](web/public/fonts/). Review those terms when reusing the bundled assets.
+Vendored design stylesheets retain their [license](web/src/styles/ASSETS_LICENSE). Review those terms when reusing the bundled stylesheets.

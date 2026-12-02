@@ -1,6 +1,6 @@
 # UniMe development page
 
-A responsive Next.js App Router development page for UniMe, with the university-life hero, light/dark theme toggle, GSAP and Lenis motion, and development footer. The second section lists six proposed IT offers: coding support, website and app development, IoT and electronics support, computer setup, IT assignment tutoring, and a tech marketplace. Survey responses will guide launch priorities. There is no signup form, backend, or tracking.
+A responsive Next.js App Router development page for UniMe, with the university-life hero, light/dark theme toggle, instant 0ms CSS hero entrance, GSAP and Lenis scroll motion, survey conversion dock, 1-tap campus share, and development footer. The second section lists six proposed IT offers: coding support, website and app development, IoT and electronics support, computer setup, IT assignment tutoring, and a tech marketplace. Survey responses guide launch priorities. There is no signup form or backend.
 
 ## Run locally
 
@@ -27,16 +27,19 @@ The build creates `out/`, ready to deploy to a static hosting provider. `next st
 
 ## Edit
 
-- `src/app/page.tsx`: page content and sections.
-- `src/app/layout.tsx`: page metadata, Geist font setup, theme initialization, and stylesheets.
+- `src/app/page.tsx`: page content, proposed services, and survey CTAs.
+- `src/app/layout.tsx`: metadata, OpenGraph preview, Geist fonts, bundled CSS imports, theme init, and Vercel Web Analytics.
 - `src/app/icon.svg`: favicon.
-- `src/components/Navbar.tsx`: responsive navigation to the planned offers, mobile menu, and light/dark theme toggle.
+- `src/components/Navbar.tsx`: responsive navigation, mobile menu, theme toggle, and vote CTA.
 - `src/components/HeroVisual.tsx`: interactive 3D hero visual and blueprint graphic.
 - `src/components/GsapMotion.tsx`: GSAP (`ScrollTrigger`, `ScrollToPlugin`) animations and Lenis smooth scrolling.
+- `src/components/SurveyDock.tsx`: dismissible floating scroll survey prompt.
+- `src/components/ShareButton.tsx`: Web Share API / WhatsApp share button.
 - `src/components/FooterDirectory.tsx`: collapsible footer link groups.
 - `src/components/Brand.tsx`: shared UniMe mark and name.
-- `public/unime.css`: palette, dark/light tokens, and page-specific styles.
+- `src/styles/unime.css`: palette, dark/light tokens, hero CSS animations, and page-specific styles.
+- `public/share.png`: 1200×630 OpenGraph and Twitter social preview card.
 
-Typography uses `geist` (`GeistSans` and `GeistMono`), configured in `src/app/layout.tsx`. Selected design-taste-frontend stylesheets are vendored in `public/assets/`, alongside their license. Reduced-motion and no-script visitors can still read all content.
+Typography uses `geist` (`GeistSans` and `GeistMono`), configured in `src/app/layout.tsx`. Selected design-taste-frontend stylesheets are bundled from `src/styles/`, alongside their license (`src/styles/ASSETS_LICENSE`). Reduced-motion and no-script visitors can still read all content.
 
-Design decisions and earlier skill-check state are recorded in `.taste-skill/`. No photographs, testimonials, product listings, or customer figures have been invented. Set `NEXT_PUBLIC_SITE_URL` to the real HTTPS site URL before a production build so social previews use the correct domain. The default is `http://localhost:3000` for development; no production canonical URL is claimed.
+Set `NEXT_PUBLIC_SITE_URL` to the production HTTPS site URL (defaults to `https://uni-me.vercel.app`) so canonical links and social previews resolve to the live domain.

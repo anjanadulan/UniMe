@@ -26,13 +26,13 @@ export default function HeroVisual() {
           <path className="bp-draw" d="M 110 250 L 270 158 L 430 250 L 270 342 Z" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
 
           {/* Animated circuit / campus signal traces */}
-          <path className="bp-trace bp-draw" d="M 74 282 L 154 282 L 194 242 L 298 242" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path className="bp-trace bp-trace--1 bp-draw" pathLength={1} d="M 74 282 L 154 282 L 194 242 L 298 242" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           <path className="bp-pulse bp-pulse--1" d="M 74 282 L 154 282 L 194 242 L 298 242" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <path className="bp-trace bp-draw" d="M 468 148 L 392 148 L 352 188 L 260 188" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path className="bp-trace bp-trace--2 bp-draw" pathLength={1} d="M 468 148 L 392 148 L 352 188 L 260 188" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           <path className="bp-pulse bp-pulse--2" d="M 468 148 L 392 148 L 352 188 L 260 188" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <path className="bp-trace bp-draw" d="M 270 72 L 270 132 L 328 166" stroke="currentColor" strokeOpacity="0.26" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path className="bp-trace bp-trace--3 bp-draw" pathLength={1} d="M 270 72 L 270 132 L 328 166" stroke="currentColor" strokeOpacity="0.26" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           <path className="bp-pulse bp-pulse--3" d="M 270 72 L 270 132 L 328 166" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
           {/* Blueprint junction nodes */}

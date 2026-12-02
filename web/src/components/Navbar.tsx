@@ -12,7 +12,7 @@ const links = [
   { href: "#tech-marketplace", label: "Tech marketplace" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ surveyUrl }: { surveyUrl: string }) {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const toggle = useRef<HTMLButtonElement>(null);
@@ -57,10 +57,26 @@ export default function Navbar() {
             <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}</a>
           ))}
           <a className="site-header__mobile-status" href="#status" onClick={() => setOpen(false)}>Development status</a>
+          <a
+            className="site-header__mobile-cta"
+            href={surveyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            Vote what launches first (~3 min) <span aria-hidden="true">↗</span>
+          </a>
         </nav>
         <div className="site-header__controls">
-          <a className="site-header__status" href="#status" onClick={() => setOpen(false)}>
-            <span aria-hidden="true" />In development
+          <a
+            className="site-header__cta"
+            href={surveyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            <span className="site-header__cta-dot" aria-hidden="true" />
+            Vote now <span aria-hidden="true">↗</span>
           </a>
           <button
             className="site-header__theme"

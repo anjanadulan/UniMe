@@ -3,8 +3,11 @@ import Navbar from "@/components/Navbar";
 import Brand from "@/components/Brand";
 import HeroVisual from "@/components/HeroVisual";
 import FooterDirectory from "@/components/FooterDirectory";
+import SurveyDock from "@/components/SurveyDock";
+import ShareButton from "@/components/ShareButton";
 
 const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
 
 const itServices = [
   { id: "coding", num: "01", name: "Coding support", detail: "Debugging help and explanations so you understand your code." },
@@ -19,7 +22,7 @@ export default function Home() {
   return (
     <>
       <GsapMotion />
-      <Navbar />
+      <Navbar surveyUrl={SURVEY_URL} />
 
       <main id="top">
         <section className="hero hero--statement" aria-labelledby="hero-h">
@@ -32,10 +35,10 @@ export default function Home() {
                 </h1>
                 <p className="hero__lead">We’re building one place to buy and sell essentials, find boarding, rent useful things and offer your skills. For university students in Sri Lanka.</p>
                 <div className="btn-row">
-                  <a className="btn btn--primary" href="#launch-plan">See the launch plan</a>
-                  <a className="btn btn--secondary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Take the survey</a>
+                  <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote what launches first</a>
+                  <a className="btn btn--secondary" href="#launch-plan">See proposed services</a>
                 </div>
-                <p className="development-note">Still in development. Registration isn’t open yet.</p>
+                <p className="development-note">Takes ~3 minutes · Your answers decide what we build first · Registration isn’t open yet.</p>
               </div>
               <HeroVisual />
             </div>
@@ -51,7 +54,7 @@ export default function Home() {
         <section className="section" id="launch-plan" aria-labelledby="plan-h">
           <div className="wrap">
             <h2 className="plan-heading" id="plan-h">What UniMe will offer.</h2>
-            <p className="plan-intro">These services are proposed. Your survey responses will help us choose what to launch first.</p>
+            <p className="plan-intro">Which of these would actually help you this semester? Your votes decide what we build first.</p>
             <dl className="rows category-rows">
               {itServices.map((service) => (
                 <div className="category-row" id={service.id} tabIndex={-1} key={service.id}>
@@ -59,11 +62,25 @@ export default function Home() {
                     <span className="category-index" aria-hidden="true">{service.num}</span>
                     <span>{service.name}</span>
                   </dt>
-                  <dd>{service.detail}</dd>
+                  <dd>
+                    <span>{service.detail}</span>
+                    <a
+                      className="category-vote"
+                      href={SURVEY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Vote for ${service.name}`}
+                    >
+                      Vote <span aria-hidden="true">↗</span>
+                    </a>
+                  </dd>
                 </div>
               ))}
             </dl>
-            <div className="btn-row"><a className="btn btn--secondary" href="#status">Read development status</a></div>
+            <div className="btn-row">
+              <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote for your top service</a>
+              <a className="btn btn--secondary" href="#status">Read development status</a>
+            </div>
           </div>
         </section>
       </main>
@@ -81,7 +98,11 @@ export default function Home() {
                 <div><h3>What comes after the pilot?</h3><p>Boarding, rentals and student services are planned for later stages.</p></div>
               </div>
               <div className="closing__action">
-                <a className="btn btn--primary btn--xl" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Take the campus survey</a>
+                <div className="closing__buttons btn-row">
+                  <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote what launches first (~3 min)</a>
+                  <ShareButton siteUrl={SITE_URL} />
+                </div>
+                <p className="closing__note">Open to students from any university in Sri Lanka · Your feedback shapes the campus pilot.</p>
               </div>
             </div>
           </div>
@@ -114,6 +135,8 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <SurveyDock surveyUrl={SURVEY_URL} />
     </>
   );
 }
