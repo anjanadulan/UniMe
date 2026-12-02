@@ -55,6 +55,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  verification: {
+    google: "OfiOqK86JYEhqeGKT4gsEX_eeErwFwav0jKrvhvDq4I",
+  },
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
     title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
