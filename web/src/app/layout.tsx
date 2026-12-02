@@ -10,20 +10,56 @@ import "@/styles/unime.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
 
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://uni-me.vercel.app/#organization",
+      name: "UniMe",
+      url: "https://uni-me.vercel.app/",
+      description:
+        "A student platform in early development for university communities in Sri Lanka, starting with campus IT support and a student tech marketplace.",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://uni-me.vercel.app/icon.svg",
+      },
+      image: "https://uni-me.vercel.app/share.png",
+      areaServed: {
+        "@type": "Country",
+        name: "Sri Lanka",
+      },
+      sameAs: ["https://github.com/anjanadulan/UniMe"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://uni-me.vercel.app/#website",
+      url: "https://uni-me.vercel.app/",
+      name: "UniMe",
+      description:
+        "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
+      inLanguage: "en",
+      publisher: {
+        "@id": "https://uni-me.vercel.app/#organization",
+      },
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "UniMe: a platform for university life",
+  title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
   description:
-    "Vote which campus IT services and student tech marketplace features UniMe launches first for Sri Lankan university students.",
+    "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace. Vote in our 3-minute survey.",
   applicationName: "UniMe",
   alternates: {
     canonical: "/",
   },
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
-    title: "UniMe — A platform for university life",
+    title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
     description:
-      "Vote which campus IT services and student tech marketplace features launch first (~3 min). For Sri Lankan university students.",
+      "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace (~3 min survey).",
     url: "/",
     siteName: "UniMe",
     type: "website",
@@ -39,9 +75,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "UniMe — A platform for university life",
+    title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
     description:
-      "Vote which campus IT services and student tech marketplace features launch first (~3 min).",
+      "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
     images: ["/share.png"],
   },
 };
@@ -72,6 +108,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html:
               "(function(){try{var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.dataset.tone=t;}catch(e){}})();",
           }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
       <body>

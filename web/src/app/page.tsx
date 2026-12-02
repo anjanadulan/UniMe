@@ -18,9 +18,83 @@ const itServices = [
   { id: "tech-marketplace", num: "06", name: "Tech marketplace", detail: "Buy and sell computers, accessories, components and project kits." },
 ];
 
+const faqItems = [
+  {
+    question: "What is UniMe and which Sri Lankan universities can participate?",
+    answer:
+      "UniMe is a pre-launch student platform built for university communities in Sri Lanka. Students from any state or private university or higher-education institute can vote in the 3-minute survey to choose which services launch first.",
+  },
+  {
+    question: "How is UniMe different from general classifieds or campus Facebook groups?",
+    answer:
+      "General classifieds serve the wider public without campus context. UniMe starts with moderated student listings, private inquiries, and practical peer IT services tailored to coursework, hardware projects, and study gear.",
+  },
+  {
+    question: "How do coding support and IT assignment tutoring protect academic integrity?",
+    answer:
+      "Both offers focus on debugging walkthroughs, concept explanations, architecture guidance, and constructive feedback so students understand and complete their own work rather than outsourcing assignments.",
+  },
+  {
+    question: "How will pilot listings and student inquiries stay safe?",
+    answer:
+      "The initial campus pilot prioritizes moderation tools, private in-platform inquiries, and clear listing checks before expanding into later-stage boarding and student rentals.",
+  },
+];
+
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://uni-me.vercel.app/#app",
+      name: "UniMe",
+      url: "https://uni-me.vercel.app/",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      description:
+        "Pre-launch campus pilot web platform for Sri Lankan university students to vote on proposed IT support services and a student tech marketplace.",
+      provider: {
+        "@id": "https://uni-me.vercel.app/#organization",
+      },
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://uni-me.vercel.app/#proposed-services",
+      name: "Proposed UniMe Campus Services",
+      itemListElement: itServices.map((service, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "Service",
+          name: service.name,
+          description: service.detail,
+          areaServed: "Sri Lanka",
+          url: `https://uni-me.vercel.app/#${service.id}`,
+        },
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://uni-me.vercel.app/#faq-schema",
+      mainEntity: faqItems.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }}
+      />
       <GsapMotion />
       <Navbar surveyUrl={SURVEY_URL} />
 
@@ -54,7 +128,7 @@ export default function Home() {
         <section className="section" id="launch-plan" aria-labelledby="plan-h">
           <div className="wrap">
             <h2 className="plan-heading" id="plan-h">What UniMe will offer.</h2>
-            <p className="plan-intro">Which of these would actually help you this semester? Your votes decide what we build first.</p>
+            <p className="plan-intro">Which of these would actually help you this semester? Choose what matters most to shape the first release.</p>
             <dl className="rows category-rows">
               {itServices.map((service) => (
                 <div className="category-row" id={service.id} tabIndex={-1} key={service.id}>
@@ -78,9 +152,24 @@ export default function Home() {
               ))}
             </dl>
             <div className="btn-row">
-              <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote for your top service</a>
+              <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Pick your priority service</a>
               <a className="btn btn--secondary" href="#status">Read development status</a>
             </div>
+          </div>
+        </section>
+
+        <section className="section faq-section" id="faq" aria-labelledby="faq-h">
+          <div className="wrap">
+            <h2 className="faq-heading" id="faq-h">Questions &amp; pilot scope.</h2>
+            <p className="faq-intro">Clear answers on who UniMe serves, how peer support stays ethical, and what the first Sri Lankan campus release covers.</p>
+            <dl className="faq-grid">
+              {faqItems.map((item) => (
+                <div className="faq-card" key={item.question}>
+                  <dt>{item.question}</dt>
+                  <dd>{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
       </main>
@@ -99,10 +188,10 @@ export default function Home() {
               </div>
               <div className="closing__action">
                 <div className="closing__buttons btn-row">
-                  <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote what launches first (~3 min)</a>
+                  <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Shape the pilot (~3 min)</a>
                   <ShareButton siteUrl={SITE_URL} />
                 </div>
-                <p className="closing__note">Open to students from any university in Sri Lanka · Your feedback shapes the campus pilot.</p>
+                <p className="closing__note">Open to students from any university in Sri Lanka · Your feedback guides the first build.</p>
               </div>
             </div>
           </div>

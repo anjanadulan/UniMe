@@ -1,48 +1,66 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
-
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+import type LenisType from "lenis";
 
 export default function GsapMotion() {
   useEffect(() => {
-    const cleanups: Array<() => void> = [];
-    const mm = gsap.matchMedia();
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      return;
+    }
 
-    mm.add(
-      {
-        motion: "(prefers-reduced-motion: no-preference)",
-        finePointer: "(hover: hover) and (pointer: fine)",
-        desktop: "(min-width: 640px)",
-      },
-      (context) => {
-        const { motion, finePointer, desktop } = context.conditions ?? {};
-        if (!motion) return;
+    let cancelled = false;
+    let revertFn: (() => void) | null = null;
+    let idleHandle = 0;
+    let timeoutHandle: ReturnType<typeof globalThis.setTimeout> | null = null;
 
-        // 1. Lenis inertial smooth scroll on desktop (native touch scroll preserved on mobile)
-        let lenis: Lenis | null = null;
-        if (finePointer) {
-          lenis = new Lenis({
-            duration: 1.05,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-            touchMultiplier: 1,
-          });
-          document.documentElement.classList.add("lenis-active");
-          lenis.on("scroll", ScrollTrigger.update);
+    const init = async () => {
+      if (cancelled) return;
+      const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const [{ default: gsap }, { ScrollTrigger }, { ScrollToPlugin }, lenisModule] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+        import("gsap/ScrollToPlugin"),
+        isFinePointer ? import("lenis") : Promise.resolve(null),
+      ]);
 
-          const tickLenis = (time: number) => {
-            lenis?.raf(time * 1000);
-          };
-          gsap.ticker.add(tickLenis);
-          gsap.ticker.lagSmoothing(0);
+      if (cancelled) return;
 
-          cleanups.push(() => {
-            gsap.ticker.remove(tickLenis);
+      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+      const cleanups: Array<() => void> = [];
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        {
+          motion: "(prefers-reduced-motion: no-preference)",
+          finePointer: "(hover: hover) and (pointer: fine)",
+          desktop: "(min-width: 640px)",
+        },
+        (context) => {
+          const { motion, finePointer, desktop } = context.conditions ?? {};
+          if (!motion) return;
+
+          // 1. Lenis inertial smooth scroll on desktop (native touch scroll preserved on mobile)
+          let lenis: LenisType | null = null;
+          if (finePointer && lenisModule) {
+            const Lenis = lenisModule.default;
+            lenis = new Lenis({
+              duration: 1.05,
+              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+              smoothWheel: true,
+              touchMultiplier: 1,
+            });
+            document.documentElement.classList.add("lenis-active");
+            lenis.on("scroll", ScrollTrigger.update);
+
+            const tickLenis = (time: number) => {
+              lenis?.raf(time * 1000);
+            };
+            gsap.ticker.add(tickLenis);
+            gsap.ticker.lagSmoothing(0);
+
+            cleanups.push(() => {
+              gsap.ticker.remove(tickLenis);
             lenis?.destroy();
             lenis = null;
             document.documentElement.classList.remove("lenis-active");
@@ -423,13 +441,35 @@ export default function GsapMotion() {
           if (hashTarget) pulseRow(hashTarget);
         }
 
-        document.fonts?.ready.then(() => ScrollTrigger.refresh());
-      }
-    );
+          document.fonts?.ready.then(() => ScrollTrigger.refresh());
+        }
+      );
+
+      revertFn = () => {
+        cleanups.forEach((fn) => fn());
+        mm.revert();
+      };
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(() => {
+        void init();
+      }, { timeout: 600 });
+    } else {
+      timeoutHandle = globalThis.setTimeout(() => {
+        void init();
+      }, 120);
+    }
 
     return () => {
-      cleanups.forEach((fn) => fn());
-      mm.revert();
+      cancelled = true;
+      if (idleHandle && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle) {
+        globalThis.clearTimeout(timeoutHandle);
+      }
+      revertFn?.();
     };
   }, []);
 
