@@ -1,0 +1,20 @@
+Generation method: built-in ImageGen.
+
+Use case: ads-marketing.
+Create one finished, high-resolution SQUARE social-media survey poster for Facebook feed and WhatsApp sharing. Audience: university students in Sri Lanka. This is recruitment for an early startup idea survey, not an advertisement for an already launched service. Brand name from the project: "Uni-me".
+Art direction: distinctive modern campus editorial poster, warm ivory paper background with subtle grain, very dark ink typography, restrained vivid lime green accents, generous negative space, crisp and polished. Strong mobile-readable typography and purposeful layout. Avoid generic corporate stock art, purple gradients, tiny dense text, and visual clutter.
+Main visual: an appealing small sculptural still life connecting a realistic miniature electronics circuit board, a laptop, a notebook, and a parcel, representing IoT help, learning support and a student marketplace. Keep the composition coherent with one visual cluster, tactile materials, soft natural shadows. Typography and survey invitation must dominate; illustration is supporting.
+Layout: small Uni-me wordmark and STUDENT SURVEY at top. Very large bold headline with natural line breaks. Short supporting sentence underneath. Three compact clearly readable service labels near the illustration. A strong contrasting survey CTA strip towards the bottom and a readable URL footer. All content inside comfortable safe margins. Square canvas, optimized for readability on phone screens.
+Render ONLY the following text, spelled exactly:
+"Uni-me"
+"STUDENT SURVEY"
+"What would make student life easier?"
+"Help shape a website built around student needs."
+"IoT & electronics"
+"Buy & sell"
+"Assignment support"
+"Share your ideas"
+"Take our 3-minute survey"
+"forms.gle/8LFherk3qPgy9AaAA"
+"Link in caption"
+Use 'Assignment support' to mean tutoring and feedback, not completing assessed work. No university logos, official affiliation claims, claims of anonymity, deadlines, incentives, QR codes, contact details, watermarks, extra words or UI mockups. Require exact URL characters, with clear case-sensitive legibility. Deliver a single complete poster filling the entire image.

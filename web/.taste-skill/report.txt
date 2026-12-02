@@ -1,0 +1,62 @@
+GATE: PASS
+
+UniMe development page — 2026-12-02
+
+Result
+The production static export passes the finish gate in round 2. No open FAILs and no waivers.
+GPT-6 Luna ran the final build, performance check, responsive layout check and gate, as approved by the user.
+
+Design
+Kind: software; Sri Lankan university student marketplace, currently in development.
+Deal: statement hero, initial U mark, nav-centre, footer-statement, close-type, space rhythm and pill buttons.
+Palette: the established teal brand palette, retained through start.mjs brand because the first soot/lime deal conflicted with it.
+Pairing: IBM Plex Sans and IBM Plex Mono, the first dealt pairing; two local WOFF2 files total 60,360 bytes.
+Ground: flat; sage token. No shader, scene, product render or fabricated product UI.
+Moment: letters-assemble in the launch-plan section; hero entrance and kit hover/press feedback.
+Voice: factual, student-facing language; we for development and you for actions; no slogans or invented proof.
+
+Proof
+Production build: PASS, including TypeScript and static export to out/.
+Copy lint: 0 FAIL, 0 WARN. Final gate also runs copy lint.
+Final gate: no open FAIL; 8 nonblocking warnings listed below.
+Responsive layout: no findings at 1440x900, 1024x768, 820x1180, 768x1024 and 390x844, including the headline stress check.
+The gate also checks mobile overflow at 320px. Earlier full consistency checks covered keyboard/focus, reduced motion and script-disabled visibility.
+Performance: 0 FAIL; 2 WARN, one per viewport for the same JavaScript payload.
+JavaScript parsed: 578.2 KiB across 12 files, 181.3 KiB gzipped. Retained because this is the requested Next.js build; no extra application dependencies were added.
+Font transfer measured by the page: 44.8 KiB. Both local font files together occupy approximately 59 KiB.
+Desktop full-page screenshot and current first-screen screenshots at the five responsive sizes were visually reviewed. The launch section was also reviewed at 820px and 390px.
+
+Retained gate warnings
+1. copy-headings: “Campus listings.” contains the section noun “listings”; the checker does not recognize this wording.
+2. links: “Development” targets #status in the footer. That footer contains the actual development status and is a valid destination.
+3. links: “Read development status” targets the same real content in #status.
+4. nav-labels: the UniMe logo returns to the hero. Its accessible name identifies the home action.
+5. label-centre: the unchanged kit pill style reserves space for its visible chevron; the checker measures the text alone.
+6. action-repeat: the main action appears once in the navigation and once in the hero, within the skill's allowed repetition budget.
+7. container-edges: letters-assemble temporarily scatters the heading punctuation outside the text grid. The section clips overflow and the settled heading aligns with the grid.
+8. row-lines: the same temporary punctuation movement is measured against the grid's right edge. The dealt moment is retained unchanged.
+
+Facts and assets
+No assumed facts, customer figures, testimonials, live listings, prices, launch dates or contacts were added.
+UniMe is the name supplied by the user; it was not coined here, so no coined-name search applies.
+No photographs, stand-in frames, client media slots or art deliveries are needed for this type-led development page.
+There is no form, signup endpoint or .example form stand-in. Registration is explicitly closed.
+The selected skill assets are vendored unchanged, with their license. Local fonts include OFL license files.
+The final hero tile is public/share.jpg and is included in out/share.jpg.
+
+Delivery and limits
+The page is built locally; no external deployment was performed.
+Set NEXT_PUBLIC_SITE_URL to the real HTTPS domain before the production build. The current fallback is localhost.
+Hosting behavior and social previews on a real domain remain unverified because no production domain or host was supplied.
+Use npm.cmd run dev for local development. Deploy out/ to a static host; next start does not serve this export.
+
+Artifacts
+src/app/page.tsx
+src/app/layout.tsx
+public/unime.css
+public/share.jpg
+shots/unime-1440.jpg
+shots/tiles/desktop-sec-01-a.jpg
+shots/layout/
+.taste-skill/gate.json
+README.md

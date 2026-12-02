@@ -1,0 +1,141 @@
+{
+ "start": "2026-12-02T04:14:43.288Z",
+ "round": 1,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-12-02T04:31:20.733Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 2,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-02T04:43:31.666Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "out/index.html",
+  "url": null,
+  "root": "out",
+  "kind": "software",
+  "category": "student marketplace",
+  "primary": "See the launch plan",
+  "rounds": 3,
+  "start": "2026-12-02T04:14:43.288Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "cb8a5ea2510319f3:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "f07f2a648a5b9016",
+ "page": "out/index.html",
+ "found": {
+  "fails": [],
+  "warns": [
+   {
+    "check": "copy-headings",
+    "where": "h2#plan-h \"Campus listings.\"",
+    "msg": "\"Campus listings.\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item > a.nav__link \"Development\"",
+    "msg": "\"Development\" goes to #status, in the footer",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "section#launch-plan > div.wrap > div.btn-row > a.btn.btn--secondary \"Read development status\"",
+    "msg": "\"Read development status\" goes to #status, in the footer",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo \"UniMe\"",
+    "msg": "\"UniMe\" opens a section headed \"A marketplace for university students.\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"See the launch plan\"",
+    "msg": "its label sits 18px off-centre (25px of room at the left, 43px at the right) (and 2 more like it: \"See the launch plan\", \"See the launch plan\")",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"see the launch plan\"",
+    "msg": "\"see the launch plan\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "h2#plan-h > span.mo-w:nth-of-type(2) > span.mo-c:nth-of-type(9) > span.mo-i \".\"",
+    "msg": "\".\" runs 1345-1410px, outside the container lines of section 2 at 80-1360px: full width is for background layers and grounds only (it is in a scroll scene: told as a WARN) (SR-6)",
+    "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "row-lines",
+    "where": "h2#plan-h > span.mo-w:nth-of-type(2) > span.mo-c:nth-of-type(9) > span.mo-i \".\"",
+    "msg": "\".\" ends at 1410px, past the container's right line at 1360px (it is in a scroll scene: told as a WARN) (SR-7)",
+    "fix": "end it at the container's right line",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 60,
+   "layout": 4
+  }
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 8,
+ "at": "2026-12-02T04:43:31.667Z"
+}

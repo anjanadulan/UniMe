@@ -1,0 +1,11 @@
+{
+ "page": "out/index.html",
+ "url": null,
+ "root": "out",
+ "kind": "software",
+ "category": "student marketplace",
+ "primary": "See the launch plan",
+ "rounds": 3,
+ "start": "2026-12-02T04:14:43.288Z",
+ "by": "gate.mjs --start"
+}

@@ -1,0 +1,69 @@
+# Temporary files and scratch directory
+/tmp/
+*.tmp
+*.temp
+
+# Sensitive content, environment variables, and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+*.secret
+*.secrets
+secrets.*
+credentials.json
+*service-account*.json
+*serviceAccount*.json
+.npmrc
+.netrc
+id_rsa*
+id_ed25519*
+
+# Web / Next.js dependencies, build outputs, and caches
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.next/
+out/
+build/
+coverage/
+.vercel/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Web local verification artifacts & browser profiles
+web/shots/
+.taste-skill/chrome*/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

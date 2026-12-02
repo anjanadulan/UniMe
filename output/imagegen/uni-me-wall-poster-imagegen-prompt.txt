@@ -1,0 +1,15 @@
+Artwork generated using built-in ImageGen. A4 print layout and vector QR composed separately in ReportLab.
+
+Use case: ads-marketing. Edit target: the supplied Uni-me square survey poster.
+Create a new high-resolution square artwork (prefer 2048 x 2048) for the UPPER SECTION of an A4 printed wall poster. Keep the recognizable warm ivory paper, vivid lime green and dark ink visual identity, student-survey purpose, laptop, electronics circuit, parcel and notebook imagery. Recompose for large, readable wall-poster type.
+Important changes: REMOVE the entire bottom survey CTA bar, REMOVE the printed URL, REMOVE "Link in caption", REMOVE all social-media footer elements. The QR code and print-specific call to action will be added separately below this artwork when the A4 PDF is composed. Do NOT generate a QR code or leave a fake QR placeholder.
+Use the freed space to give the illustration and headline breathing room. Bottom of this square should finish cleanly with the still-life illustration on the ivory background. This is a flat finished design, not a photo of a poster on a wall.
+Only render these exact words:
+"Uni-me"
+"STUDENT SURVEY"
+"What would make student life easier?"
+"Help shape a website built around student needs."
+"IoT & electronics"
+"Buy & sell"
+"Assignment support"
+Preserve correct spelling and strong text contrast. Clear safe margins around text. No extra words, no contacts, no university affiliation, no anonymity claims, no watermark. It is an idea survey, not a launched service. Output only the edited square artwork.

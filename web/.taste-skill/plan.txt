@@ -1,0 +1,10 @@
+software: UniMe, a student marketplace under development in Sri Lanka.
+Deal: statement hero; initial mark U; nav-centre; footer-statement; close-type; space; pill buttons; flat ground. Existing teal palette retained through start.mjs brand, replacing the first soot/lime palette because it clashes with the established brand. IBM Plex Sans/Mono is the first dealt pairing. No product UI or photographs are supplied, so the collage hero was re-dealt for text material. Counter-rolls was re-dealt because no proof figures exist. The resulting letters-assemble moment carries the launch categories.
+hero: category and development status, type, one screen at desktop/tablet/mobile. Four factual product decisions docked on desktop.
+launch-plan: the pilot categories, type and the dealt letters-assemble moment, one screen; its brief motion puts emphasis on the limited initial scope.
+status: development details and later-stage boundaries, open FAQ and close, one screen.
+Voice: facts only; student-facing nouns, we for development and you for actions; no jokes, slogans or invented proof.
+Facts: user named the product UniMe. Sri Lankan university audience; one campus pilot; used books, electronics and student goods; free basic listings; private inquiries; payments outside platform; no announced date; boarding/rentals/services later.
+Main action: See the launch plan. Registration and all data collection remain absent.
+The supplied name is not coined; no name search is required. No contacts, domain, customer claims, prices, photographs or app screenshots have been invented.
+Implementation: Next.js App Router static export; only the kit files actually loaded are vendored unchanged. No new npm dependencies. Local font files avoid a runtime font-provider dependency.
