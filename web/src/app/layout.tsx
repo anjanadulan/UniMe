@@ -36,10 +36,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.dataset.tone=t;}catch(e){}})();",
+          }}
+        />
         <link rel="stylesheet" href="/assets/system.css" />
         <link rel="stylesheet" href="/assets/layout/layout.css" />
         <link rel="stylesheet" href="/assets/motion/motion.css" />
-        <link rel="stylesheet" href="/unime.css?v=9" />
+        <link rel="stylesheet" href="/unime.css?v=20" />
       </head>
       <body>
         {children}

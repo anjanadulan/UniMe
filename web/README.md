@@ -1,18 +1,18 @@
 # UniMe development page
 
-A responsive Next.js App Router development page for UniMe, with the original university-life hero and development footer. The second section lists six proposed IT offers: coding support, website and app development, IoT and electronics support, computer setup, IT assignment tutoring, and a tech marketplace. Survey responses will guide launch priorities. There is no signup form, backend or tracking.
+A responsive Next.js App Router development page for UniMe, with the university-life hero, light/dark theme toggle, GSAP and Lenis motion, and development footer. The second section lists six proposed IT offers: coding support, website and app development, IoT and electronics support, computer setup, IT assignment tutoring, and a tech marketplace. Survey responses will guide launch priorities. There is no signup form, backend, or tracking.
 
 ## Run locally
 
-Use a Node.js version supported by the installed Next.js release.
+Use Node.js 20.9 or later (supported by Next.js 16). From the repository root:
 
 ```powershell
-cd D:\My-Projects\Uni-me\web
+cd web
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the local URL printed by Next.js.
+Open the local URL printed by Next.js (usually `http://localhost:3000`).
 
 ## Check and build
 
@@ -28,12 +28,15 @@ The build creates `out/`, ready to deploy to a static hosting provider. `next st
 ## Edit
 
 - `src/app/page.tsx`: page content and sections.
-- `src/components/Navbar.tsx`: responsive navigation to the planned offers, with a mobile menu.
-- `src/components/Brand.tsx`: shared UniMe mark and name.
-- `public/unime.css`: palette and page-specific styles.
-- `src/app/layout.tsx`: page metadata.
+- `src/app/layout.tsx`: page metadata, Geist font setup, theme initialization, and stylesheets.
 - `src/app/icon.svg`: favicon.
+- `src/components/Navbar.tsx`: responsive navigation to the planned offers, mobile menu, and light/dark theme toggle.
+- `src/components/HeroVisual.tsx`: interactive 3D hero visual and blueprint graphic.
+- `src/components/GsapMotion.tsx`: GSAP (`ScrollTrigger`, `ScrollToPlugin`) animations and Lenis smooth scrolling.
+- `src/components/FooterDirectory.tsx`: collapsible footer link groups.
+- `src/components/Brand.tsx`: shared UniMe mark and name.
+- `public/unime.css`: palette, dark/light tokens, and page-specific styles.
 
-The page serves two IBM Plex WOFF2 font files locally, with their OFL licenses in `public/fonts/`. Selected design-taste-frontend assets are vendored unchanged in `public/assets/`, alongside their license. These assets handle the hero entrance, hover feedback and the launch-plan text treatment. Reduced-motion and no-script visitors can still read all content.
+Typography uses `geist` (`GeistSans` and `GeistMono`), configured in `src/app/layout.tsx`. Selected design-taste-frontend stylesheets are vendored in `public/assets/`, alongside their license. Reduced-motion and no-script visitors can still read all content.
 
-The design decisions and skill-check state are recorded in `.taste-skill/`. No photographs, testimonials, product listings or customer figures have been invented. Set `NEXT_PUBLIC_SITE_URL` to the real HTTPS site URL before a production build so social previews use the correct domain. The default is localhost for development; no production canonical URL is claimed.
+Design decisions and earlier skill-check state are recorded in `.taste-skill/`. No photographs, testimonials, product listings, or customer figures have been invented. Set `NEXT_PUBLIC_SITE_URL` to the real HTTPS site URL before a production build so social previews use the correct domain. The default is `http://localhost:3000` for development; no production canonical URL is claimed.
