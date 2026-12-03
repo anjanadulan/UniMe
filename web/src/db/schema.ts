@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   index,
+  jsonb,
   pgEnum,
   pgTable,
   smallint,
@@ -11,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { AiIdPrecheck } from "@/lib/verification/ai-precheck";
 
 // ============================================================================
 // Better Auth Core Tables (managed inside Neon Postgres)
@@ -215,6 +217,7 @@ export const studentVerifications = pgTable(
     uniEmail: text("uni_email"),
     studentRegNoHash: text("student_reg_no_hash"),
     proofObjectKey: text("proof_object_key"),
+    aiPrecheck: jsonb("ai_precheck").$type<AiIdPrecheck | null>(),
     reviewedBy: text("reviewed_by").references(() => user.id, {
       onDelete: "set null",
     }),

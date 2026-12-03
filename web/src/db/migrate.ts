@@ -64,6 +64,28 @@ function splitSqlStatements(source: string): string[] {
   return statements;
 }
 
+async function queryWithRetry<T>(
+  sql: { query: (queryText: string, params?: unknown[]) => Promise<unknown> },
+  queryText: string,
+  params?: unknown[]
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    try {
+      return (await sql.query(queryText, params)) as T;
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.includes("fetch failed") || attempt === 4) {
+        throw err;
+      }
+      console.warn(`Transient connection timeout (attempt ${attempt}/4), retrying…`);
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
+  }
+  throw lastError;
+}
+
 async function migrate() {
   const url = process.env.DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED;
   if (!url) {
@@ -77,16 +99,20 @@ async function migrate() {
 
   const sql = neon(url);
 
-  await sql.query(`
+  await queryWithRetry(
+    sql,
+    `
     CREATE TABLE IF NOT EXISTS public._unime_migrations (
       filename text PRIMARY KEY,
       applied_at timestamptz NOT NULL DEFAULT now()
     )
-  `);
+  `
+  );
 
-  const appliedRows = (await sql.query(
+  const appliedRows = await queryWithRetry<Array<{ filename: string }>>(
+    sql,
     "SELECT filename FROM public._unime_migrations"
-  )) as Array<{ filename: string }>;
+  );
   const applied = new Set(appliedRows.map((row) => row.filename));
 
   for (const file of files) {
@@ -100,10 +126,11 @@ async function migrate() {
     console.log(`Applying migration: ${file} (${statements.length} statements)`);
 
     for (const stmt of statements) {
-      await sql.query(stmt);
+      await queryWithRetry(sql, stmt);
     }
 
-    await sql.query(
+    await queryWithRetry(
+      sql,
       "INSERT INTO public._unime_migrations (filename) VALUES ($1) ON CONFLICT (filename) DO NOTHING",
       [file]
     );

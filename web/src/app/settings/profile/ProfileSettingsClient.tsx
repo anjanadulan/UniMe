@@ -290,6 +290,9 @@ export default function ProfileSettingsClient({
                   onChange={handleFileChange}
                   disabled={uploadStatus.uploading}
                 />
+                <small className="account-field__hint">
+                  Privacy tip: you can cover your NIC number before taking the photo — only your name, photo, university, and student ID need to be visible.
+                </small>
                 {uploadStatus.uploading && (
                   <small className="account-field__hint">Uploading privately…</small>
                 )}

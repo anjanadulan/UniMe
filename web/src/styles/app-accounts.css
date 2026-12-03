@@ -754,3 +754,218 @@
   line-height: 1.45;
   color: var(--muted);
 }
+
+/* Admin Verification Review Queue */
+.admin-review-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+
+.admin-review-card__name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.admin-review-card__time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.admin-proof-wrap {
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.admin-proof-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.admin-proof-img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: color-mix(in oklab, var(--ink) 4%, var(--bg));
+}
+
+.admin-proof-hint {
+  width: 100%;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.admin-reject-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in oklab, #dc2626 30%, var(--line));
+  background: var(--bg);
+}
+
+.admin-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-preset-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease), background-color 120ms var(--ease);
+}
+
+.admin-preset-chip[data-active="true"] {
+  border-color: #dc2626;
+  background: color-mix(in oklab, #dc2626 12%, var(--bg));
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .admin-preset-chip[data-active="true"] {
+  color: #fca5a5;
+}
+
+.admin-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.admin-history-row__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.admin-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(8, 19, 17, 0.88);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.admin-lightbox__close {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px 16px;
+  border-radius: var(--r-btn);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 42, 37, 0.9);
+  color: #f4faf7;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin-lightbox__img {
+  max-width: min(94vw, 1100px);
+  max-height: 86vh;
+  border-radius: var(--r-md);
+  object-fit: contain;
+  background: #0f2a25;
+}
+
+.admin-ai-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.admin-ai-box--likely_valid {
+  border-color: color-mix(in oklab, var(--spark) 45%, var(--line));
+}
+
+.admin-ai-box--needs_careful_review {
+  border-color: color-mix(in oklab, #d97706 45%, var(--line));
+}
+
+.admin-ai-box--likely_invalid {
+  border-color: color-mix(in oklab, #dc2626 45%, var(--line));
+}
+
+.admin-ai-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-ai-box__title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.admin-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-ai-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.admin-ai-flags {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}

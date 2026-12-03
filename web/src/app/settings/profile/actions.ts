@@ -1,6 +1,6 @@
 "use server";
 
-import { del } from "@vercel/blob";
+import { del, get } from "@vercel/blob";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -14,6 +14,11 @@ import {
 } from "@/db/schema";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import { hashStudentRegNo } from "@/lib/auth/verification";
+import {
+  isAiPrecheckConfigured,
+  runAiStudentIdPrecheck,
+  type AiIdPrecheck,
+} from "@/lib/verification/ai-precheck";
 import {
   handleSchema,
   normalizeSriLankaWhatsApp,
@@ -354,6 +359,18 @@ export async function submitStudentIdVerificationAction(
   const resolvedUniversityId = isOtherUni ? null : data.universityId;
   const resolvedCustomName = isOtherUni ? data.customUniversityName : null;
 
+  let expectedUniversityLabel = resolvedCustomName ?? "Unknown university";
+  if (resolvedUniversityId) {
+    const [uniRow] = await db
+      .select({ name: universities.name, shortName: universities.shortName })
+      .from(universities)
+      .where(eq(universities.id, resolvedUniversityId))
+      .limit(1);
+    if (uniRow) {
+      expectedUniversityLabel = `${uniRow.name} (${uniRow.shortName})`;
+    }
+  }
+
   const campusScope = resolvedUniversityId ?? resolvedCustomName ?? "unknown";
   let regNoHash: string;
   try {
@@ -384,6 +401,43 @@ export async function submitStudentIdVerificationAction(
     };
   }
 
+  // Optional AI-assisted ID pre-check (fails open if GEMINI_API_KEY is unset or unreachable).
+  let aiPrecheck: AiIdPrecheck | null = null;
+  if (isAiPrecheckConfigured() && process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const blobResult = await get(data.proofObjectKey, {
+        access: "private",
+        useCache: false,
+      });
+      if (blobResult && blobResult.statusCode === 200 && blobResult.stream) {
+        const imageBytes = await new Response(blobResult.stream).arrayBuffer();
+        aiPrecheck = await runAiStudentIdPrecheck({
+          imageBytes,
+          mimeType: blobResult.blob.contentType || "image/jpeg",
+          expectedName: profile.displayName,
+          expectedUniversity: expectedUniversityLabel,
+          expectedRegNo: data.studentRegNo,
+        });
+      }
+    } catch (err) {
+      console.warn("Skipping AI pre-check due to storage read error:", err);
+    }
+  }
+
+  if (aiPrecheck && (!aiPrecheck.isStudentIdCard || aiPrecheck.readability === "unreadable")) {
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      await del(data.proofObjectKey).catch(() => {
+        /* ignore best-effort cleanup */
+      });
+    }
+    return {
+      ok: false,
+      error: !aiPrecheck.isStudentIdCard
+        ? "That image does not look like a university student ID card. Upload a clear photo of your student ID."
+        : "The student ID photo looks too blurry to read. Take a clearer photo in good lighting and try again.",
+    };
+  }
+
   await db.insert(studentVerifications).values({
     userId: user.id,
     universityId: resolvedUniversityId,
@@ -392,6 +446,7 @@ export async function submitStudentIdVerificationAction(
     status: "pending",
     studentRegNoHash: regNoHash,
     proofObjectKey: data.proofObjectKey,
+    aiPrecheck,
   });
 
   await db

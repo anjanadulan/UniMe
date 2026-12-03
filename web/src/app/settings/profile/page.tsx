@@ -27,10 +27,17 @@ export default async function ProfileSettingsPage({
     redirect("/onboarding");
   }
 
+  const isModerator = profile.role === "admin" || profile.role === "moderator";
+
   return (
     <AccountShell
       rightSlot={
         <>
+          {isModerator && (
+            <Link className="account-nav-link" href="/admin/verifications">
+              Review queue
+            </Link>
+          )}
           {profile.handle && (
             <Link className="account-nav-link" href={`/u/${profile.handle}`}>
               @{profile.handle}
