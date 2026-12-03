@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOutAction } from "@/app/auth/actions";
-import AccountShell from "@/components/AccountShell";
 import { getDb } from "@/db";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
 import { listActiveRooms, listRoomMessages } from "@/lib/chat/queries";
 import { DEFAULT_CHAT_ROOM_SLUG } from "@/lib/validators/chat";
+import "@/styles/chat-elderbough.css";
 import GroupChatClient from "./GroupChatClient";
 
 export const metadata: Metadata = {
@@ -50,44 +48,24 @@ export default async function GroupChatPage({
     limit: 50,
   });
 
-  const isModerator = profile.role === "admin" || profile.role === "moderator";
-
   return (
-    <AccountShell
-      rightSlot={
-        <>
-          {isModerator && (
-            <Link className="account-nav-link" href="/admin/verifications">
-              Review queue
-            </Link>
-          )}
-          <Link className="account-nav-link" href="/settings/profile">
-            Profile
-          </Link>
-          <form action={signOutAction}>
-            <button type="submit" className="account-nav-link">
-              Sign out
-            </button>
-          </form>
-        </>
-      }
-    >
-      <GroupChatClient
-        initialRooms={rooms}
-        initialRoomSlug={activeRoom.slug}
-        currentUser={{
-          userId: user.id,
-          displayName: profile.displayName,
-          handle: profile.handle,
-          role: profile.role,
-          accountStatus: profile.accountStatus,
-        }}
-        initialMessages={initial.messages}
-        initialHasMoreOlder={initial.hasMoreOlder}
-        initialNextBeforeCursor={initial.nextBeforeCursor}
-        initialLatestCursor={initial.latestCursor}
-        initialServerTime={new Date().toISOString()}
-      />
-    </AccountShell>
+    <GroupChatClient
+      initialRooms={rooms}
+      initialRoomSlug={activeRoom.slug}
+      currentUser={{
+        userId: user.id,
+        displayName: profile.displayName,
+        handle: profile.handle,
+        avatarUrl: profile.avatarUrl,
+        avatarSeed: profile.avatarSeed,
+        role: profile.role,
+        accountStatus: profile.accountStatus,
+      }}
+      initialMessages={initial.messages}
+      initialHasMoreOlder={initial.hasMoreOlder}
+      initialNextBeforeCursor={initial.nextBeforeCursor}
+      initialLatestCursor={initial.latestCursor}
+      initialServerTime={new Date().toISOString()}
+    />
   );
 }
