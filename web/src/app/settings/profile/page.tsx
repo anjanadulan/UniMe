@@ -33,6 +33,9 @@ export default async function ProfileSettingsPage({
     <AccountShell
       rightSlot={
         <>
+          <Link className="account-nav-link" href="/chat">
+            Campus Chat
+          </Link>
           {isModerator && (
             <Link className="account-nav-link" href="/admin/verifications">
               Review queue

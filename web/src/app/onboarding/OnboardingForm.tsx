@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useMemo, useState } from "react";
 import UniSelect, { type SelectOption } from "@/components/UniSelect";
+import SuggestInput from "@/components/SuggestInput";
+import { DEGREE_SUGGESTIONS, FACULTY_SUGGESTIONS } from "@/lib/data/academics";
 import type { University, UserProfile } from "@/db/schema";
 import {
   checkHandleAvailabilityAction,
@@ -92,7 +94,7 @@ export default function OnboardingForm({
       <p className="eyebrow">Step 1 of 1 · Student profile</p>
       <h1 className="account-title">Set up your UniMe profile</h1>
       <p className="account-lead">
-        Pick your public handle and university details. Only your campus profile is public — your email and contact info stay private.
+        Pick your username and university details. Only your campus profile is public — your email and contact info stay private.
       </p>
 
       {isVerified && (
@@ -110,7 +112,7 @@ export default function OnboardingForm({
       <form action={formAction} className="account-form">
         <div className="account-grid-2">
           <label className="account-field">
-            <span>Public handle *</span>
+            <span>Username *</span>
             <div className="account-input-prefix">
               <span>@</span>
               <input
@@ -120,7 +122,7 @@ export default function OnboardingForm({
                 minLength={3}
                 maxLength={24}
                 pattern="[a-zA-Z0-9_]{3,24}"
-                placeholder="anjana_dev"
+                placeholder="your_username"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value.toLowerCase())}
               />
@@ -198,23 +200,23 @@ export default function OnboardingForm({
         <div className="account-grid-3">
           <label className="account-field">
             <span>Faculty</span>
-            <input
-              type="text"
+            <SuggestInput
               name="faculty"
               maxLength={80}
               defaultValue={profile.faculty ?? ""}
               placeholder="e.g. Computing"
+              suggestions={FACULTY_SUGGESTIONS}
             />
           </label>
 
           <label className="account-field">
             <span>Degree program</span>
-            <input
-              type="text"
+            <SuggestInput
               name="degreeProgram"
               maxLength={100}
               defaultValue={profile.degreeProgram ?? ""}
               placeholder="e.g. BSc (Hons) in IT"
+              suggestions={DEGREE_SUGGESTIONS}
             />
           </label>
 

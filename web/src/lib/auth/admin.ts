@@ -11,8 +11,24 @@ export type ModeratorContext = {
   profile: UserProfile;
 };
 
+export function isAdminRole(role: UserProfile["role"]): boolean {
+  return role === "admin";
+}
+
 export function isModeratorRole(role: UserProfile["role"]): boolean {
   return role === "admin" || role === "moderator";
+}
+
+/**
+ * Checks whether the current request belongs to an active admin (not moderator/student).
+ * Returns null instead of redirecting (for Route Handlers).
+ */
+export async function getAdminContext(
+  requestHeaders?: Headers
+): Promise<ModeratorContext | null> {
+  const ctx = await getModeratorContext(requestHeaders);
+  if (!ctx || !isAdminRole(ctx.profile.role)) return null;
+  return ctx;
 }
 
 /**

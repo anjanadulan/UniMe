@@ -13,16 +13,34 @@ export default function NavbarAccountLink({
   const { data } = authClient.useSession();
   const signedIn = Boolean(data?.user);
 
-  const href = signedIn ? "/settings/profile" : "/login";
-  const label = signedIn ? "Account" : "Sign in";
+  if (signedIn) {
+    return (
+      <>
+        <Link
+          href="/chat"
+          className={mobile ? "site-header__mobile-status" : "site-header__account"}
+          onClick={onNavigate}
+        >
+          Chat
+        </Link>
+        <Link
+          href="/settings/profile"
+          className={mobile ? "site-header__mobile-status" : "site-header__account"}
+          onClick={onNavigate}
+        >
+          Account
+        </Link>
+      </>
+    );
+  }
 
   return (
     <Link
-      href={href}
+      href="/login"
       className={mobile ? "site-header__mobile-status" : "site-header__account"}
       onClick={onNavigate}
     >
-      {label}
+      Sign in
     </Link>
   );
 }

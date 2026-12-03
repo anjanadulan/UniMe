@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
-import { universities } from "./schema";
+import { chatRooms, universities } from "./schema";
 
 type UniversitySeed = {
   slug: string;
@@ -229,7 +229,18 @@ async function seed() {
       },
     });
 
-  console.log(`Seeded ${SRI_LANKA_UNIVERSITIES.length} Sri Lankan universities.`);
+  await db
+    .insert(chatRooms)
+    .values({
+      slug: "general",
+      name: "Campus Lounge",
+      description:
+        "All-in student group chat across Sri Lankan universities. English & emojis only.",
+      isActive: true,
+    })
+    .onConflictDoNothing({ target: chatRooms.slug });
+
+  console.log(`Seeded ${SRI_LANKA_UNIVERSITIES.length} Sri Lankan universities and default chat room.`);
 }
 
 seed().catch((err) => {

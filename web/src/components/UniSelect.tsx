@@ -178,7 +178,7 @@ export default function UniSelect({
         aria-haspopup="listbox"
         aria-controls={listboxId}
         className="uniselect__trigger"
-        data-placeholder={!selectedOption ? "true" : "false"}
+        data-empty={!selectedOption ? "true" : "false"}
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className="uniselect__value">

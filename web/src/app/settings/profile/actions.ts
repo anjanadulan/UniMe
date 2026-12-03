@@ -56,7 +56,7 @@ export async function checkHandleAvailabilityAction(
   if (!parsed.success) {
     return {
       available: false,
-      reason: parsed.error.issues[0]?.message ?? "Invalid handle.",
+      reason: parsed.error.issues[0]?.message ?? "Invalid username.",
     };
   }
 
@@ -81,7 +81,7 @@ export async function checkHandleAvailabilityAction(
     .limit(1);
 
   if (taken) {
-    return { available: false, reason: "That handle is already taken." };
+    return { available: false, reason: "That username is already taken." };
   }
 
   return { available: true, normalized: parsed.data };
@@ -132,7 +132,7 @@ export async function completeOnboardingAction(
   if (taken) {
     return {
       ok: false,
-      fieldErrors: { handle: "That handle is already taken." },
+      fieldErrors: { handle: "That username is already taken." },
     };
   }
 
@@ -239,7 +239,7 @@ export async function updateProfileAction(
   if (taken) {
     return {
       ok: false,
-      fieldErrors: { handle: "That handle is already taken." },
+      fieldErrors: { handle: "That username is already taken." },
     };
   }
 

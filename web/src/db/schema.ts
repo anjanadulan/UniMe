@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   index,
@@ -270,8 +271,64 @@ export const userModerationEvents = pgTable(
   ]
 );
 
+// ============================================================================
+// UniMe Group Chat Tables (Campus Lounge)
+// ============================================================================
+
+export const chatRooms = pgTable(
+  "chat_rooms",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("idx_chat_rooms_active").on(table.isActive, table.slug)]
+);
+
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => chatRooms.id, { onDelete: "cascade" }),
+    senderId: text("sender_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    replyToId: uuid("reply_to_id").references((): AnyPgColumn => chatMessages.id, {
+      onDelete: "set null",
+    }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    deletedBy: text("deleted_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_chat_messages_room_timeline").on(
+      table.roomId,
+      table.createdAt,
+      table.id
+    ),
+    index("idx_chat_messages_sender_recent").on(table.senderId, table.createdAt),
+    index("idx_chat_messages_room_deleted")
+      .on(table.roomId, table.deletedAt)
+      .where(sql`${table.deletedAt} IS NOT NULL`),
+    check(
+      "chk_chat_messages_body_length",
+      sql`char_length(btrim(${table.body})) BETWEEN 1 AND 1000`
+    ),
+  ]
+);
+
 export type AuthUser = typeof user.$inferSelect;
 export type University = typeof universities.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type StudentVerification = typeof studentVerifications.$inferSelect;
 export type UserModerationEvent = typeof userModerationEvents.$inferSelect;
+export type ChatRoom = typeof chatRooms.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;

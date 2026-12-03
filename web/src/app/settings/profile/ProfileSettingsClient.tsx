@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import StudentAvatar from "@/components/StudentAvatar";
 import UniSelect, { type SelectOption } from "@/components/UniSelect";
+import SuggestInput from "@/components/SuggestInput";
+import { DEGREE_SUGGESTIONS, FACULTY_SUGGESTIONS } from "@/lib/data/academics";
 import type { StudentVerification, University, UserProfile } from "@/db/schema";
 import {
   deleteAccountAction,
@@ -341,7 +343,7 @@ export default function ProfileSettingsClient({
         <form action={profileAction} className="account-form">
           <div className="account-grid-2">
             <label className="account-field">
-              <span>Public handle *</span>
+              <span>Username *</span>
               <div className="account-input-prefix">
                 <span>@</span>
                 <input
@@ -350,6 +352,7 @@ export default function ProfileSettingsClient({
                   required
                   minLength={3}
                   maxLength={24}
+                  placeholder="your_username"
                   defaultValue={profile.handle ?? ""}
                 />
               </div>
@@ -405,20 +408,22 @@ export default function ProfileSettingsClient({
           <div className="account-grid-3">
             <label className="account-field">
               <span>Faculty</span>
-              <input
-                type="text"
+              <SuggestInput
                 name="faculty"
                 maxLength={80}
                 defaultValue={profile.faculty ?? ""}
+                placeholder="e.g. Computing"
+                suggestions={FACULTY_SUGGESTIONS}
               />
             </label>
             <label className="account-field">
               <span>Degree program</span>
-              <input
-                type="text"
+              <SuggestInput
                 name="degreeProgram"
                 maxLength={100}
                 defaultValue={profile.degreeProgram ?? ""}
+                placeholder="e.g. BSc (Hons) in IT"
+                suggestions={DEGREE_SUGGESTIONS}
               />
             </label>
             <label className="account-field">

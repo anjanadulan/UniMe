@@ -76,10 +76,10 @@ export const handleSchema = z
   .string()
   .transform(normalizeHandle)
   .refine((val) => HANDLE_REGEX.test(val), {
-    message: "Handle must be 3–24 lowercase letters, numbers, or underscores.",
+    message: "Username must be 3–24 lowercase letters, numbers, or underscores.",
   })
   .refine((val) => !RESERVED_HANDLES.has(val), {
-    message: "That handle is reserved.",
+    message: "That username is reserved.",
   });
 
 export const onboardingSchema = z

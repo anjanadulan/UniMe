@@ -1,7 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PREFIXES = ["/onboarding", "/settings", "/admin"];
+const PROTECTED_PREFIXES = ["/onboarding", "/settings", "/admin", "/chat"];
 
 export function proxy(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/onboarding/:path*", "/settings/:path*", "/admin/:path*"],
+  matcher: ["/onboarding/:path*", "/settings/:path*", "/admin/:path*", "/chat/:path*"],
 };

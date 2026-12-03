@@ -2,7 +2,8 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
-type DbInstance = ReturnType<typeof createDb>;
+export type Database = ReturnType<typeof createDb>;
+type DbInstance = Database;
 
 function createDb() {
   const connectionString = process.env.DATABASE_URL;
