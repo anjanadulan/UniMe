@@ -68,16 +68,6 @@ export default function Navbar({ surveyUrl }: { surveyUrl: string }) {
           </a>
         </nav>
         <div className="site-header__controls">
-          <a
-            className="site-header__cta"
-            href={surveyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-          >
-            <span className="site-header__cta-dot" aria-hidden="true" />
-            Vote now <span aria-hidden="true">↗</span>
-          </a>
           <button
             className="site-header__theme"
             type="button"
