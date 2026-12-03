@@ -67,3 +67,5 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+.env*
+!.env.example

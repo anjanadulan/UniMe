@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Brand from "./Brand";
+import NavbarAccountLink from "./NavbarAccountLink";
 
 const links = [
   { href: "#coding", label: "Coding" },
@@ -57,6 +58,7 @@ export default function Navbar({ surveyUrl }: { surveyUrl: string }) {
             <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}</a>
           ))}
           <a className="site-header__mobile-status" href="#status" onClick={() => setOpen(false)}>Development status</a>
+          <NavbarAccountLink mobile onNavigate={() => setOpen(false)} />
           <a
             className="site-header__mobile-cta"
             href={surveyUrl}
@@ -68,6 +70,7 @@ export default function Navbar({ surveyUrl }: { surveyUrl: string }) {
           </a>
         </nav>
         <div className="site-header__controls">
+          <NavbarAccountLink onNavigate={() => setOpen(false)} />
           <button
             className="site-header__theme"
             type="button"

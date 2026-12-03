@@ -1,0 +1,274 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  pgEnum,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// ============================================================================
+// Better Auth Core Tables (managed inside Neon Postgres)
+// ============================================================================
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("idx_session_user_id").on(table.userId)]
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("idx_account_user_id").on(table.userId)]
+);
+
+export const verification = pgTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("idx_verification_identifier").on(table.identifier)]
+);
+
+// ============================================================================
+// UniMe Domain Tables (Universities, Campus Profiles, Verifications, Moderation)
+// ============================================================================
+
+export const userRoleEnum = pgEnum("user_role", ["student", "moderator", "admin"]);
+
+export const accountStatusEnum = pgEnum("account_status", [
+  "active",
+  "restricted",
+  "suspended",
+  "deleted",
+]);
+
+export const verificationMethodEnum = pgEnum("verification_method", [
+  "google_uni_domain",
+  "student_id_card",
+  "moderator_vouch",
+]);
+
+export const verificationStatusEnum = pgEnum("verification_status", [
+  "pending",
+  "approved",
+  "rejected",
+  "expired",
+]);
+
+export const verificationBadgeEnum = pgEnum("verification_badge", [
+  "unverified",
+  "pending",
+  "verified",
+]);
+
+export const contactPreferenceEnum = pgEnum("contact_preference", [
+  "in_app",
+  "whatsapp_on_accept",
+]);
+
+export const universities = pgTable(
+  "universities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    shortName: text("short_name").notNull(),
+    allowedEmailDomains: text("allowed_email_domains")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("idx_universities_active").on(table.isActive, table.name)]
+);
+
+export const userProfiles = pgTable(
+  "user_profiles",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: userRoleEnum("role").notNull().default("student"),
+    accountStatus: accountStatusEnum("account_status").notNull().default("active"),
+    statusReason: text("status_reason"),
+    handle: text("handle"),
+    displayName: text("display_name").notNull(),
+    avatarUrl: text("avatar_url"),
+    avatarSeed: text("avatar_seed").notNull(),
+    bio: text("bio"),
+    universityId: uuid("university_id").references(() => universities.id, {
+      onDelete: "set null",
+    }),
+    customUniversityName: text("custom_university_name"),
+    faculty: text("faculty"),
+    degreeProgram: text("degree_program"),
+    intakeYear: smallint("intake_year"),
+    skills: text("skills")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    canOfferServices: boolean("can_offer_services").notNull().default(false),
+    whatsappNumber: text("whatsapp_number"),
+    contactPreference: contactPreferenceEnum("contact_preference")
+      .notNull()
+      .default("in_app"),
+    verificationStatus: verificationBadgeEnum("verification_status")
+      .notNull()
+      .default("unverified"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    onboardingCompletedAt: timestamp("onboarding_completed_at", { withTimezone: true }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("idx_user_profiles_handle_lower")
+      .on(sql`lower(${table.handle})`)
+      .where(sql`${table.handle} IS NOT NULL`),
+    index("idx_user_profiles_campus_verified").on(
+      table.universityId,
+      table.verificationStatus,
+      table.canOfferServices
+    ),
+    check(
+      "chk_user_profiles_handle_format",
+      sql`${table.handle} IS NULL OR ${table.handle} ~ '^[a-z0-9_]{3,24}$'`
+    ),
+    check(
+      "chk_user_profiles_intake_year",
+      sql`${table.intakeYear} IS NULL OR (${table.intakeYear} BETWEEN 2015 AND 2040)`
+    ),
+    check(
+      "chk_user_profiles_bio_length",
+      sql`${table.bio} IS NULL OR char_length(${table.bio}) <= 280`
+    ),
+    check(
+      "chk_user_profiles_onboarding_complete",
+      sql`${table.onboardingCompletedAt} IS NULL OR (${table.handle} IS NOT NULL AND (${table.universityId} IS NOT NULL OR ${table.customUniversityName} IS NOT NULL))`
+    ),
+  ]
+);
+
+export const studentVerifications = pgTable(
+  "student_verifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    universityId: uuid("university_id").references(() => universities.id, {
+      onDelete: "set null",
+    }),
+    customUniversityName: text("custom_university_name"),
+    method: verificationMethodEnum("method").notNull(),
+    status: verificationStatusEnum("status").notNull().default("pending"),
+    uniEmail: text("uni_email"),
+    studentRegNoHash: text("student_reg_no_hash"),
+    proofObjectKey: text("proof_object_key"),
+    reviewedBy: text("reviewed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    rejectionReason: text("rejection_reason"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("idx_verifications_approved_uni_email")
+      .on(sql`lower(${table.uniEmail})`)
+      .where(sql`${table.status} = 'approved' AND ${table.uniEmail} IS NOT NULL`),
+    uniqueIndex("idx_verifications_approved_reg_hash")
+      .on(
+        sql`COALESCE(${table.universityId}::text, lower(${table.customUniversityName}))`,
+        table.studentRegNoHash
+      )
+      .where(sql`${table.status} = 'approved' AND ${table.studentRegNoHash} IS NOT NULL`),
+    uniqueIndex("idx_verifications_one_pending_per_user")
+      .on(table.userId)
+      .where(sql`${table.status} = 'pending'`),
+    index("idx_verifications_pending_queue")
+      .on(table.createdAt)
+      .where(sql`${table.status} = 'pending'`),
+    index("idx_verifications_user_id").on(table.userId, table.createdAt),
+    check(
+      "chk_verifications_campus_present",
+      sql`${table.universityId} IS NOT NULL OR ${table.customUniversityName} IS NOT NULL`
+    ),
+  ]
+);
+
+export const userModerationEvents = pgTable(
+  "user_moderation_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    targetUserId: text("target_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actorUserId: text("actor_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    action: text("action").notNull(),
+    reason: text("reason").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_moderation_events_target").on(table.targetUserId, table.createdAt),
+  ]
+);
+
+export type AuthUser = typeof user.$inferSelect;
+export type University = typeof universities.$inferSelect;
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type StudentVerification = typeof studentVerifications.$inferSelect;
+export type UserModerationEvent = typeof userModerationEvents.$inferSelect;

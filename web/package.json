@@ -1,26 +1,44 @@
 {
   "name": "unime-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "tsc --noEmit"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "dotenv -e .env.local -- drizzle-kit generate",
+    "db:migrate": "dotenv -e .env.local -- tsx src/db/migrate.ts",
+    "db:seed": "dotenv -e .env.local -- tsx src/db/seed.ts",
+    "verify:review": "dotenv -e .env.local -- tsx scripts/review-verification.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
+    "better-auth": "^1.7.29",
     "bot-avatars": "^0.2.2",
+    "drizzle-orm": "^0.45.4",
     "geist": "^1.9.2",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "dotenv-cli": "^8.0.0",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.19.3",
     "typescript": "5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
   }
 }

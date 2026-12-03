@@ -8,6 +8,7 @@ import "@/styles/system.css";
 import "@/styles/layout.css";
 import "@/styles/motion.css";
 import "@/styles/unime.css";
+import "@/styles/app-accounts.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
 
