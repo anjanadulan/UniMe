@@ -3,10 +3,11 @@ import Navbar from "@/components/Navbar";
 import Brand from "@/components/Brand";
 import HeroVisual from "@/components/HeroVisual";
 import FooterDirectory from "@/components/FooterDirectory";
-import SurveyDock from "@/components/SurveyDock";
 import ShareButton from "@/components/ShareButton";
+import CornerBot from "@/components/CornerBot";
 
 const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
+const WHATSAPP_URL = "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
 
 const itServices = [
@@ -183,12 +184,13 @@ export default function Home() {
                 <p>We’re starting with listing tools, private inquiries and moderation for the campus pilot. This is the first part of UniMe’s wider student platform.</p>
               </div>
               <div className="status-questions">
-                <div><h3>When does registration open?</h3><p>There’s no launch date yet. This page will be updated when the pilot is ready.</p></div>
+                <div><h3>When does registration open?</h3><p>There’s no launch date yet. Follow our WhatsApp channel or check this page when the pilot is ready.</p></div>
                 <div><h3>What comes after the pilot?</h3><p>Boarding, rentals and student services are planned for later stages.</p></div>
               </div>
               <div className="closing__action">
                 <div className="closing__buttons btn-row">
                   <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Shape the pilot (~3 min)</a>
+                  <a className="btn btn--secondary" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Join WhatsApp channel ↗</a>
                   <ShareButton siteUrl={SITE_URL} />
                 </div>
                 <p className="closing__note">Open to students from any university in Sri Lanka · Your feedback guides the first build.</p>
@@ -207,7 +209,7 @@ export default function Home() {
                   <span className="footer-status"><i aria-hidden="true" />Campus pilot · In development</span>
                 </div>
 
-                <FooterDirectory surveyUrl={SURVEY_URL} />
+                <FooterDirectory surveyUrl={SURVEY_URL} whatsappUrl={WHATSAPP_URL} />
               </div>
 
               <div className="footer__legal">
@@ -225,7 +227,7 @@ export default function Home() {
         </div>
       </footer>
 
-      <SurveyDock surveyUrl={SURVEY_URL} />
+      <CornerBot surveyUrl={SURVEY_URL} whatsappUrl={WHATSAPP_URL} siteUrl={SITE_URL} />
     </>
   );
 }

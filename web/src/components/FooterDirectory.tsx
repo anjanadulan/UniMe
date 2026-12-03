@@ -16,7 +16,13 @@ type FooterGroup = {
   links: FooterLink[];
 };
 
-export default function FooterDirectory({ surveyUrl }: { surveyUrl: string }) {
+export default function FooterDirectory({
+  surveyUrl,
+  whatsappUrl,
+}: {
+  surveyUrl: string;
+  whatsappUrl: string;
+}) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const groups: FooterGroup[] = [
@@ -46,6 +52,7 @@ export default function FooterDirectory({ surveyUrl }: { surveyUrl: string }) {
       title: "Participate",
       links: [
         { href: surveyUrl, label: "Campus survey", badge: "Open", badgeLive: true, external: true },
+        { href: whatsappUrl, label: "WhatsApp channel", badge: "Live", badgeLive: true, external: true },
         { href: "#top", label: "Back to top" },
       ],
     },
