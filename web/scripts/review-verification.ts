@@ -9,10 +9,10 @@
  * PDPA compliance: automatically deletes the uploaded ID proof from Vercel Blob private storage
  * immediately upon approval or rejection and clears `proof_object_key`.
  */
-import { Pool } from "@neondatabase/serverless";
+import { neon } from "@neondatabase/serverless";
 import { del } from "@vercel/blob";
 import { asc, eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/neon-serverless";
+import { drizzle } from "drizzle-orm/neon-http";
 import {
   studentVerifications,
   universities,
@@ -43,136 +43,129 @@ async function main() {
     process.argv.slice(2)
   );
 
-  const dbUrl = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+  const dbUrl = process.env.DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED;
   if (!dbUrl) {
-    throw new Error("Missing DATABASE_URL_UNPOOLED or DATABASE_URL.");
+    throw new Error("Missing DATABASE_URL or DATABASE_URL_UNPOOLED.");
   }
 
-  const pool = new Pool({ connectionString: dbUrl });
-  const db = drizzle(pool);
+  const db = drizzle(neon(dbUrl));
 
-  try {
-    if (!command || command === "list") {
-      const pending = await db
-        .select({
-          id: studentVerifications.id,
-          userId: studentVerifications.userId,
-          handle: userProfiles.handle,
-          displayName: userProfiles.displayName,
-          university: universities.shortName,
-          customUniversityName: studentVerifications.customUniversityName,
-          proofObjectKey: studentVerifications.proofObjectKey,
-          createdAt: studentVerifications.createdAt,
-        })
-        .from(studentVerifications)
-        .leftJoin(userProfiles, eq(studentVerifications.userId, userProfiles.userId))
-        .leftJoin(universities, eq(studentVerifications.universityId, universities.id))
-        .where(eq(studentVerifications.status, "pending"))
-        .orderBy(asc(studentVerifications.createdAt));
+  if (!command || command === "list") {
+    const pending = await db
+      .select({
+        id: studentVerifications.id,
+        userId: studentVerifications.userId,
+        handle: userProfiles.handle,
+        displayName: userProfiles.displayName,
+        university: universities.shortName,
+        customUniversityName: studentVerifications.customUniversityName,
+        proofObjectKey: studentVerifications.proofObjectKey,
+        createdAt: studentVerifications.createdAt,
+      })
+      .from(studentVerifications)
+      .leftJoin(userProfiles, eq(studentVerifications.userId, userProfiles.userId))
+      .leftJoin(universities, eq(studentVerifications.universityId, universities.id))
+      .where(eq(studentVerifications.status, "pending"))
+      .orderBy(asc(studentVerifications.createdAt));
 
-      if (pending.length === 0) {
-        console.log("No pending student verifications.");
-        return;
-      }
-
-      console.table(
-        pending.map((row) => ({
-          id: row.id,
-          handle: row.handle ? `@${row.handle}` : "(onboarding)",
-          name: row.displayName ?? "",
-          campus: row.university ?? row.customUniversityName ?? "",
-          proof: row.proofObjectKey ?? "(none)",
-          submitted: row.createdAt.toISOString(),
-        }))
-      );
+    if (pending.length === 0) {
+      console.log("No pending student verifications.");
       return;
     }
 
-    if (command !== "approve" && command !== "reject") {
-      throw new Error(
-        "Usage: list | approve <id> --actor <user-id> | reject <id> --actor <user-id> --reason <text>"
-      );
-    }
-    if (!verificationId) {
-      throw new Error("Missing verification ID.");
-    }
-    if (!actorId) {
-      throw new Error("Missing --actor <moderator-user-id>.");
-    }
-    if (command === "reject" && !reason.trim()) {
-      throw new Error(
-        'Rejection requires --reason "..." so the student knows what to fix.'
-      );
-    }
-
-    const [verification] = await db
-      .select()
-      .from(studentVerifications)
-      .where(eq(studentVerifications.id, verificationId))
-      .limit(1);
-
-    if (!verification) {
-      throw new Error(`Verification ${verificationId} not found.`);
-    }
-    if (verification.status !== "pending") {
-      throw new Error(
-        `Verification ${verificationId} is already '${verification.status}'.`
-      );
-    }
-
-    const now = new Date();
-    const isApprove = command === "approve";
-
-    // Delete proof image from Vercel Blob private storage immediately upon review decision.
-    if (verification.proofObjectKey) {
-      if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        throw new Error(
-          "BLOB_READ_WRITE_TOKEN is required to delete the ID proof from private Blob storage."
-        );
-      }
-      await del(verification.proofObjectKey);
-      console.log(`Deleted private Blob object: ${verification.proofObjectKey}`);
-    }
-
-    await db.transaction(async (tx) => {
-      await tx
-        .update(studentVerifications)
-        .set({
-          status: isApprove ? "approved" : "rejected",
-          reviewedBy: actorId,
-          reviewedAt: now,
-          rejectionReason: isApprove ? null : reason.trim(),
-          proofObjectKey: null,
-        })
-        .where(eq(studentVerifications.id, verification.id));
-
-      await tx
-        .update(userProfiles)
-        .set({
-          verificationStatus: isApprove ? "verified" : "unverified",
-          verifiedAt: isApprove ? now : null,
-          ...(isApprove && verification.universityId
-            ? { universityId: verification.universityId, customUniversityName: null }
-            : isApprove && verification.customUniversityName
-              ? { customUniversityName: verification.customUniversityName }
-              : {}),
-        })
-        .where(eq(userProfiles.userId, verification.userId));
-
-      await tx.insert(userModerationEvents).values({
-        targetUserId: verification.userId,
-        actorUserId: actorId,
-        action: isApprove ? "verification_approved" : "verification_rejected",
-        reason: reason.trim() || "Student ID verified by moderator",
-      });
-    });
-
-    console.log(
-      `${isApprove ? "Approved" : "Rejected"} verification ${verification.id} for user ${verification.userId}.`
+    console.table(
+      pending.map((row) => ({
+        id: row.id,
+        handle: row.handle ? `@${row.handle}` : "(onboarding)",
+        name: row.displayName ?? "",
+        campus: row.university ?? row.customUniversityName ?? "",
+        proof: row.proofObjectKey ?? "(none)",
+        submitted: row.createdAt.toISOString(),
+      }))
     );
-  } finally {
-    await pool.end();
+    return;
   }
+
+  if (command !== "approve" && command !== "reject") {
+    throw new Error(
+      "Usage: list | approve <id> --actor <user-id> | reject <id> --actor <user-id> --reason <text>"
+    );
+  }
+  if (!verificationId) {
+    throw new Error("Missing verification ID.");
+  }
+  if (!actorId) {
+    throw new Error("Missing --actor <moderator-user-id>.");
+  }
+  if (command === "reject" && !reason.trim()) {
+    throw new Error(
+      'Rejection requires --reason "..." so the student knows what to fix.'
+    );
+  }
+
+  const [verification] = await db
+    .select()
+    .from(studentVerifications)
+    .where(eq(studentVerifications.id, verificationId))
+    .limit(1);
+
+  if (!verification) {
+    throw new Error(`Verification ${verificationId} not found.`);
+  }
+  if (verification.status !== "pending") {
+    throw new Error(
+      `Verification ${verificationId} is already '${verification.status}'.`
+    );
+  }
+
+  const now = new Date();
+  const isApprove = command === "approve";
+
+  // Delete proof image from Vercel Blob private storage immediately upon review decision.
+  if (verification.proofObjectKey) {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      throw new Error(
+        "BLOB_READ_WRITE_TOKEN is required to delete the ID proof from private Blob storage."
+      );
+    }
+    await del(verification.proofObjectKey);
+    console.log(`Deleted private Blob object: ${verification.proofObjectKey}`);
+  }
+
+  await db
+    .update(studentVerifications)
+    .set({
+      status: isApprove ? "approved" : "rejected",
+      reviewedBy: actorId,
+      reviewedAt: now,
+      rejectionReason: isApprove ? null : reason.trim(),
+      proofObjectKey: null,
+    })
+    .where(eq(studentVerifications.id, verification.id));
+
+  await db
+    .update(userProfiles)
+    .set({
+      verificationStatus: isApprove ? "verified" : "unverified",
+      verifiedAt: isApprove ? now : null,
+      ...(isApprove && verification.universityId
+        ? { universityId: verification.universityId, customUniversityName: null }
+        : isApprove && verification.customUniversityName
+          ? { customUniversityName: verification.customUniversityName }
+          : {}),
+    })
+    .where(eq(userProfiles.userId, verification.userId));
+
+  await db.insert(userModerationEvents).values({
+    targetUserId: verification.userId,
+    actorUserId: actorId,
+    action: isApprove ? "verification_approved" : "verification_rejected",
+    reason: reason.trim() || "Student ID verified by moderator",
+  });
+
+  console.log(
+    `${isApprove ? "Approved" : "Rejected"} verification ${verification.id} for user ${verification.userId}.`
+  );
 }
 
 main().catch((err) => {
