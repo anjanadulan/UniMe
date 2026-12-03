@@ -99,7 +99,34 @@
 }
 
 .account-card--danger {
-  border-color: color-mix(in oklab, #dc2626 35%, var(--line));
+  border-color: color-mix(in oklab, #dc2626 50%, var(--line));
+  background: color-mix(in oklab, #dc2626 7%, var(--surface));
+}
+
+[data-theme="dark"] .account-card--danger {
+  border-color: rgba(239, 68, 68, 0.42);
+  background: color-mix(in oklab, #dc2626 11%, var(--surface));
+}
+
+.eyebrow--danger {
+  margin-bottom: 0;
+  color: #b91c1c;
+}
+
+.eyebrow--danger::before {
+  background: #ef4444;
+}
+
+[data-theme="dark"] .eyebrow--danger {
+  color: #f87171;
+}
+
+.account-card--danger .account-section-title {
+  color: #991b1b;
+}
+
+[data-theme="dark"] .account-card--danger .account-section-title {
+  color: #fecaca;
 }
 
 .account-title {
@@ -415,19 +442,36 @@
   gap: var(--s-3);
 }
 
-.account-btn-danger {
-  border-color: color-mix(in oklab, #dc2626 45%, var(--line));
+.account-card--danger .account-btn-danger {
+  border-color: rgba(220, 38, 38, 0.55);
+  background: rgba(220, 38, 38, 0.1);
   color: #b91c1c;
 }
 
-[data-theme="dark"] .account-btn-danger {
+html[data-theme="dark"] .account-card--danger .account-btn-danger,
+html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-danger {
+  border-color: rgba(248, 113, 113, 0.52);
+  background: rgba(239, 68, 68, 0.14);
   color: #fca5a5;
+}
+
+.account-card--danger .account-btn-danger:hover,
+html[data-theme="dark"] .account-card--danger .account-btn-danger:hover,
+html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-danger:hover {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
 }
 
 .account-btn-danger-solid {
   background: #dc2626;
   color: #ffffff;
   border: 1px solid #dc2626;
+}
+
+.account-btn-danger-solid:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
 }
 
 /* Public student profile card */

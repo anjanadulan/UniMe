@@ -508,6 +508,7 @@ export default function ProfileSettingsClient({
 
       {/* Danger zone */}
       <section className="account-card account-card--danger" aria-labelledby="danger-h">
+        <p className="eyebrow eyebrow--danger">Danger zone</p>
         <h2 id="danger-h" className="account-section-title">
           Delete account
         </h2>
