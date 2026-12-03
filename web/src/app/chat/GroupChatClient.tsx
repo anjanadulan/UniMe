@@ -139,10 +139,8 @@ export default function GroupChatClient({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
 
-  // Rail, header, theme, and composer popover states
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
-  const [findOpen, setFindOpen] = useState(false);
   const [roomQuery, setRoomQuery] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [sharedCopied, setSharedCopied] = useState(false);
@@ -156,7 +154,6 @@ export default function GroupChatClient({
     "live" | "paused" | "reconnecting"
   >("live");
 
-  // Admin-only create room modal & archive state
   const [createOpen, setCreateOpen] = useState(false);
   const [roomNameInput, setRoomNameInput] = useState("");
   const [roomSlugInput, setRoomSlugInput] = useState("");
@@ -174,7 +171,6 @@ export default function GroupChatClient({
   const pollingRef = useRef(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
-  const findInputRef = useRef<HTMLInputElement | null>(null);
   const emojiPopoverRef = useRef<HTMLDivElement | null>(null);
   const roomMenuRef = useRef<HTMLDivElement | null>(null);
   const nearBottomRef = useRef(true);
@@ -204,7 +200,6 @@ export default function GroupChatClient({
     );
   }, [rooms, roomQuery]);
 
-  // Sync theme state with document dataset
   useEffect(() => {
     const cur =
       document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -238,7 +233,6 @@ export default function GroupChatClient({
     scrollToBottom("auto");
   }, [scrollToBottom]);
 
-  // Auto-resize composer textarea cleanly
   useEffect(() => {
     const el = composerRef.current;
     if (!el) return;
@@ -246,7 +240,6 @@ export default function GroupChatClient({
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [draft]);
 
-  // Close emoji popover on outside click / Escape
   useEffect(() => {
     if (!emojiOpen) return;
     const onPointerDown = (event: MouseEvent) => {
@@ -271,7 +264,6 @@ export default function GroupChatClient({
     };
   }, [emojiOpen]);
 
-  // Close room options menu on outside click / Escape
   useEffect(() => {
     if (!roomMenuOpen) return;
     const onPointerDown = (event: MouseEvent) => {
@@ -297,7 +289,6 @@ export default function GroupChatClient({
     };
   }, [roomMenuOpen]);
 
-  // Close create-room modal or mobile drawer on Escape
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -898,221 +889,177 @@ export default function GroupChatClient({
 
   return (
     <div className="eb-app">
-      {mobileRailOpen && (
-        <div
-          className="eb-rail-backdrop"
-          onClick={() => setMobileRailOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Left Sidebar Rail (Elderbough .rail) */}
-      <aside
-        className="eb-rail"
-        data-collapsed={railCollapsed ? "true" : "false"}
-        data-mobile-open={mobileRailOpen ? "true" : "false"}
-        aria-label="Chat rooms and navigation"
-      >
-        <div className="eb-rail-top">
-          <Link href="/" className="eb-brand-link" aria-label="UniMe home">
+      {/* Exact same site-header as AccountShell (/settings/profile, /onboarding) */}
+      <header className="site-header">
+        <div className="wrap site-header__bar">
+          <Link className="nav__logo" href="/" aria-label="UniMe home">
             <Brand />
           </Link>
-          <span className="eb-spacer" />
-          <button
-            type="button"
-            className="eb-icon-btn"
-            onClick={() => {
-              if (mobileRailOpen) {
-                setMobileRailOpen(false);
-              } else {
-                setRailCollapsed(true);
-              }
-            }}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
+          <div className="account-header__right">
+            {isModerator && (
+              <Link
+                href="/admin/verifications"
+                className="account-nav-link eb-nav-pill--desktop"
+              >
+                Review queue
+              </Link>
+            )}
+            <Link
+              href="/settings/profile"
+              className="account-nav-link eb-nav-pill--desktop"
             >
-              <rect
-                x="3.5"
-                y="4.5"
-                width="17"
-                height="15"
-                rx="3"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              />
-              <path
-                d="M9.5 4.5v15"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              />
-            </svg>
-          </button>
+              Profile
+            </Link>
+            {currentUser.handle && (
+              <Link
+                href={`/u/${currentUser.handle}`}
+                className="account-nav-link eb-nav-pill--desktop"
+              >
+                @{currentUser.handle}
+              </Link>
+            )}
+            <form action={signOutAction}>
+              <button type="submit" className="account-nav-link">
+                Sign out
+              </button>
+            </form>
+            <button
+              className="site-header__theme"
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              aria-pressed={theme === "dark"}
+            >
+              {theme === "dark" ? (
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.8" />
+                  <path
+                    d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ) : (
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M20.2 14.6A8.5 8.5 0 1 1 9.4 3.8a6.8 6.8 0 0 0 10.8 10.8Z"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div className="eb-rail-scroll">
-          <nav className="eb-nav" aria-label="Chat actions">
+      <div className="eb-workspace">
+        {mobileRailOpen && (
+          <div
+            className="eb-rail-backdrop"
+            onClick={() => setMobileRailOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Left Rooms Sidebar */}
+        <aside
+          className="eb-rail"
+          data-collapsed={railCollapsed ? "true" : "false"}
+          data-mobile-open={mobileRailOpen ? "true" : "false"}
+          aria-label="Chat rooms"
+        >
+          <div className="eb-rail-head">
+            <p className="eb-rail-eyebrow">Campus chat</p>
+            <button
+              type="button"
+              className="eb-icon-btn"
+              onClick={() => {
+                if (mobileRailOpen) {
+                  setMobileRailOpen(false);
+                } else {
+                  setRailCollapsed(true);
+                }
+              }}
+              aria-label="Collapse rooms sidebar"
+              title="Collapse sidebar"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect
+                  x="3.5"
+                  y="4.5"
+                  width="17"
+                  height="15"
+                  rx="3"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+                <path d="M9.5 4.5v15" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="eb-rail-actions">
             {isAdmin && (
               <button
                 type="button"
-                className="eb-nav-item"
+                className="eb-new-room-btn"
                 onClick={() => {
                   setCreateRoomError(null);
                   setCreateOpen(true);
                   setMobileRailOpen(false);
                 }}
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
-                    d="M12 5H7.2A2.2 2.2 0 0 0 5 7.2v9.6A2.2 2.2 0 0 0 7.2 19h9.6a2.2 2.2 0 0 0 2.2-2.2V12"
+                    d="M12 5v14M5 12h14"
                     stroke="currentColor"
-                    strokeWidth="1.6"
+                    strokeWidth="2"
                     strokeLinecap="round"
-                  />
-                  <path
-                    d="M16.5 4.5a2.1 2.1 0 1 1 3 3L12 15l-3.5.8.8-3.5 7.2-7.8Z"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
                   />
                 </svg>
                 <span>New room</span>
               </button>
             )}
 
-            <button
-              type="button"
-              className="eb-nav-item"
-              data-active={findOpen ? "true" : "false"}
-              onClick={() => {
-                setFindOpen((prev) => {
-                  const next = !prev;
-                  if (next) {
-                    requestAnimationFrame(() => findInputRef.current?.focus());
-                  } else {
-                    setRoomQuery("");
-                  }
-                  return next;
-                });
-              }}
-            >
+            <div className="eb-find-box">
               <svg
-                width="18"
-                height="18"
+                className="eb-find-icon"
+                width="14"
+                height="14"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
               >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="6.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-                <path
-                  d="m16 16 4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
+                <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.7" />
+                <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
-              <span>Find a room</span>
-            </button>
-
-            {findOpen && (
-              <div className="eb-find-box">
-                <input
-                  ref={findInputRef}
-                  type="text"
-                  className="eb-find-input"
-                  value={roomQuery}
-                  onChange={(e) => setRoomQuery(e.target.value)}
-                  placeholder="Filter rooms…"
-                  aria-label="Filter chat rooms"
-                />
-                {roomQuery && (
-                  <button
-                    type="button"
-                    className="eb-find-clear"
-                    onClick={() => {
-                      setRoomQuery("");
-                      findInputRef.current?.focus();
-                    }}
-                    aria-label="Clear room filter"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-            )}
-
-            <Link href="/settings/profile" className="eb-nav-item">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="12"
-                  cy="8.5"
-                  r="3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-                <path
-                  d="M5.5 19.2c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span>Profile</span>
-            </Link>
-
-            {isModerator && (
-              <Link href="/admin/verifications" className="eb-nav-item">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
+              <input
+                type="text"
+                className="eb-find-input"
+                value={roomQuery}
+                onChange={(e) => setRoomQuery(e.target.value)}
+                placeholder="Find a room…"
+                aria-label="Find a room"
+              />
+              {roomQuery && (
+                <button
+                  type="button"
+                  className="eb-find-clear"
+                  onClick={() => setRoomQuery("")}
+                  aria-label="Clear room filter"
                 >
-                  <path
-                    d="M12 3.5 5 6.5v5.3c0 4.3 3 7.7 7 8.7 4-1 7-4.4 7-8.7V6.5l-7-3Z"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="m9.2 12.2 1.9 1.9 3.8-4"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span>Review queue</span>
-              </Link>
-            )}
-          </nav>
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
 
-          <div className="eb-grp-wrap">
+          <div className="eb-rail-scroll">
             <p className="eb-grp-label">
               <span>Rooms</span>
               <span>{rooms.length}</span>
@@ -1149,330 +1096,429 @@ export default function GroupChatClient({
               )}
             </div>
           </div>
-        </div>
 
-        {/* Pinned Bottom User Bar (Elderbough .rail-user) */}
-        <div className="eb-rail-user">
-          <Link
-            href={currentUser.handle ? `/u/${currentUser.handle}` : "/settings/profile"}
-            className="eb-user-link"
-            title={
-              currentUser.handle
-                ? `@${currentUser.handle}`
-                : currentUser.displayName
-            }
-          >
-            <StudentAvatar
-              avatarUrl={currentUser.avatarUrl}
-              avatarSeed={currentUser.avatarSeed}
-              displayName={currentUser.displayName}
-              size={26}
-            />
-            <span className="eb-user-name">{currentUser.displayName}</span>
-          </Link>
-
-          <button
-            type="button"
-            className="eb-icon-btn"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-            title={theme === "dark" ? "Light mode" : "Dark mode"}
-          >
-            {theme === "dark" ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.7" />
-                <path
-                  d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </svg>
-            ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M20.2 14.6A8.5 8.5 0 1 1 9.4 3.8a6.8 6.8 0 0 0 10.8 10.8Z"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-          </button>
-
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="eb-icon-btn"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M15 16.5v2a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5v2"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M10.5 12h9m0 0-3-3m3 3-3 3"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </form>
-        </div>
-      </aside>
-
-      {/* Main Conversation Pane (Elderbough .pane) */}
-      <main className="eb-pane" aria-label={`${activeRoom.name} chat`}>
-        <header className="eb-top">
-          <button
-            type="button"
-            className="eb-icon-btn eb-mobile-menu-btn"
-            onClick={() => setMobileRailOpen(true)}
-            aria-label="Open rooms sidebar"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
-          {railCollapsed && (
-            <button
-              type="button"
-              className="eb-icon-btn"
-              onClick={() => setRailCollapsed(false)}
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect
-                  x="3.5"
-                  y="4.5"
-                  width="17"
-                  height="15"
-                  rx="3"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-                <path d="M9.5 4.5v15" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
-            </button>
-          )}
-
-          <div className="eb-title-wrap">
-            <h1 className="eb-title">{activeRoom.name}</h1>
-            <span className="eb-title-slug">#{activeRoom.slug}</span>
-            <span
-              className="eb-live-dot"
-              data-state={connectionState}
-              title={
-                connectionState === "live"
-                  ? "Live · syncing every 3s"
-                  : connectionState === "paused"
-                    ? "Paused while tab is inactive"
-                    : "Reconnecting…"
+          <div className="eb-rail-user">
+            <Link
+              href={
+                currentUser.handle
+                  ? `/u/${currentUser.handle}`
+                  : "/settings/profile"
               }
-            />
-          </div>
-
-          <div className="eb-top-right" ref={roomMenuRef}>
-            <button
-              type="button"
-              className="eb-share-btn"
-              onClick={() => void handleShareRoom()}
+              className="eb-user-link"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M12 15V4.5m0 0L8 8.5m4-4 4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span>{sharedCopied ? "Copied" : "Share"}</span>
-            </button>
+              <StudentAvatar
+                avatarUrl={currentUser.avatarUrl}
+                avatarSeed={currentUser.avatarSeed}
+                displayName={currentUser.displayName}
+                size={30}
+              />
+              <span className="eb-user-meta">
+                <span className="eb-user-name">{currentUser.displayName}</span>
+                {currentUser.handle && (
+                  <span className="eb-user-handle">@{currentUser.handle}</span>
+                )}
+              </span>
+            </Link>
+          </div>
+        </aside>
 
+        {/* Main Chat Pane */}
+        <main className="eb-pane" aria-label={`${activeRoom.name} chat`}>
+          <div className="eb-room-bar">
             <button
               type="button"
-              className="eb-icon-btn"
-              aria-label="Room info and options"
-              aria-expanded={roomMenuOpen}
-              onClick={() => {
-                setRoomMenuOpen((prev) => !prev);
-                setConfirmArchiveSlug(null);
-              }}
+              className="eb-icon-btn eb-mobile-menu-btn"
+              onClick={() => setMobileRailOpen((prev) => !prev)}
+              aria-label="Open rooms sidebar"
+              title="Rooms"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="6" cy="12" r="1.4" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-                <circle cx="18" cy="12" r="1.4" fill="currentColor" />
+                <path
+                  d="M4 7h16M4 12h16M4 17h16"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
+            {railCollapsed && (
+              <button
+                type="button"
+                className="eb-icon-btn"
+                onClick={() => setRailCollapsed(false)}
+                aria-label="Expand rooms sidebar"
+                title="Show rooms"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect
+                    x="3.5"
+                    y="4.5"
+                    width="17"
+                    height="15"
+                    rx="3"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  />
+                  <path d="M9.5 4.5v15" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              </button>
+            )}
 
-            {roomMenuOpen && (
-              <div className="eb-menu-popover" role="dialog" aria-label="Room details">
-                <p className="eb-menu-popover__title">
-                  {activeRoom.name} <span>#{activeRoom.slug}</span>
-                </p>
-                <p className="eb-menu-popover__desc">
-                  {activeRoom.description ??
-                    "All-in student group chat across Sri Lankan universities."}
-                </p>
-                <div className="eb-menu-popover__rules">
-                  <span className="eb-menu-chip">English + Emojis</span>
-                  <span className="eb-menu-chip">Words filtered</span>
-                  <span className="eb-menu-chip">
-                    {connectionState === "live"
-                      ? "Live (3s sync)"
-                      : connectionState === "paused"
-                        ? "Paused"
-                        : "Reconnecting"}
-                  </span>
-                </div>
+            <div className="eb-title-wrap">
+              <h1 className="eb-title">{activeRoom.name}</h1>
+              <span className="eb-title-slug">#{activeRoom.slug}</span>
+              <span
+                className="eb-live-pill"
+                data-state={connectionState}
+                title={
+                  connectionState === "live"
+                    ? "Live · syncing every 3s"
+                    : connectionState === "paused"
+                      ? "Paused while tab is inactive"
+                      : "Reconnecting…"
+                }
+              >
+                <span className="eb-live-dot" aria-hidden="true" />
+                {connectionState === "live"
+                  ? "Live"
+                  : connectionState === "paused"
+                    ? "Paused"
+                    : "Reconnecting"}
+              </span>
+            </div>
 
-                {isAdmin && activeRoom.slug !== DEFAULT_CHAT_ROOM_SLUG && (
-                  <>
-                    <div className="eb-menu-divider" />
-                    {confirmArchiveSlug === activeRoom.slug ? (
-                      <div className="eb-menu-confirm-row">
+            <div className="eb-top-right" ref={roomMenuRef}>
+              <button
+                type="button"
+                className="eb-share-btn"
+                onClick={() => void handleShareRoom()}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 15V4.5m0 0L8 8.5m4-4 4 4"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span>{sharedCopied ? "Copied" : "Share"}</span>
+              </button>
+
+              <button
+                type="button"
+                className="eb-icon-btn"
+                aria-label="Room info and options"
+                aria-expanded={roomMenuOpen}
+                onClick={() => {
+                  setRoomMenuOpen((prev) => !prev);
+                  setConfirmArchiveSlug(null);
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="6" cy="12" r="1.4" fill="currentColor" />
+                  <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+                  <circle cx="18" cy="12" r="1.4" fill="currentColor" />
+                </svg>
+              </button>
+
+              {roomMenuOpen && (
+                <div className="eb-menu-popover" role="dialog" aria-label="Room details">
+                  <p className="eb-menu-popover__title">
+                    {activeRoom.name} <span>#{activeRoom.slug}</span>
+                  </p>
+                  <p className="eb-menu-popover__desc">
+                    {activeRoom.description ??
+                      "All-in student group chat across Sri Lankan universities."}
+                  </p>
+                  <div className="eb-menu-popover__rules">
+                    <span className="eb-menu-chip">English + Emojis</span>
+                    <span className="eb-menu-chip">Words filtered</span>
+                  </div>
+
+                  {isAdmin && activeRoom.slug !== DEFAULT_CHAT_ROOM_SLUG && (
+                    <>
+                      <div className="eb-menu-divider" />
+                      {confirmArchiveSlug === activeRoom.slug ? (
+                        <div className="eb-menu-confirm-row">
+                          <button
+                            type="button"
+                            className="eb-menu-danger-btn"
+                            onClick={() => void handleArchiveRoom(activeRoom.slug)}
+                            disabled={archivingRoom}
+                          >
+                            {archivingRoom ? "Archiving…" : "Confirm"}
+                          </button>
+                          <button
+                            type="button"
+                            className="eb-menu-cancel-btn"
+                            onClick={() => setConfirmArchiveSlug(null)}
+                            disabled={archivingRoom}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
                           className="eb-menu-danger-btn"
-                          onClick={() => void handleArchiveRoom(activeRoom.slug)}
-                          disabled={archivingRoom}
+                          onClick={() => setConfirmArchiveSlug(activeRoom.slug)}
                         >
-                          {archivingRoom ? "Archiving…" : "Confirm"}
+                          Archive room
                         </button>
-                        <button
-                          type="button"
-                          className="eb-menu-cancel-btn"
-                          onClick={() => setConfirmArchiveSlug(null)}
-                          disabled={archivingRoom}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Centered Conversation Column */}
+          <div
+            ref={listRef}
+            className="eb-stream"
+            onScroll={handleScroll}
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            <div className="eb-col">
+              {switchingRoom ? (
+                <div className="eb-empty">
+                  <p className="eb-empty__sub">Loading #{activeRoom.slug}…</p>
+                </div>
+              ) : (
+                <>
+                  {hasMoreOlder && (
+                    <div className="eb-load-older">
                       <button
                         type="button"
-                        className="eb-menu-danger-btn"
-                        onClick={() => setConfirmArchiveSlug(activeRoom.slug)}
+                        className="eb-load-older-btn"
+                        onClick={handleLoadOlder}
+                        disabled={loadingOlder}
                       >
-                        Archive room
+                        {loadingOlder ? "Loading older…" : "Load older messages"}
                       </button>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </header>
+                    </div>
+                  )}
 
-        {/* Centered Conversation Column (Elderbough .stream + .col) */}
-        <div
-          ref={listRef}
-          className="eb-stream"
-          onScroll={handleScroll}
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions"
-        >
-          <div className="eb-col">
-            {switchingRoom ? (
-              <div className="eb-empty">
-                <p className="eb-empty__sub">Loading #{activeRoom.slug}…</p>
-              </div>
-            ) : (
-              <>
-                {hasMoreOlder && (
-                  <div className="eb-load-older">
-                    <button
-                      type="button"
-                      className="eb-load-older-btn"
-                      onClick={handleLoadOlder}
-                      disabled={loadingOlder}
-                    >
-                      {loadingOlder ? "Loading older…" : "Load older messages"}
-                    </button>
-                  </div>
-                )}
+                  {messages.length === 0 ? (
+                    <div className="eb-empty">
+                      <p className="eb-empty__title">
+                        Welcome to {activeRoom.name} 👋
+                      </p>
+                      <p className="eb-empty__sub">
+                        {activeRoom.description ??
+                          "No messages here yet. Say hello in English (emojis welcome) to start the conversation."}
+                      </p>
+                    </div>
+                  ) : (
+                    messages.map((msg, idx) => {
+                      const prev = idx > 0 ? messages[idx - 1] : null;
+                      const showDayDivider =
+                        !prev ||
+                        formatDayKey(prev.createdAt) !==
+                          formatDayKey(msg.createdAt);
 
-                {messages.length === 0 ? (
-                  <div className="eb-empty">
-                    <p className="eb-empty__title">
-                      Welcome to {activeRoom.name} 👋
-                    </p>
-                    <p className="eb-empty__sub">
-                      {activeRoom.description ??
-                        "No messages here yet. Say hello in English (emojis welcome) to start the conversation."}
-                    </p>
-                  </div>
-                ) : (
-                  messages.map((msg, idx) => {
-                    const prev = idx > 0 ? messages[idx - 1] : null;
-                    const showDayDivider =
-                      !prev ||
-                      formatDayKey(prev.createdAt) !==
-                        formatDayKey(msg.createdAt);
+                      const isOwn = msg.author.userId === currentUser.userId;
+                      const canDelete = !msg.deleted && (isOwn || isModerator);
+                      const profileHref = msg.author.handle
+                        ? `/u/${msg.author.handle}`
+                        : null;
 
-                    const isOwn = msg.author.userId === currentUser.userId;
-                    const canDelete = !msg.deleted && (isOwn || isModerator);
-                    const profileHref = msg.author.handle
-                      ? `/u/${msg.author.handle}`
-                      : null;
-
-                    return (
-                      <div key={msg.id} className="eb-turn-group">
-                        {showDayDivider && (
-                          <div className="eb-day-divider">
-                            <span>{formatDayLabel(msg.createdAt)}</span>
-                          </div>
-                        )}
-
-                        {isOwn ? (
-                          /* Own message: right-aligned soft sage bubble */
-                          <article className="eb-me-wrap">
-                            {msg.replyTo && (
-                              <div className="eb-reply-quote eb-reply-quote--me">
-                                <span className="eb-reply-quote__author">
-                                  {msg.replyTo.senderDisplayName}
-                                </span>
-                                <span className="eb-reply-quote__body">
-                                  {msg.replyTo.bodySnippet}
-                                </span>
-                              </div>
-                            )}
-
-                            <div
-                              className={`eb-bubble${
-                                msg.deleted ? " eb-bubble--deleted" : ""
-                              }`}
-                            >
-                              {msg.deleted ? "Message deleted" : msg.body}
+                      return (
+                        <div key={msg.id} className="eb-turn-group">
+                          {showDayDivider && (
+                            <div className="eb-day-divider">
+                              <span>{formatDayLabel(msg.createdAt)}</span>
                             </div>
+                          )}
 
-                            <div className="eb-me-meta">
+                          {isOwn ? (
+                            <article className="eb-me-wrap">
+                              {msg.replyTo && (
+                                <div className="eb-reply-quote eb-reply-quote--me">
+                                  <span className="eb-reply-quote__author">
+                                    {msg.replyTo.senderDisplayName}
+                                  </span>
+                                  <span className="eb-reply-quote__body">
+                                    {msg.replyTo.bodySnippet}
+                                  </span>
+                                </div>
+                              )}
+
+                              <div
+                                className={`eb-bubble${
+                                  msg.deleted ? " eb-bubble--deleted" : ""
+                                }`}
+                              >
+                                {msg.deleted ? "Message deleted" : msg.body}
+                              </div>
+
+                              <div className="eb-me-meta">
+                                {!msg.deleted && (
+                                  <span className="eb-me-actions">
+                                    <button
+                                      type="button"
+                                      className="eb-tool-btn"
+                                      aria-label="Copy message"
+                                      title="Copy"
+                                      onClick={() => void handleCopyMessage(msg)}
+                                    >
+                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.6" />
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" strokeWidth="1.6" />
+                                      </svg>
+                                    </button>
+                                    {canPost && (
+                                      <button
+                                        type="button"
+                                        className="eb-tool-btn"
+                                        aria-label="Reply to message"
+                                        title="Reply"
+                                        onClick={() => {
+                                          setReplyTarget(msg);
+                                          composerRef.current?.focus();
+                                        }}
+                                      >
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                          <path d="M9 14 4 9l5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                                          <path d="M20 20v-7a4 4 0 0 0-4-4H4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                                        </svg>
+                                      </button>
+                                    )}
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        className="eb-tool-btn eb-tool-btn--danger"
+                                        aria-label="Delete message"
+                                        title="Delete"
+                                        disabled={deletingId === msg.id}
+                                        onClick={() => void handleDelete(msg.id)}
+                                      >
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                          <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                      </button>
+                                    )}
+                                    {copiedMsgId === msg.id && (
+                                      <span className="eb-copied-tag">Copied</span>
+                                    )}
+                                  </span>
+                                )}
+
+                                <time
+                                  dateTime={msg.createdAt}
+                                  title={new Date(msg.createdAt).toLocaleString()}
+                                >
+                                  {formatTime(msg.createdAt)}
+                                </time>
+                              </div>
+                            </article>
+                          ) : (
+                            <article className="eb-peer-wrap">
+                              <div className="eb-peer-head">
+                                {profileHref ? (
+                                  <Link
+                                    href={profileHref}
+                                    aria-label={`View ${msg.author.displayName}'s profile`}
+                                  >
+                                    <StudentAvatar
+                                      avatarUrl={msg.author.avatarUrl}
+                                      avatarSeed={msg.author.avatarSeed}
+                                      displayName={msg.author.displayName}
+                                      size={28}
+                                    />
+                                  </Link>
+                                ) : (
+                                  <StudentAvatar
+                                    avatarUrl={msg.author.avatarUrl}
+                                    avatarSeed={msg.author.avatarSeed}
+                                    displayName={msg.author.displayName}
+                                    size={28}
+                                  />
+                                )}
+
+                                {profileHref ? (
+                                  <Link
+                                    href={profileHref}
+                                    className="eb-peer-author"
+                                  >
+                                    {msg.author.displayName}
+                                  </Link>
+                                ) : (
+                                  <span className="eb-peer-author">
+                                    {msg.author.displayName}
+                                  </span>
+                                )}
+
+                                {msg.author.handle && (
+                                  <span className="eb-peer-handle">
+                                    @{msg.author.handle}
+                                  </span>
+                                )}
+
+                                {msg.author.universityShortName && (
+                                  <span className="eb-pill eb-pill--uni">
+                                    {msg.author.universityShortName}
+                                  </span>
+                                )}
+
+                                {msg.author.verificationStatus === "verified" && (
+                                  <span
+                                    className="eb-pill eb-pill--verified"
+                                    title="Verified student"
+                                  >
+                                    Verified
+                                  </span>
+                                )}
+
+                                {(msg.author.role === "admin" ||
+                                  msg.author.role === "moderator") && (
+                                  <span className="eb-pill eb-pill--mod">
+                                    {msg.author.role === "admin"
+                                      ? "Admin"
+                                      : "Mod"}
+                                  </span>
+                                )}
+
+                                <time
+                                  className="eb-time"
+                                  dateTime={msg.createdAt}
+                                  title={new Date(msg.createdAt).toLocaleString()}
+                                >
+                                  {formatTime(msg.createdAt)}
+                                </time>
+                              </div>
+
+                              {msg.replyTo && (
+                                <div className="eb-reply-quote">
+                                  <span className="eb-reply-quote__author">
+                                    {msg.replyTo.senderDisplayName}
+                                  </span>
+                                  <span className="eb-reply-quote__body">
+                                    {msg.replyTo.bodySnippet}
+                                  </span>
+                                </div>
+                              )}
+
+                              <p
+                                className={`eb-peer-bubble${
+                                  msg.deleted ? " eb-peer-bubble--deleted" : ""
+                                }`}
+                              >
+                                {msg.deleted ? "Message deleted" : msg.body}
+                              </p>
+
                               {!msg.deleted && (
-                                <span className="eb-me-actions">
+                                <div className="eb-tools-row">
                                   <button
                                     type="button"
                                     className="eb-tool-btn"
@@ -1519,352 +1565,190 @@ export default function GroupChatClient({
                                   {copiedMsgId === msg.id && (
                                     <span className="eb-copied-tag">Copied</span>
                                   )}
-                                </span>
+                                </div>
                               )}
-
-                              <time
-                                dateTime={msg.createdAt}
-                                title={new Date(msg.createdAt).toLocaleString()}
-                              >
-                                {formatTime(msg.createdAt)}
-                              </time>
-                            </div>
-                          </article>
-                        ) : (
-                          /* Peer message: left-aligned airy unboxed prose + Elderbough tools row */
-                          <article className="eb-peer-wrap">
-                            <div className="eb-peer-head">
-                              {profileHref ? (
-                                <Link
-                                  href={profileHref}
-                                  aria-label={`View ${msg.author.displayName}'s profile`}
-                                >
-                                  <StudentAvatar
-                                    avatarUrl={msg.author.avatarUrl}
-                                    avatarSeed={msg.author.avatarSeed}
-                                    displayName={msg.author.displayName}
-                                    size={28}
-                                  />
-                                </Link>
-                              ) : (
-                                <StudentAvatar
-                                  avatarUrl={msg.author.avatarUrl}
-                                  avatarSeed={msg.author.avatarSeed}
-                                  displayName={msg.author.displayName}
-                                  size={28}
-                                />
-                              )}
-
-                              {profileHref ? (
-                                <Link
-                                  href={profileHref}
-                                  className="eb-peer-author"
-                                >
-                                  {msg.author.displayName}
-                                </Link>
-                              ) : (
-                                <span className="eb-peer-author">
-                                  {msg.author.displayName}
-                                </span>
-                              )}
-
-                              {msg.author.handle && (
-                                <span className="eb-peer-handle">
-                                  @{msg.author.handle}
-                                </span>
-                              )}
-
-                              {msg.author.universityShortName && (
-                                <span className="eb-pill eb-pill--uni">
-                                  {msg.author.universityShortName}
-                                </span>
-                              )}
-
-                              {msg.author.verificationStatus === "verified" && (
-                                <span
-                                  className="eb-pill eb-pill--verified"
-                                  title="Verified student"
-                                >
-                                  Verified
-                                </span>
-                              )}
-
-                              {(msg.author.role === "admin" ||
-                                msg.author.role === "moderator") && (
-                                <span className="eb-pill eb-pill--mod">
-                                  {msg.author.role === "admin"
-                                    ? "Admin"
-                                    : "Mod"}
-                                </span>
-                              )}
-
-                              <time
-                                className="eb-time"
-                                dateTime={msg.createdAt}
-                                title={new Date(msg.createdAt).toLocaleString()}
-                              >
-                                {formatTime(msg.createdAt)}
-                              </time>
-                            </div>
-
-                            {msg.replyTo && (
-                              <div className="eb-reply-quote">
-                                <span className="eb-reply-quote__author">
-                                  {msg.replyTo.senderDisplayName}
-                                </span>
-                                <span className="eb-reply-quote__body">
-                                  {msg.replyTo.bodySnippet}
-                                </span>
-                              </div>
-                            )}
-
-                            <p
-                              className={`eb-reply-body${
-                                msg.deleted ? " eb-reply-body--deleted" : ""
-                              }`}
-                            >
-                              {msg.deleted ? "Message deleted" : msg.body}
-                            </p>
-
-                            {!msg.deleted && (
-                              <div className="eb-tools-row">
-                                <button
-                                  type="button"
-                                  className="eb-tool-btn"
-                                  aria-label="Copy message"
-                                  title="Copy"
-                                  onClick={() => void handleCopyMessage(msg)}
-                                >
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.6" />
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" strokeWidth="1.6" />
-                                  </svg>
-                                </button>
-                                {canPost && (
-                                  <button
-                                    type="button"
-                                    className="eb-tool-btn"
-                                    aria-label="Reply to message"
-                                    title="Reply"
-                                    onClick={() => {
-                                      setReplyTarget(msg);
-                                      composerRef.current?.focus();
-                                    }}
-                                  >
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                      <path d="M9 14 4 9l5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                                      <path d="M20 20v-7a4 4 0 0 0-4-4H4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                                    </svg>
-                                  </button>
-                                )}
-                                {canDelete && (
-                                  <button
-                                    type="button"
-                                    className="eb-tool-btn eb-tool-btn--danger"
-                                    aria-label="Delete message"
-                                    title="Delete"
-                                    disabled={deletingId === msg.id}
-                                    onClick={() => void handleDelete(msg.id)}
-                                  >
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                      <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
-                                  </button>
-                                )}
-                                {copiedMsgId === msg.id && (
-                                  <span className="eb-copied-tag">Copied</span>
-                                )}
-                              </div>
-                            )}
-                          </article>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </>
-            )}
+                            </article>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Bottom Composer Dock (Elderbough .dock + .jump + .composer) */}
-        <footer className="eb-dock">
-          <div className="eb-dock-inner">
-            {(showJump || unseenCount > 0) && (
-              <button
-                type="button"
-                className="eb-jump"
-                onClick={() => scrollToBottom("smooth")}
-                aria-label="Scroll to latest messages"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M12 5v14m0 0-5.5-5.5M12 19l5.5-5.5"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                {unseenCount > 0 && <span>{unseenCount} new</span>}
-              </button>
-            )}
+          {/* Bottom Composer Dock */}
+          <footer className="eb-dock">
+            <div className="eb-dock-inner">
+              {(showJump || unseenCount > 0) && (
+                <button
+                  type="button"
+                  className="eb-jump"
+                  onClick={() => scrollToBottom("smooth")}
+                  aria-label="Scroll to latest messages"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 5v14m0 0-5.5-5.5M12 19l5.5-5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {unseenCount > 0 && <span>{unseenCount} new</span>}
+                </button>
+              )}
 
-            {!canPost ? (
-              <div className="eb-restricted-note">
-                Your account is currently restricted from posting in chat rooms.
-              </div>
-            ) : (
-              <div className="eb-composer">
-                {replyTarget && (
-                  <div className="eb-reply-banner">
-                    <div className="eb-reply-banner__text">
-                      <strong>
-                        Replying to {replyTarget.author.displayName}:
-                      </strong>{" "}
-                      <span>{truncatePreview(replyTarget.body)}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="eb-icon-btn"
-                      style={{ width: 24, height: 24 }}
-                      onClick={() => setReplyTarget(null)}
-                      aria-label="Cancel reply"
-                    >
-                      ×
-                    </button>
-                  </div>
-                )}
-
-                {(errorMsg || liveCharWarning) && (
-                  <div className="eb-inline-alert" role="alert">
-                    {errorMsg ?? liveCharWarning}
-                  </div>
-                )}
-
-                <textarea
-                  ref={composerRef}
-                  className="eb-composer-field"
-                  rows={1}
-                  maxLength={MAX_CHAT_MESSAGE_LENGTH}
-                  value={draft}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    if (errorMsg) setErrorMsg(null);
-                  }}
-                  onKeyDown={handleComposerKeyDown}
-                  placeholder={`Message #${activeRoom.slug} in English…`}
-                  aria-label="Chat message"
-                  disabled={sending || switchingRoom}
-                />
-
-                <div className="eb-composer-bar">
-                  <div className="eb-emoji-anchor" ref={emojiPopoverRef}>
-                    <button
-                      type="button"
-                      className="eb-round-btn"
-                      aria-label="Insert emoji"
-                      aria-expanded={emojiOpen}
-                      onClick={() => setEmojiOpen((prev) => !prev)}
-                      title="Insert emoji"
-                    >
-                      😊
-                    </button>
-
-                    {emojiOpen && (
-                      <div
-                        className="eb-emoji-popover"
-                        role="dialog"
-                        aria-label="Emoji picker"
-                      >
-                        <div className="eb-emoji-tabs" role="tablist">
-                          {EMOJI_GROUPS.map((group, idx) => (
-                            <button
-                              key={group.label}
-                              type="button"
-                              role="tab"
-                              aria-selected={emojiGroupIdx === idx}
-                              className="eb-emoji-tab"
-                              data-active={emojiGroupIdx === idx}
-                              onClick={() => setEmojiGroupIdx(idx)}
-                            >
-                              {group.label}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="eb-emoji-grid">
-                          {EMOJI_GROUPS[emojiGroupIdx].emojis.map((emoji) => (
-                            <button
-                              key={`${emojiGroupIdx}-${emoji}`}
-                              type="button"
-                              className="eb-emoji-cell"
-                              onClick={() => insertEmoji(emoji)}
-                              aria-label={`Insert ${emoji}`}
-                            >
-                              {emoji}
-                            </button>
-                          ))}
-                        </div>
+              {!canPost ? (
+                <div className="eb-restricted-note">
+                  Your account is currently restricted from posting in chat rooms.
+                </div>
+              ) : (
+                <div className="eb-composer">
+                  {replyTarget && (
+                    <div className="eb-reply-banner">
+                      <div className="eb-reply-banner__text">
+                        <strong>
+                          Replying to {replyTarget.author.displayName}:
+                        </strong>{" "}
+                        <span>{truncatePreview(replyTarget.body)}</span>
                       </div>
-                    )}
-                  </div>
-
-                  <span className="eb-chip-hint">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M12 3.5 5 6.5v5.3c0 4.3 3 7.7 7 8.7 4-1 7-4.4 7-8.7V6.5l-7-3Z"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span>English &amp; emojis</span>
-                  </span>
-
-                  <div className="eb-composer-tail">
-                    {draft.length >= 750 && (
-                      <span
-                        className={`eb-chars-left${
-                          charsLeft <= 50 ? " eb-chars-left--warn" : ""
-                        }`}
+                      <button
+                        type="button"
+                        className="eb-icon-btn"
+                        style={{ width: 24, height: 24 }}
+                        onClick={() => setReplyTarget(null)}
+                        aria-label="Cancel reply"
                       >
-                        {charsLeft}
-                      </span>
-                    )}
+                        ×
+                      </button>
+                    </div>
+                  )}
 
-                    <button
-                      type="button"
-                      className="eb-send-cta"
-                      data-ready={canSubmit ? "true" : "false"}
-                      onClick={() => void handleSend()}
-                      disabled={!canSubmit}
-                      aria-label={sending ? "Sending message" : "Send message"}
-                      title="Send (Enter)"
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path
-                          d="M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
+                  {(errorMsg || liveCharWarning) && (
+                    <div className="eb-inline-alert" role="alert">
+                      {errorMsg ?? liveCharWarning}
+                    </div>
+                  )}
+
+                  <textarea
+                    ref={composerRef}
+                    className="eb-composer-field"
+                    rows={1}
+                    maxLength={MAX_CHAT_MESSAGE_LENGTH}
+                    value={draft}
+                    onChange={(e) => {
+                      setDraft(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    onKeyDown={handleComposerKeyDown}
+                    placeholder={`Message #${activeRoom.slug} in English…`}
+                    aria-label="Chat message"
+                    disabled={sending || switchingRoom}
+                  />
+
+                  <div className="eb-composer-bar">
+                    <div className="eb-emoji-anchor" ref={emojiPopoverRef}>
+                      <button
+                        type="button"
+                        className="eb-round-btn"
+                        aria-label="Insert emoji"
+                        aria-expanded={emojiOpen}
+                        onClick={() => setEmojiOpen((prev) => !prev)}
+                        title="Insert emoji"
+                      >
+                        😊
+                      </button>
+
+                      {emojiOpen && (
+                        <div
+                          className="eb-emoji-popover"
+                          role="dialog"
+                          aria-label="Emoji picker"
+                        >
+                          <div className="eb-emoji-tabs" role="tablist">
+                            {EMOJI_GROUPS.map((group, idx) => (
+                              <button
+                                key={group.label}
+                                type="button"
+                                role="tab"
+                                aria-selected={emojiGroupIdx === idx}
+                                className="eb-emoji-tab"
+                                data-active={emojiGroupIdx === idx}
+                                onClick={() => setEmojiGroupIdx(idx)}
+                              >
+                                {group.label}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="eb-emoji-grid">
+                            {EMOJI_GROUPS[emojiGroupIdx].emojis.map((emoji) => (
+                              <button
+                                key={`${emojiGroupIdx}-${emoji}`}
+                                type="button"
+                                className="eb-emoji-cell"
+                                onClick={() => insertEmoji(emoji)}
+                                aria-label={`Insert ${emoji}`}
+                              >
+                                {emoji}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <span className="eb-chip-hint">
+                      <span>English &amp; emojis</span>
+                    </span>
+
+                    <div className="eb-composer-tail">
+                      {draft.length >= 750 && (
+                        <span
+                          className={`eb-chars-left${
+                            charsLeft <= 50 ? " eb-chars-left--warn" : ""
+                          }`}
+                        >
+                          {charsLeft}
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        className="eb-send-cta"
+                        data-ready={canSubmit ? "true" : "false"}
+                        onClick={() => void handleSend()}
+                        disabled={!canSubmit}
+                        aria-label={sending ? "Sending message" : "Send message"}
+                        title="Send (Enter)"
+                      >
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path
+                            d="M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <p className="eb-fineprint">
-              UniMe Campus Chat · English characters &amp; emojis only · Keep it
-              respectful.
-            </p>
-          </div>
-        </footer>
-      </main>
+              <p className="eb-fineprint">
+                UniMe Campus Chat · English characters &amp; emojis only ·
+                Respectful student community
+              </p>
+            </div>
+          </footer>
+        </main>
+      </div>
 
-      {/* Admin-only Create Room modal */}
+      {/* Admin-only Create Room Modal */}
       {isAdmin && createOpen && (
         <div
           className="eb-modal-backdrop"
@@ -1879,9 +1763,14 @@ export default function GroupChatClient({
         >
           <div className="eb-modal">
             <div className="eb-modal__head">
-              <h2 id="create-room-title" className="eb-modal__title">
-                Create chat room
-              </h2>
+              <div>
+                <p className="eb-rail-eyebrow" style={{ marginBottom: 6 }}>
+                  Admin · Rooms
+                </p>
+                <h2 id="create-room-title" className="eb-modal__title">
+                  Create chat room
+                </h2>
+              </div>
               <button
                 type="button"
                 className="eb-icon-btn"
@@ -1948,14 +1837,14 @@ export default function GroupChatClient({
               <div className="eb-modal-actions">
                 <button
                   type="submit"
-                  className="eb-btn-primary"
+                  className="btn btn--primary"
                   disabled={creatingRoom || roomNameInput.trim().length < 2}
                 >
                   {creatingRoom ? "Creating…" : "Create room"}
                 </button>
                 <button
                   type="button"
-                  className="eb-btn-ghost"
+                  className="account-nav-link"
                   onClick={() => setCreateOpen(false)}
                   disabled={creatingRoom}
                 >

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { signOutAction } from "@/app/auth/actions";
 import AccountShell from "@/components/AccountShell";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
+import { canAccessCampusChat } from "@/lib/chat/access";
 import ProfileSettingsClient from "./ProfileSettingsClient";
 
 export const metadata: Metadata = {
@@ -28,14 +29,17 @@ export default async function ProfileSettingsPage({
   }
 
   const isModerator = profile.role === "admin" || profile.role === "moderator";
+  const canChat = canAccessCampusChat(profile);
 
   return (
     <AccountShell
       rightSlot={
         <>
-          <Link className="account-nav-link" href="/chat">
-            Campus Chat
-          </Link>
+          {canChat && (
+            <Link className="account-nav-link" href="/chat">
+              Campus Chat
+            </Link>
+          )}
           {isModerator && (
             <Link className="account-nav-link" href="/admin/verifications">
               Review queue

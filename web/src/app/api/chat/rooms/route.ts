@@ -5,6 +5,7 @@ import { chatRooms } from "@/db/schema";
 import { isAdminRole } from "@/lib/auth/admin";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import { ensureUserProfileAndAutoVerify } from "@/lib/auth/verification";
+import { canAccessCampusChat } from "@/lib/chat/access";
 import { listActiveRooms, toChatRoomDTO } from "@/lib/chat/queries";
 import {
   createChatRoomInputSchema,
@@ -59,6 +60,20 @@ async function authenticateRoomUser(request: NextRequest) {
       ok: false as const,
       response: NextResponse.json(
         { ok: false, error: "Complete onboarding before accessing chat rooms." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  if (!canAccessCampusChat(profile)) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        {
+          ok: false,
+          code: "verification_required",
+          error: "Student verification is required to access Campus Chat.",
+        },
         { status: 403 }
       ),
     };

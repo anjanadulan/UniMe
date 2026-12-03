@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { signOutAction } from "@/app/auth/actions";
+import AccountShell from "@/components/AccountShell";
 import { getDb } from "@/db";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
+import { canAccessCampusChat } from "@/lib/chat/access";
 import { listActiveRooms, listRoomMessages } from "@/lib/chat/queries";
 import { DEFAULT_CHAT_ROOM_SLUG } from "@/lib/validators/chat";
 import "@/styles/chat-elderbough.css";
@@ -9,7 +13,7 @@ import GroupChatClient from "./GroupChatClient";
 
 export const metadata: Metadata = {
   title: "Campus Lounge — UniMe",
-  description: "All-in student group chat rooms for UniMe members.",
+  description: "Verified student group chat rooms for UniMe members.",
   robots: { index: false, follow: false },
 };
 
@@ -29,6 +33,68 @@ export default async function GroupChatPage({
 
   if (!profile.onboardingCompletedAt) {
     redirect("/onboarding");
+  }
+
+  if (!canAccessCampusChat(profile)) {
+    const isPending = profile.verificationStatus === "pending";
+
+    return (
+      <AccountShell
+        rightSlot={
+          <>
+            <Link className="account-nav-link" href="/settings/profile">
+              Profile
+            </Link>
+            {profile.handle && (
+              <Link className="account-nav-link" href={`/u/${profile.handle}`}>
+                @{profile.handle}
+              </Link>
+            )}
+            <form action={signOutAction}>
+              <button type="submit" className="account-nav-link">
+                Sign out
+              </button>
+            </form>
+          </>
+        }
+      >
+        <div className="account-card account-card--narrow">
+          <p className="eyebrow">Campus trust · Verified only</p>
+          <h1 className="account-title account-title--sm">
+            {isPending
+              ? "Verification pending review"
+              : "Verify your student status to join Campus Chat"}
+          </h1>
+          <p className="account-lead">
+            {isPending
+              ? "Your student ID submission is in the moderator queue. Campus Chat unlocks automatically as soon as your verification is approved."
+              : "Campus Chat rooms are open exclusively to verified Sri Lankan university students to keep discussions safe and spam-free."}
+          </p>
+
+          <div
+            className={`account-alert ${
+              isPending ? "account-alert--warn" : "account-alert--ok"
+            }`}
+          >
+            {isPending
+              ? "Status: Verification pending · Your ID photo will be permanently deleted once reviewed."
+              : "Verify instantly with your university Google email or submit a photo of your student ID card in profile settings."}
+          </div>
+
+          <div className="account-form__actions">
+            <Link
+              className="btn btn--primary"
+              href="/settings/profile#verification-h"
+            >
+              {isPending ? "View verification status" : "Verify student status"}
+            </Link>
+            <Link className="account-nav-link" href="/">
+              Back home
+            </Link>
+          </div>
+        </div>
+      </AccountShell>
+    );
   }
 
   const db = getDb();

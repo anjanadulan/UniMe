@@ -4,6 +4,7 @@ import { getDb, isDatabaseConfigured } from "@/db";
 import { chatMessages } from "@/db/schema";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import { ensureUserProfileAndAutoVerify } from "@/lib/auth/verification";
+import { canAccessCampusChat } from "@/lib/chat/access";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,17 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   ) {
     return NextResponse.json(
       { ok: false, error: "Account unavailable." },
+      { status: 403 }
+    );
+  }
+
+  if (!canAccessCampusChat(profile)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "verification_required",
+        error: "Student verification is required to access Campus Chat.",
+      },
       { status: 403 }
     );
   }
