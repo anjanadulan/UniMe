@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOutAction } from "@/app/auth/actions";
 import AccountShell from "@/components/AccountShell";
 import { getDb } from "@/db";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
@@ -39,25 +38,7 @@ export default async function GroupChatPage({
     const isPending = profile.verificationStatus === "pending";
 
     return (
-      <AccountShell
-        rightSlot={
-          <>
-            <Link className="account-nav-link" href="/settings/profile">
-              Profile
-            </Link>
-            {profile.handle && (
-              <Link className="account-nav-link" href={`/u/${profile.handle}`}>
-                @{profile.handle}
-              </Link>
-            )}
-            <form action={signOutAction}>
-              <button type="submit" className="account-nav-link">
-                Sign out
-              </button>
-            </form>
-          </>
-        }
-      >
+      <AccountShell profile={profile}>
         <div className="account-card account-card--narrow">
           <p className="eyebrow">Campus trust · Verified only</p>
           <h1 className="account-title account-title--sm">

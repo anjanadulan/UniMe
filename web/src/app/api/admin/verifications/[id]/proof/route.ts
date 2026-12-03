@@ -4,15 +4,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { studentVerifications } from "@/db/schema";
-import { getModeratorContext } from "@/lib/auth/admin";
+import { getAdminContext } from "@/lib/auth/admin";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
 export async function GET(request: NextRequest, context: RouteContext) {
-  const moderator = await getModeratorContext(request.headers);
-  if (!moderator) {
+  const admin = await getAdminContext(request.headers);
+  if (!admin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     .where(eq(studentVerifications.id, id))
     .limit(1);
 
-  if (!verification || !verification.proofObjectKey) {
+  if (!verification || verification.status !== "pending" || !verification.proofObjectKey) {
     return NextResponse.json({ error: "Proof not found" }, { status: 404 });
   }
 

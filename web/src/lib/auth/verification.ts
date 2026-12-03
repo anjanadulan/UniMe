@@ -1,10 +1,13 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
+import { withTransaction } from "@/db/transaction";
+import { refreshAccountStatus } from "./account-status";
 import {
   account,
   studentVerifications,
   universities,
+  userModerationEvents,
   userProfiles,
   type University,
   type UserProfile,
@@ -118,6 +121,7 @@ export async function ensureUserProfileAndAutoVerify(
   }
 
   let autoVerifiedUniversity: University | null = null;
+  profile = await refreshAccountStatus(profile);
 
   if (
     profile.accountStatus === "active" &&
@@ -130,7 +134,10 @@ export async function ensureUserProfileAndAutoVerify(
       .select({ id: account.id })
       .from(account)
       .where(
-        and(eq(account.userId, authUser.id), eq(account.providerId, "google"))
+        and(eq(account.userId, authUser.id), eq(account.providerId, "google"), sql`not exists (
+          select 1 from user_moderation_events
+          where target_user_id = ${authUser.id} and action = 'verification_revoked'
+        )`)
       )
       .limit(1);
 
@@ -140,49 +147,49 @@ export async function ensureUserProfileAndAutoVerify(
         const normalizedEmail = authUser.email.trim().toLowerCase();
         const now = new Date();
 
-        const [alreadyClaimed] = await db
-          .select({
-            id: studentVerifications.id,
-            userId: studentVerifications.userId,
-          })
-          .from(studentVerifications)
-          .where(
-            and(
-              eq(studentVerifications.status, "approved"),
-              eq(studentVerifications.uniEmail, normalizedEmail)
-            )
-          )
-          .limit(1);
-
-        if (!alreadyClaimed || alreadyClaimed.userId === authUser.id) {
-          if (!alreadyClaimed) {
-            await db.insert(studentVerifications).values({
+        const updated = await withTransaction(async (tx) => {
+          const [enabled] = await tx.select({ id: universities.id }).from(universities).where(and(
+            eq(universities.id, matchedUni.id), eq(universities.isActive, true),
+            sql`exists (select 1 from unnest(${universities.allowedEmailDomains}) as d(domain)
+              where split_part(${normalizedEmail}, '@', 2) = lower(trim(d.domain)) or
+              ends_with(split_part(${normalizedEmail}, '@', 2), '.' || lower(trim(d.domain))) )`,
+          )).for("share");
+          if (!enabled) return;
+          const [current] = await tx.select().from(userProfiles)
+            .where(eq(userProfiles.userId, authUser.id)).for("update");
+          if (!current || current.accountStatus !== "active" || current.verificationStatus === "verified") return;
+          const [revocation] = await tx.select({ id: userModerationEvents.id }).from(userModerationEvents)
+            .where(and(eq(userModerationEvents.targetUserId, authUser.id), eq(userModerationEvents.action, "verification_revoked"))).limit(1);
+          if (revocation) return;
+          const [claimed] = await tx.insert(studentVerifications).values({
               userId: authUser.id,
               universityId: matchedUni.id,
               method: "google_uni_domain",
               status: "approved",
               uniEmail: normalizedEmail,
               reviewedAt: now,
-            });
+          }).onConflictDoNothing().returning({ id: studentVerifications.id });
+          if (!claimed) {
+            const [previous] = await tx.select({ userId: studentVerifications.userId }).from(studentVerifications)
+              .where(and(eq(studentVerifications.status, "approved"), sql`lower(${studentVerifications.uniEmail}) = ${normalizedEmail}`))
+              .limit(1);
+            if (previous?.userId !== authUser.id) return;
           }
-
-          const [updated] = await db
+          const [result] = await tx
             .update(userProfiles)
             .set({
-              universityId: profile.universityId ?? matchedUni.id,
-              customUniversityName: profile.universityId
-                ? profile.customUniversityName
-                : null,
+              universityId: current.universityId ?? matchedUni.id,
+              customUniversityName: current.universityId ? current.customUniversityName : null,
               verificationStatus: "verified",
               verifiedAt: now,
             })
             .where(eq(userProfiles.userId, authUser.id))
             .returning();
-
-          if (updated) {
-            profile = updated;
-            autoVerifiedUniversity = matchedUni;
-          }
+          return result;
+        });
+        if (updated) {
+          profile = updated;
+          autoVerifiedUniversity = matchedUni;
         }
       }
     }

@@ -1,5 +1,5 @@
-import { and, eq, isNull } from "drizzle-orm";
-import { NextResponse, type NextRequest } from "next/server";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { chatMessages } from "@/db/schema";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
@@ -12,6 +12,7 @@ import {
   getHydratedMessageById,
   getOrCreateActiveRoom,
   listRoomMessages,
+  pruneRoomMessages,
 } from "@/lib/chat/queries";
 import {
   DEFAULT_CHAT_ROOM_SLUG,
@@ -263,17 +264,30 @@ export async function POST(request: NextRequest) {
     replyToId = parentRows[0].id;
   }
 
-  const inserted = await db
-    .insert(chatMessages)
-    .values({
-      roomId: room.id,
-      senderId: authResult.user.id,
-      body: checked.body,
-      replyToId,
-    })
-    .returning({ id: chatMessages.id });
+  // Hold the room active through the insert so an administrator cannot archive it mid-send.
+  const inserted = await db.execute<{ id: string }>(sql`
+    with writable_room as (
+      select id from chat_rooms where id = ${room.id} and is_active for share
+    )
+    insert into chat_messages (room_id, sender_id, body, reply_to_id)
+    select id, ${authResult.user.id}, ${checked.body}, ${replyToId}::uuid from writable_room
+    returning id
+  `);
+  const [posted] = inserted.rows;
+  if (!posted) return NextResponse.json({ ok: false, error: "Chat room not found." }, { status: 404 });
 
-  const message = await getHydratedMessageById(db, inserted[0].id);
+  const message = await getHydratedMessageById(db, posted.id);
+
+  // Probabilistic non-blocking rolling retention (~10% of sends) keeps Neon storage tiny
+  if (Math.random() < 0.1) {
+    after(async () => {
+      try {
+        await pruneRoomMessages(db, room.id);
+      } catch (err) {
+        console.warn("Non-fatal chat retention prune failed:", err);
+      }
+    });
+  }
 
   return NextResponse.json(
     {

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, isDatabaseConfigured } from "@/db";
+import { withTransaction } from "@/db/transaction";
 import {
   session as sessionTable,
   studentVerifications,
@@ -438,28 +439,28 @@ export async function submitStudentIdVerificationAction(
     };
   }
 
-  await db.insert(studentVerifications).values({
-    userId: user.id,
-    universityId: resolvedUniversityId,
-    customUniversityName: resolvedCustomName,
-    method: "student_id_card",
-    status: "pending",
-    studentRegNoHash: regNoHash,
-    proofObjectKey: data.proofObjectKey,
-    aiPrecheck,
-  });
-
-  await db
-    .update(userProfiles)
-    .set({
+  const submitted = await withTransaction(async (tx) => {
+    const [current] = await tx.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).for("update");
+    if (!current || current.accountStatus !== "active" || current.verificationStatus === "verified") return false;
+    const [pending] = await tx.insert(studentVerifications).values({
+      userId: user.id,
+      universityId: resolvedUniversityId,
+      customUniversityName: resolvedCustomName,
+      method: "student_id_card",
+      status: "pending",
+      studentRegNoHash: regNoHash,
+      proofObjectKey: data.proofObjectKey,
+      aiPrecheck,
+    }).onConflictDoNothing().returning({ id: studentVerifications.id });
+    if (!pending) return false;
+    await tx.update(userProfiles).set({
       verificationStatus: "pending",
-      universityId: profile.universityId ?? resolvedUniversityId,
-      customUniversityName:
-        profile.universityId || profile.customUniversityName
-          ? profile.customUniversityName
-          : resolvedCustomName,
-    })
-    .where(eq(userProfiles.userId, user.id));
+      universityId: current.universityId ?? resolvedUniversityId,
+      customUniversityName: current.universityId || current.customUniversityName ? current.customUniversityName : resolvedCustomName,
+    }).where(eq(userProfiles.userId, user.id));
+    return true;
+  });
+  if (!submitted) return { ok: false, error: "Your account or verification status changed. Reload and check your verification status." };
 
   revalidatePath("/settings/profile");
   if (profile.handle) revalidatePath(`/u/${profile.handle}`);
@@ -473,56 +474,63 @@ export async function submitStudentIdVerificationAction(
 
 export async function deleteAccountAction(): Promise<void> {
   const { user, reqHeaders } = await requireAuthedUser();
-  const db = getDb();
+  const profile = await withTransaction(async (db) => {
 
-  const [profile] = await db
-    .select({ handle: userProfiles.handle })
-    .from(userProfiles)
-    .where(eq(userProfiles.userId, user.id))
-    .limit(1);
+    const [profile] = await db
+      .select({ handle: userProfiles.handle, role: userProfiles.role })
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, user.id))
+      .for("update");
+    if (!profile || profile.role === "admin") return null;
 
-  // Delete any uploaded ID proofs from Vercel Blob private storage
-  const verifications = await db
-    .select({
-      proofObjectKey: studentVerifications.proofObjectKey,
-    })
-    .from(studentVerifications)
-    .where(eq(studentVerifications.userId, user.id));
+    // Delete any uploaded ID proofs from Vercel Blob private storage
+    const verifications = await db
+      .select({
+        proofObjectKey: studentVerifications.proofObjectKey,
+      })
+      .from(studentVerifications)
+      .where(eq(studentVerifications.userId, user.id));
 
-  const proofKeys = verifications
-    .map((v) => v.proofObjectKey)
-    .filter((key): key is string => Boolean(key));
+    const proofKeys = verifications
+      .map((v) => v.proofObjectKey)
+      .filter((key): key is string => Boolean(key));
 
-  if (proofKeys.length > 0 && process.env.BLOB_READ_WRITE_TOKEN) {
-    await del(proofKeys);
-  }
+    if (proofKeys.length > 0) {
+      if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Private proof storage is unavailable.");
+      await del(proofKeys);
+    }
 
-  await db
-    .update(studentVerifications)
-    .set({ proofObjectKey: null })
-    .where(eq(studentVerifications.userId, user.id));
+    await db
+      .update(studentVerifications)
+      .set({ proofObjectKey: null })
+      .where(eq(studentVerifications.userId, user.id));
 
-  // Soft-delete and scrub PII while keeping FK integrity for audit records
-  await db
-    .update(userProfiles)
-    .set({
-      accountStatus: "deleted",
-      deletedAt: new Date(),
-      handle: null,
-      displayName: "Deleted student",
-      avatarUrl: null,
-      bio: null,
-      faculty: null,
-      degreeProgram: null,
-      skills: [],
-      canOfferServices: false,
-      whatsappNumber: null,
-      contactPreference: "in_app",
-    })
-    .where(eq(userProfiles.userId, user.id));
+    // Soft-delete and scrub PII while keeping FK integrity for audit records
+    await db
+      .update(userProfiles)
+      .set({
+        accountStatus: "deleted",
+        deletedAt: new Date(),
+        handle: null,
+        onboardingCompletedAt: null,
+        updatedAt: new Date(),
+        displayName: "Deleted student",
+        avatarUrl: null,
+        bio: null,
+        faculty: null,
+        degreeProgram: null,
+        skills: [],
+        canOfferServices: false,
+        whatsappNumber: null,
+        contactPreference: "in_app",
+      })
+      .where(eq(userProfiles.userId, user.id));
 
-  // Revoke all active sessions for this user and clear browser cookie
-  await db.delete(sessionTable).where(eq(sessionTable.userId, user.id));
+    // Revoke all active sessions for this user and clear browser cookie
+    await db.delete(sessionTable).where(eq(sessionTable.userId, user.id));
+    return profile;
+  });
+  if (!profile) redirect("/settings/profile");
   await getAuth().api.signOut({ headers: reqHeaders });
 
   if (profile?.handle) {

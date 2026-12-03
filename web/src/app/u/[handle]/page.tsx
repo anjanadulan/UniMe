@@ -1,8 +1,8 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import AccountShell from "@/components/AccountShell";
+import NavbarAccountLink from "@/components/NavbarAccountLink";
 import StudentAvatar from "@/components/StudentAvatar";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { universities, userProfiles } from "@/db/schema";
@@ -117,13 +117,7 @@ export default async function PublicProfilePage({
   }
 
   return (
-    <AccountShell
-      rightSlot={
-        <Link className="account-nav-link" href="/login">
-          Sign in
-        </Link>
-      }
-    >
+    <AccountShell rightSlot={<NavbarAccountLink />}>
       <article className="account-card public-card">
         <div className="public-card__header">
           <StudentAvatar

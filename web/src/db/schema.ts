@@ -4,9 +4,11 @@ import {
   boolean,
   check,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -325,6 +327,84 @@ export const chatMessages = pgTable(
   ]
 );
 
+// ============================================================================
+// UniMe AI Admin Settings, Per-User Quota Overrides & Privacy-Safe Telemetry
+// ============================================================================
+
+export const aiSettings = pgTable(
+  "ai_settings",
+  {
+    id: text("id").primaryKey().default("default"),
+    enabled: boolean("enabled").notNull().default(true),
+    smartModel: text("smart_model").notNull().default("gemini-2.5-flash"),
+    fastModel: text("fast_model").notNull().default("gemini-2.5-flash-lite"),
+    dailyLimit: integer("daily_limit").notNull().default(30),
+    cooldownMs: integer("cooldown_ms").notNull().default(3000),
+    disabledMessage: text("disabled_message"),
+    updatedBy: text("updated_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("chk_ai_settings_singleton", sql`${table.id} = 'default'`),
+    check(
+      "chk_ai_settings_daily_limit",
+      sql`${table.dailyLimit} BETWEEN 5 AND 500`
+    ),
+    check(
+      "chk_ai_settings_cooldown_ms",
+      sql`${table.cooldownMs} BETWEEN 1000 AND 30000`
+    ),
+  ]
+);
+
+export const aiUserQuotas = pgTable(
+  "ai_user_quotas",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    dailyLimit: integer("daily_limit").notNull(),
+    note: text("note"),
+    updatedBy: text("updated_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      "chk_ai_user_quotas_daily_limit",
+      sql`${table.dailyLimit} BETWEEN 0 AND 500`
+    ),
+  ]
+);
+
+export const aiUsageDaily = pgTable(
+  "ai_usage_daily",
+  {
+    day: text("day").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    promptCount: integer("prompt_count").notNull().default(0),
+    smartCount: integer("smart_count").notNull().default(0),
+    fastCount: integer("fast_count").notNull().default(0),
+    lastPromptAt: timestamp("last_prompt_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.userId] }),
+    index("idx_ai_usage_daily_user").on(table.userId, table.day),
+    index("idx_ai_usage_daily_day").on(table.day),
+    check(
+      "chk_ai_usage_daily_counts",
+      sql`${table.promptCount} >= 0 AND ${table.smartCount} >= 0 AND ${table.fastCount} >= 0`
+    ),
+  ]
+);
+
 export type AuthUser = typeof user.$inferSelect;
 export type University = typeof universities.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
@@ -332,3 +412,6 @@ export type StudentVerification = typeof studentVerifications.$inferSelect;
 export type UserModerationEvent = typeof userModerationEvents.$inferSelect;
 export type ChatRoom = typeof chatRooms.$inferSelect;
 export type ChatMessage = typeof chatMessages.$inferSelect;
+export type AiSettings = typeof aiSettings.$inferSelect;
+export type AiUserQuota = typeof aiUserQuotas.$inferSelect;
+export type AiUsageDaily = typeof aiUsageDaily.$inferSelect;

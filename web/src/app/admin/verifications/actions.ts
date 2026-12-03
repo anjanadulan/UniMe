@@ -1,146 +1,75 @@
 "use server";
 
-import { del } from "@vercel/blob";
-import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "@/db";
-import {
-  studentVerifications,
-  userModerationEvents,
-  userProfiles,
-} from "@/db/schema";
-import { requireModeratorContext } from "@/lib/auth/admin";
+import { studentVerifications, userProfiles } from "@/db/schema";
+import { lockTarget, parseAdminForm, recordEvent, rejectAdminChange, runAdminMutation, type AdminResult } from "@/lib/admin/mutations";
+import { deletePrivateProof } from "@/lib/admin/proof";
+import { changeVerification } from "@/lib/admin/verification";
+import { reason, userId, uuid } from "@/lib/admin/validators";
 
-export type ReviewActionResult = {
-  ok: boolean;
-  error?: string;
-  message?: string;
-};
+const path = "/admin/verifications";
+const invalidate = ["/settings/profile", "/chat", "/ai", "/u/[handle]"];
 
-const reviewSchema = z
-  .object({
-    verificationId: z.string().uuid("Invalid verification ID."),
-    decision: z.enum(["approve", "reject"]),
-    reason: z.string().trim().max(240).optional().default(""),
-  })
-  .superRefine((data, ctx) => {
-    if (data.decision === "reject" && data.reason.length < 3) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["reason"],
-        message: "Select or enter a rejection reason so the student knows what to fix.",
-      });
+const reviewSchema = z.object({
+  verificationId: uuid,
+  decision: z.enum(["approve", "reject"]),
+  reason: z.string().trim().max(240).default(""),
+}).refine((data) => data.decision === "approve" || data.reason.length >= 3, {
+  message: "Select or enter a rejection reason so the student knows what to fix.", path: ["reason"],
+});
+
+export async function reviewVerificationAction(form: FormData) {
+  const result = await runAdminMutation(path, async (tx, actor) => {
+    const input = parseAdminForm(reviewSchema, form);
+    const [target] = await tx.select({ userId: studentVerifications.userId }).from(studentVerifications)
+      .where(eq(studentVerifications.id, input.verificationId)).limit(1);
+    if (!target) rejectAdminChange("Verification request not found.");
+    const profile = await lockTarget(tx, target.userId);
+    if (actor === target.userId) rejectAdminChange("Another admin must review your verification.");
+    const [verification] = await tx.select().from(studentVerifications)
+      .where(eq(studentVerifications.id, input.verificationId)).for("update");
+    if (!verification || verification.status !== "pending") rejectAdminChange("This request has already been reviewed.");
+    if (input.decision === "approve" && profile.accountStatus === "deleted") rejectAdminChange("This account has been deleted.");
+
+    const approved = input.decision === "approve";
+    const now = new Date();
+    await tx.update(studentVerifications).set({
+      status: approved ? "approved" : "rejected", reviewedBy: actor, reviewedAt: now,
+      rejectionReason: approved ? null : input.reason, proofObjectKey: null,
+    }).where(eq(studentVerifications.id, verification.id));
+    const [existingApproval] = approved ? [] : await tx.select({ id: studentVerifications.id }).from(studentVerifications).where(and(
+      eq(studentVerifications.userId, profile.userId), eq(studentVerifications.status, "approved"),
+      ne(studentVerifications.id, verification.id),
+    )).limit(1);
+    if (!existingApproval) {
+      await tx.update(userProfiles).set({
+        verificationStatus: approved ? "verified" : "unverified", verifiedAt: approved ? now : null, updatedAt: now,
+        ...(approved ? { universityId: verification.universityId, customUniversityName: verification.customUniversityName } : {}),
+      }).where(eq(userProfiles.userId, profile.userId));
     }
-  });
+    await recordEvent(tx, actor, approved ? "verification_approved" : "verification_rejected", input.reason || "Student ID approved.", profile.userId);
+    // PDPA data minimization: remove the private image before committing the decision.
+    await deletePrivateProof(verification.proofObjectKey);
+    return approved ? "Student verified and ID proof removed." : "Request rejected and ID proof removed.";
+  }, invalidate);
+  return { ...result, ...(result.ok ? {} : { error: result.message }) };
+}
 
-export async function reviewVerificationAction(
-  formData: FormData
-): Promise<ReviewActionResult> {
-  const moderator = await requireModeratorContext();
+const historySchema = z.discriminatedUnion("operation", [
+  z.object({ operation: z.literal("delete"), id: uuid }),
+  z.object({ operation: z.enum(["vouch", "revoke"]), userId, reason }),
+]);
 
-  const parsed = reviewSchema.safeParse({
-    verificationId: String(formData.get("verificationId") ?? ""),
-    decision: String(formData.get("decision") ?? ""),
-    reason: String(formData.get("reason") ?? ""),
-  });
-
-  if (!parsed.success) {
-    return {
-      ok: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid review input.",
-    };
-  }
-
-  const { verificationId, decision, reason } = parsed.data;
-  const db = getDb();
-
-  const [verification] = await db
-    .select()
-    .from(studentVerifications)
-    .where(eq(studentVerifications.id, verificationId))
-    .limit(1);
-
-  if (!verification) {
-    return { ok: false, error: "Verification request not found." };
-  }
-
-  if (verification.status !== "pending") {
-    return {
-      ok: false,
-      error: `This request was already marked '${verification.status}'.`,
-    };
-  }
-
-  const isApprove = decision === "approve";
-  const now = new Date();
-
-  // PDPA data minimization: delete the private ID image immediately upon decision.
-  if (verification.proofObjectKey) {
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      return {
-        ok: false,
-        error: "BLOB_READ_WRITE_TOKEN is missing; cannot delete private ID proof.",
-      };
-    }
-    try {
-      await del(verification.proofObjectKey);
-    } catch (err) {
-      console.error("Failed to delete verification proof blob:", err);
-      return {
-        ok: false,
-        error: "Could not delete the uploaded ID image from private storage. Retry.",
-      };
-    }
-  }
-
-  const [targetProfile] = await db
-    .select({ handle: userProfiles.handle })
-    .from(userProfiles)
-    .where(eq(userProfiles.userId, verification.userId))
-    .limit(1);
-
-  await db
-    .update(studentVerifications)
-    .set({
-      status: isApprove ? "approved" : "rejected",
-      reviewedBy: moderator.user.id,
-      reviewedAt: now,
-      rejectionReason: isApprove ? null : reason,
-      proofObjectKey: null,
-    })
-    .where(eq(studentVerifications.id, verification.id));
-
-  await db
-    .update(userProfiles)
-    .set({
-      verificationStatus: isApprove ? "verified" : "unverified",
-      verifiedAt: isApprove ? now : null,
-      ...(isApprove && verification.universityId
-        ? { universityId: verification.universityId, customUniversityName: null }
-        : isApprove && verification.customUniversityName
-          ? { customUniversityName: verification.customUniversityName }
-          : {}),
-    })
-    .where(eq(userProfiles.userId, verification.userId));
-
-  await db.insert(userModerationEvents).values({
-    targetUserId: verification.userId,
-    actorUserId: moderator.user.id,
-    action: isApprove ? "verification_approved" : "verification_rejected",
-    reason: reason || "Student ID verified by moderator",
-  });
-
-  revalidatePath("/admin/verifications");
-  revalidatePath("/settings/profile");
-  if (targetProfile?.handle) {
-    revalidatePath(`/u/${targetProfile.handle}`);
-  }
-
-  return {
-    ok: true,
-    message: isApprove
-      ? "Student approved and ID photo permanently deleted."
-      : "Request rejected and ID photo permanently deleted.",
-  };
+export async function manageVerification(_state: AdminResult | null, form: FormData) {
+  return runAdminMutation(path, async (tx, actor) => {
+    const input = parseAdminForm(historySchema, form);
+    if (input.operation !== "delete") return changeVerification(tx, actor, input.userId, input.operation, input.reason);
+    const [record] = await tx.select().from(studentVerifications).where(eq(studentVerifications.id, input.id)).for("update");
+    if (!record || !["expired", "rejected"].includes(record.status)) rejectAdminChange("Only rejected or expired records can be removed.");
+    await tx.delete(studentVerifications).where(eq(studentVerifications.id, input.id));
+    await recordEvent(tx, actor, "verification_deleted", `Removed ${record.status} verification ${record.id}.`, record.userId);
+    await deletePrivateProof(record.proofObjectKey);
+    return "Verification record and private proof removed.";
+  }, invalidate);
 }

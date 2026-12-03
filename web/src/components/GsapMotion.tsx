@@ -83,6 +83,21 @@ export default function GsapMotion() {
           );
         };
 
+        const navLinks = gsap.utils.toArray<HTMLAnchorElement>('.site-header__links a[href^="#"]');
+        let lockSpyUntil = 0;
+        const setActiveNav = (id: string | null, force = false) => {
+          if (!force && Date.now() < lockSpyUntil) return;
+          navLinks.forEach((a) => {
+            const active = Boolean(id) && a.getAttribute("href") === `#${id}`;
+            a.classList.toggle("is-active", active);
+            if (active) a.setAttribute("aria-current", "location");
+            else a.removeAttribute("aria-current");
+          });
+        };
+
+        const getNavHeight = () =>
+          parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) || 72;
+
         const onAnchorClick = (e: MouseEvent) => {
           const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
           if (!anchor) return;
@@ -92,13 +107,16 @@ export default function GsapMotion() {
           if (!target) return;
 
           e.preventDefault();
-          const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) || 72;
+          const navH = getNavHeight();
           const offset =
             target.id === "top"
               ? 0
               : target.classList.contains("category-row")
                 ? -(navH + 20)
                 : -navH;
+
+          lockSpyUntil = Date.now() + 1150;
+          setActiveNav(target.id === "top" ? null : target.id, true);
 
           if (lenis) {
             lenis.scrollTo(target, { offset, duration: 1.05 });
@@ -147,19 +165,15 @@ export default function GsapMotion() {
           });
         }
 
-        const navLinks = gsap.utils.toArray<HTMLAnchorElement>('.site-header__links a[href^="#"]');
-        const setActiveNav = (id: string | null) => {
-          navLinks.forEach((a) => {
-            a.classList.toggle("is-active", !!id && a.getAttribute("href") === `#${id}`);
-          });
-        };
-
+        // Align spy activation line right below the sticky header (+36px),
+        // matching onAnchorClick's -(navH + 20) scroll landing position.
+        const spyLinePx = () => Math.round(getNavHeight() + 36);
         const spyTargets = gsap.utils.toArray<HTMLElement>(".category-row[id], #status");
         spyTargets.forEach((el, idx) => {
           ScrollTrigger.create({
             trigger: el,
-            start: "top 46%",
-            end: "bottom 46%",
+            start: () => `top ${spyLinePx()}px`,
+            end: () => `bottom ${spyLinePx()}px`,
             onEnter: () => setActiveNav(el.id),
             onEnterBack: () => setActiveNav(el.id),
             onLeaveBack: idx === 0 ? () => setActiveNav(null) : undefined,
@@ -168,7 +182,7 @@ export default function GsapMotion() {
         ScrollTrigger.create({
           trigger: ".hero",
           start: "top top",
-          end: "bottom 45%",
+          end: () => `bottom ${spyLinePx()}px`,
           onEnter: () => setActiveNav(null),
           onEnterBack: () => setActiveNav(null),
         });
@@ -435,10 +449,15 @@ export default function GsapMotion() {
           });
         }
 
-        // Pulse target if landed directly on a service hash
+        // Pulse target & highlight active nav if landed directly on a service hash
         if (window.location.hash) {
           const hashTarget = document.querySelector<HTMLElement>(window.location.hash);
-          if (hashTarget) pulseRow(hashTarget);
+          if (hashTarget) {
+            if (hashTarget.id && hashTarget.id !== "top") {
+              setActiveNav(hashTarget.id, true);
+            }
+            pulseRow(hashTarget);
+          }
         }
 
           document.fonts?.ready.then(() => ScrollTrigger.refresh());

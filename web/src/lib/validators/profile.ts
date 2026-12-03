@@ -129,15 +129,25 @@ export const onboardingSchema = z
     canOfferServices: z.boolean().default(false),
   })
   .superRefine((data, ctx) => {
-    const isOther = data.universityId === "__other__" || !data.universityId;
-    if (isOther && data.customUniversityName.length < 3) {
+    if (!data.universityId) {
       ctx.addIssue({
         code: "custom",
-        path: ["customUniversityName"],
-        message: "Select your university or enter your institute name (min 3 characters).",
+        path: ["universityId"],
+        message: "Select your university or institute.",
       });
+      return;
     }
-    if (!isOther && !z.string().uuid().safeParse(data.universityId).success) {
+    if (data.universityId === "__other__") {
+      if (data.customUniversityName.length < 3) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["customUniversityName"],
+          message: "Enter your institute name (min 3 characters).",
+        });
+      }
+      return;
+    }
+    if (!z.string().uuid().safeParse(data.universityId).success) {
       ctx.addIssue({
         code: "custom",
         path: ["universityId"],
@@ -185,12 +195,19 @@ export const studentIdSubmissionSchema = z
       .max(255),
   })
   .superRefine((data, ctx) => {
-    const isOther = data.universityId === "__other__" || !data.universityId;
-    if (isOther && data.customUniversityName.length < 3) {
+    if (!data.universityId) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["universityId"],
+        message: "Select your university or institute.",
+      });
+      return;
+    }
+    if (data.universityId === "__other__" && data.customUniversityName.length < 3) {
       ctx.addIssue({
         code: "custom",
         path: ["customUniversityName"],
-        message: "Select your university or enter your institute name.",
+        message: "Enter your institute name (min 3 characters).",
       });
     }
   });

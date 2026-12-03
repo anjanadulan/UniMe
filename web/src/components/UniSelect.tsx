@@ -19,6 +19,7 @@ type UniSelectProps = {
   searchPlaceholder?: string;
   searchable?: boolean;
   required?: boolean;
+  invalid?: boolean;
   id?: string;
 };
 
@@ -31,6 +32,7 @@ export default function UniSelect({
   searchPlaceholder = "Search by name or code (e.g. UOM, NIBM, SLIIT)…",
   searchable = false,
   required = false,
+  invalid = false,
   id,
 }: UniSelectProps) {
   const autoId = useId();
@@ -156,6 +158,7 @@ export default function UniSelect({
       ref={rootRef}
       className="uniselect"
       data-open={open ? "true" : "false"}
+      data-invalid={invalid ? "true" : "false"}
       onKeyDown={handleKeyNavigation}
     >
       <input
@@ -177,6 +180,7 @@ export default function UniSelect({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={listboxId}
+        aria-invalid={invalid || undefined}
         className="uniselect__trigger"
         data-empty={!selectedOption ? "true" : "false"}
         onClick={() => setOpen((prev) => !prev)}

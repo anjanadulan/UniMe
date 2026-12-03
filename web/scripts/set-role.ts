@@ -4,10 +4,10 @@
  * Usage (from web/):
  *   npm run admin:role -- your-email@gmail.com admin
  */
-import { neon } from "@neondatabase/serverless";
 import { eq, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/neon-http";
 import { user, userProfiles } from "../src/db/schema";
+import { lockAdminWrites, withTransaction } from "../src/db/transaction";
+import { hasOtherActiveAdmin } from "../src/lib/admin/roles";
 
 const VALID_ROLES = new Set(["student", "moderator", "admin"]);
 
@@ -22,38 +22,25 @@ async function main() {
     throw new Error("Missing DATABASE_URL in environment.");
   }
 
-  const db = drizzle(neon(dbUrl));
   const email = rawEmail.trim().toLowerCase();
   const role = rawRole as "student" | "moderator" | "admin";
-
-  const [foundUser] = await db
-    .select({ id: user.id, email: user.email, name: user.name })
-    .from(user)
-    .where(sql`lower(${user.email}) = ${email}`)
-    .limit(1);
-
-  if (!foundUser) {
-    throw new Error(
-      `No user found with email '${email}'. Sign in once on UniMe first, then rerun this command.`
-    );
-  }
-
-  const [updated] = await db
-    .update(userProfiles)
-    .set({ role })
-    .where(eq(userProfiles.userId, foundUser.id))
-    .returning({
-      userId: userProfiles.userId,
-      handle: userProfiles.handle,
-      role: userProfiles.role,
-    });
-
-  if (!updated) {
-    throw new Error(`Profile missing for user ${foundUser.id}.`);
-  }
+  const updated = await withTransaction(async (db) => {
+    await lockAdminWrites(db);
+    const [target] = await db.select({ profile: userProfiles }).from(userProfiles)
+      .innerJoin(user, eq(user.id, userProfiles.userId))
+      .where(sql`lower(${user.email}) = ${email}`).for("update", { of: userProfiles });
+    if (!target) throw new Error(`No profile found for '${email}'. Sign in once, then rerun this command.`);
+    if (target.profile.accountStatus === "deleted") throw new Error("This account has been deleted.");
+    if (target.profile.role === "admin" && target.profile.accountStatus === "active" && role !== "admin") {
+      if (!(await hasOtherActiveAdmin(db, target.profile.userId))) throw new Error("At least one active admin must remain.");
+    }
+    const [changed] = await db.update(userProfiles).set({ role, updatedAt: new Date() })
+      .where(eq(userProfiles.userId, target.profile.userId)).returning();
+    return changed;
+  }, dbUrl);
 
   console.log(
-    `Updated ${foundUser.email} (${updated.handle ? `@${updated.handle}` : updated.userId}) -> role='${updated.role}'.`
+    `Updated ${email} (${updated.handle ? `@${updated.handle}` : updated.userId}) -> role='${updated.role}'.`
   );
 }
 

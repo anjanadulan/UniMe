@@ -111,7 +111,10 @@ export default function OnboardingForm({
 
       <form action={formAction} className="account-form">
         <div className="account-grid-2">
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(state.fieldErrors?.handle || handleStatus.available === false) ? "true" : undefined}
+          >
             <span>Username *</span>
             <div className="account-input-prefix">
               <span>@</span>
@@ -122,6 +125,8 @@ export default function OnboardingForm({
                 minLength={3}
                 maxLength={24}
                 pattern="[a-zA-Z0-9_]{3,24}"
+                autoCapitalize="none"
+                autoCorrect="off"
                 placeholder="your_username"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value.toLowerCase())}
@@ -140,7 +145,10 @@ export default function OnboardingForm({
             )}
           </label>
 
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(state.fieldErrors?.displayName) ? "true" : undefined}
+          >
             <span>Display name *</span>
             <input
               type="text"
@@ -157,7 +165,10 @@ export default function OnboardingForm({
           </label>
         </div>
 
-        <div className="account-field">
+        <div
+          className="account-field"
+          data-invalid={Boolean(state.fieldErrors?.universityId) ? "true" : undefined}
+        >
           <label htmlFor="onboarding-university">
             University / higher-education institute *
           </label>
@@ -170,6 +181,7 @@ export default function OnboardingForm({
             placeholder="Select your university or institute"
             searchable
             required
+            invalid={Boolean(state.fieldErrors?.universityId)}
           />
           {state.fieldErrors?.universityId && (
             <small className="account-field__error">{state.fieldErrors.universityId}</small>
@@ -177,7 +189,10 @@ export default function OnboardingForm({
         </div>
 
         {selectedUni === "__other__" && (
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(state.fieldErrors?.customUniversityName) ? "true" : undefined}
+          >
             <span>Your university or institute name *</span>
             <input
               type="text"
@@ -198,7 +213,10 @@ export default function OnboardingForm({
         )}
 
         <div className="account-grid-3">
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(state.fieldErrors?.faculty) ? "true" : undefined}
+          >
             <span>Faculty</span>
             <SuggestInput
               name="faculty"
@@ -207,9 +225,15 @@ export default function OnboardingForm({
               placeholder="e.g. Computing"
               suggestions={FACULTY_SUGGESTIONS}
             />
+            {state.fieldErrors?.faculty && (
+              <small className="account-field__error">{state.fieldErrors.faculty}</small>
+            )}
           </label>
 
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(state.fieldErrors?.degreeProgram) ? "true" : undefined}
+          >
             <span>Degree program</span>
             <SuggestInput
               name="degreeProgram"
@@ -218,9 +242,15 @@ export default function OnboardingForm({
               placeholder="e.g. BSc (Hons) in IT"
               suggestions={DEGREE_SUGGESTIONS}
             />
+            {state.fieldErrors?.degreeProgram && (
+              <small className="account-field__error">{state.fieldErrors.degreeProgram}</small>
+            )}
           </label>
 
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(state.fieldErrors?.intakeYear) ? "true" : undefined}
+          >
             <span>Intake year</span>
             <input
               type="number"
@@ -230,10 +260,16 @@ export default function OnboardingForm({
               defaultValue={profile.intakeYear ?? ""}
               placeholder="2024"
             />
+            {state.fieldErrors?.intakeYear && (
+              <small className="account-field__error">{state.fieldErrors.intakeYear}</small>
+            )}
           </label>
         </div>
 
-        <label className="account-field">
+        <label
+          className="account-field"
+          data-invalid={Boolean(state.fieldErrors?.bio) ? "true" : undefined}
+        >
           <span>Short bio (optional)</span>
           <textarea
             name="bio"
@@ -242,6 +278,9 @@ export default function OnboardingForm({
             defaultValue={profile.bio ?? ""}
             placeholder="What are you studying or building this semester?"
           />
+          {state.fieldErrors?.bio && (
+            <small className="account-field__error">{state.fieldErrors.bio}</small>
+          )}
         </label>
 
         <label className="account-field">

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { signOutAction } from "@/app/auth/actions";
+import ProfileMenu from "@/components/ProfileMenu";
+import { ChatCodeAwareText } from "@/components/ai-elements/MessageResponse";
 import Brand from "@/components/Brand";
 import StudentAvatar from "@/components/StudentAvatar";
 import {
@@ -896,33 +897,7 @@ export default function GroupChatClient({
             <Brand />
           </Link>
           <div className="account-header__right">
-            {isModerator && (
-              <Link
-                href="/admin/verifications"
-                className="account-nav-link eb-nav-pill--desktop"
-              >
-                Review queue
-              </Link>
-            )}
-            <Link
-              href="/settings/profile"
-              className="account-nav-link eb-nav-pill--desktop"
-            >
-              Profile
-            </Link>
-            {currentUser.handle && (
-              <Link
-                href={`/u/${currentUser.handle}`}
-                className="account-nav-link eb-nav-pill--desktop"
-              >
-                @{currentUser.handle}
-              </Link>
-            )}
-            <form action={signOutAction}>
-              <button type="submit" className="account-nav-link">
-                Sign out
-              </button>
-            </form>
+            <ProfileMenu profile={currentUser} />
             <button
               className="site-header__theme"
               type="button"
@@ -1359,7 +1334,11 @@ export default function GroupChatClient({
                                   msg.deleted ? " eb-bubble--deleted" : ""
                                 }`}
                               >
-                                {msg.deleted ? "Message deleted" : msg.body}
+                                {msg.deleted ? (
+                                  "Message deleted"
+                                ) : (
+                                  <ChatCodeAwareText text={msg.body} />
+                                )}
                               </div>
 
                               <div className="eb-me-meta">
@@ -1509,13 +1488,17 @@ export default function GroupChatClient({
                                 </div>
                               )}
 
-                              <p
+                              <div
                                 className={`eb-peer-bubble${
                                   msg.deleted ? " eb-peer-bubble--deleted" : ""
                                 }`}
                               >
-                                {msg.deleted ? "Message deleted" : msg.body}
-                              </p>
+                                {msg.deleted ? (
+                                  "Message deleted"
+                                ) : (
+                                  <ChatCodeAwareText text={msg.body} />
+                                )}
+                              </div>
 
                               {!msg.deleted && (
                                 <div className="eb-tools-row">

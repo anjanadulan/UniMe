@@ -13,6 +13,12 @@ import { DEFAULT_CHAT_ROOM_SLUG } from "@/lib/validators/chat";
 export const CHAT_RATE_LIMIT_WINDOW_SEC = 10;
 export const CHAT_RATE_LIMIT_MAX_MSGS = 5;
 export const CHAT_DUPLICATE_WINDOW_SEC = 3;
+export const CHAT_ROOM_MAX_MESSAGES = Number(
+  process.env.CHAT_ROOM_MAX_MESSAGES || 500
+);
+export const CHAT_MESSAGE_MAX_AGE_DAYS = Number(
+  process.env.CHAT_MESSAGE_MAX_AGE_DAYS || 14
+);
 
 export type ChatAuthorDTO = {
   userId: string;
@@ -401,4 +407,32 @@ export async function countRoomMessages(
     .from(chatMessages)
     .where(eq(chatMessages.roomId, roomId));
   return rows[0]?.count ?? 0;
+}
+
+/**
+ * Rolling retention: keeps Neon storage flat by removing messages in a room
+ * older than CHAT_MESSAGE_MAX_AGE_DAYS or beyond the newest CHAT_ROOM_MAX_MESSAGES.
+ */
+export async function pruneRoomMessages(
+  db: Database,
+  roomId: string
+): Promise<void> {
+  const maxMsgs = Math.max(50, Math.min(5000, CHAT_ROOM_MAX_MESSAGES || 500));
+  const maxDays = Math.max(1, Math.min(365, CHAT_MESSAGE_MAX_AGE_DAYS || 14));
+  const cutoff = new Date(Date.now() - maxDays * 24 * 60 * 60 * 1000);
+
+  await db.execute(sql`
+    DELETE FROM public.chat_messages
+    WHERE room_id = ${roomId}::uuid
+      AND (
+        created_at < ${cutoff}
+        OR id IN (
+          SELECT id
+          FROM public.chat_messages
+          WHERE room_id = ${roomId}::uuid
+          ORDER BY created_at DESC, id DESC
+          OFFSET ${maxMsgs}
+        )
+      )
+  `);
 }

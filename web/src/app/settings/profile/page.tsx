@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOutAction } from "@/app/auth/actions";
 import AccountShell from "@/components/AccountShell";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
-import { canAccessCampusChat } from "@/lib/chat/access";
 import ProfileSettingsClient from "./ProfileSettingsClient";
 
 export const metadata: Metadata = {
@@ -28,36 +25,8 @@ export default async function ProfileSettingsPage({
     redirect("/onboarding");
   }
 
-  const isModerator = profile.role === "admin" || profile.role === "moderator";
-  const canChat = canAccessCampusChat(profile);
-
   return (
-    <AccountShell
-      rightSlot={
-        <>
-          {canChat && (
-            <Link className="account-nav-link" href="/chat">
-              Campus Chat
-            </Link>
-          )}
-          {isModerator && (
-            <Link className="account-nav-link" href="/admin/verifications">
-              Review queue
-            </Link>
-          )}
-          {profile.handle && (
-            <Link className="account-nav-link" href={`/u/${profile.handle}`}>
-              @{profile.handle}
-            </Link>
-          )}
-          <form action={signOutAction}>
-            <button type="submit" className="account-nav-link">
-              Sign out
-            </button>
-          </form>
-        </>
-      }
-    >
+    <AccountShell profile={profile}>
       <ProfileSettingsClient
         email={user.email ?? ""}
         profile={profile}

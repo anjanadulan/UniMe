@@ -238,7 +238,10 @@ export default function ProfileSettingsClient({
               <input type="hidden" name="proofObjectKey" value={proofObjectKey} />
 
               <div className="account-grid-2">
-                <div className="account-field">
+                <div
+                  className="account-field"
+                  data-invalid={Boolean(verifyState.fieldErrors?.universityId) ? "true" : undefined}
+                >
                   <label htmlFor="verify-university">University / institute *</label>
                   <UniSelect
                     id="verify-university"
@@ -249,10 +252,19 @@ export default function ProfileSettingsClient({
                     placeholder="Select university"
                     searchable
                     required
+                    invalid={Boolean(verifyState.fieldErrors?.universityId)}
                   />
+                  {verifyState.fieldErrors?.universityId && (
+                    <small className="account-field__error">
+                      {verifyState.fieldErrors.universityId}
+                    </small>
+                  )}
                 </div>
 
-                <label className="account-field">
+                <label
+                  className="account-field"
+                  data-invalid={Boolean(verifyState.fieldErrors?.studentRegNo) ? "true" : undefined}
+                >
                   <span>Student registration / index no *</span>
                   <input
                     type="text"
@@ -260,16 +272,27 @@ export default function ProfileSettingsClient({
                     required
                     minLength={3}
                     maxLength={40}
+                    autoCapitalize="characters"
+                    autoCorrect="off"
                     placeholder="e.g. 220123X or IT22123456"
                   />
-                  <small className="account-field__hint">
-                    Stored only as a one-way cryptographic hash to prevent duplicate accounts.
-                  </small>
+                  {verifyState.fieldErrors?.studentRegNo ? (
+                    <small className="account-field__error">
+                      {verifyState.fieldErrors.studentRegNo}
+                    </small>
+                  ) : (
+                    <small className="account-field__hint">
+                      Stored only as a one-way cryptographic hash to prevent duplicate accounts.
+                    </small>
+                  )}
                 </label>
               </div>
 
               {verifyUni === "__other__" && (
-                <label className="account-field">
+                <label
+                  className="account-field"
+                  data-invalid={Boolean(verifyState.fieldErrors?.customUniversityName) ? "true" : undefined}
+                >
                   <span>Institute name *</span>
                   <input
                     type="text"
@@ -281,10 +304,18 @@ export default function ProfileSettingsClient({
                     onChange={(e) => setVerifyCustomUni(e.target.value)}
                     placeholder="Your institute name"
                   />
+                  {verifyState.fieldErrors?.customUniversityName && (
+                    <small className="account-field__error">
+                      {verifyState.fieldErrors.customUniversityName}
+                    </small>
+                  )}
                 </label>
               )}
 
-              <label className="account-field">
+              <label
+                className="account-field"
+                data-invalid={Boolean(uploadStatus.error || verifyState.fieldErrors?.proofObjectKey) ? "true" : undefined}
+              >
                 <span>Student ID photo (JPEG, PNG, or WebP · max 5 MB) *</span>
                 <input
                   type="file"
@@ -342,7 +373,10 @@ export default function ProfileSettingsClient({
 
         <form action={profileAction} className="account-form">
           <div className="account-grid-2">
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.handle) ? "true" : undefined}
+            >
               <span>Username *</span>
               <div className="account-input-prefix">
                 <span>@</span>
@@ -352,6 +386,8 @@ export default function ProfileSettingsClient({
                   required
                   minLength={3}
                   maxLength={24}
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   placeholder="your_username"
                   defaultValue={profile.handle ?? ""}
                 />
@@ -363,7 +399,10 @@ export default function ProfileSettingsClient({
               )}
             </label>
 
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.displayName) ? "true" : undefined}
+            >
               <span>Display name *</span>
               <input
                 type="text"
@@ -373,10 +412,18 @@ export default function ProfileSettingsClient({
                 maxLength={60}
                 defaultValue={profile.displayName}
               />
+              {profileState.fieldErrors?.displayName && (
+                <small className="account-field__error">
+                  {profileState.fieldErrors.displayName}
+                </small>
+              )}
             </label>
           </div>
 
-          <div className="account-field">
+          <div
+            className="account-field"
+            data-invalid={Boolean(profileState.fieldErrors?.universityId) ? "true" : undefined}
+          >
             <label htmlFor="profile-university">University / institute *</label>
             <UniSelect
               id="profile-university"
@@ -387,11 +434,20 @@ export default function ProfileSettingsClient({
               placeholder="Select university"
               searchable
               required
+              invalid={Boolean(profileState.fieldErrors?.universityId)}
             />
+            {profileState.fieldErrors?.universityId && (
+              <small className="account-field__error">
+                {profileState.fieldErrors.universityId}
+              </small>
+            )}
           </div>
 
           {selectedUni === "__other__" && (
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.customUniversityName) ? "true" : undefined}
+            >
               <span>Institute name *</span>
               <input
                 type="text"
@@ -402,11 +458,19 @@ export default function ProfileSettingsClient({
                 value={customUni}
                 onChange={(e) => setCustomUni(e.target.value)}
               />
+              {profileState.fieldErrors?.customUniversityName && (
+                <small className="account-field__error">
+                  {profileState.fieldErrors.customUniversityName}
+                </small>
+              )}
             </label>
           )}
 
           <div className="account-grid-3">
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.faculty) ? "true" : undefined}
+            >
               <span>Faculty</span>
               <SuggestInput
                 name="faculty"
@@ -415,8 +479,16 @@ export default function ProfileSettingsClient({
                 placeholder="e.g. Computing"
                 suggestions={FACULTY_SUGGESTIONS}
               />
+              {profileState.fieldErrors?.faculty && (
+                <small className="account-field__error">
+                  {profileState.fieldErrors.faculty}
+                </small>
+              )}
             </label>
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.degreeProgram) ? "true" : undefined}
+            >
               <span>Degree program</span>
               <SuggestInput
                 name="degreeProgram"
@@ -425,8 +497,16 @@ export default function ProfileSettingsClient({
                 placeholder="e.g. BSc (Hons) in IT"
                 suggestions={DEGREE_SUGGESTIONS}
               />
+              {profileState.fieldErrors?.degreeProgram && (
+                <small className="account-field__error">
+                  {profileState.fieldErrors.degreeProgram}
+                </small>
+              )}
             </label>
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.intakeYear) ? "true" : undefined}
+            >
               <span>Intake year</span>
               <input
                 type="number"
@@ -435,10 +515,18 @@ export default function ProfileSettingsClient({
                 max={2040}
                 defaultValue={profile.intakeYear ?? ""}
               />
+              {profileState.fieldErrors?.intakeYear && (
+                <small className="account-field__error">
+                  {profileState.fieldErrors.intakeYear}
+                </small>
+              )}
             </label>
           </div>
 
-          <label className="account-field">
+          <label
+            className="account-field"
+            data-invalid={Boolean(profileState.fieldErrors?.bio) ? "true" : undefined}
+          >
             <span>Bio</span>
             <textarea
               name="bio"
@@ -446,6 +534,11 @@ export default function ProfileSettingsClient({
               maxLength={280}
               defaultValue={profile.bio ?? ""}
             />
+            {profileState.fieldErrors?.bio && (
+              <small className="account-field__error">
+                {profileState.fieldErrors.bio}
+              </small>
+            )}
           </label>
 
           <label className="account-field">
@@ -467,7 +560,10 @@ export default function ProfileSettingsClient({
           </label>
 
           <div className="account-grid-2">
-            <label className="account-field">
+            <label
+              className="account-field"
+              data-invalid={Boolean(profileState.fieldErrors?.whatsappRaw) ? "true" : undefined}
+            >
               <span>Private WhatsApp number (optional)</span>
               <input
                 type="tel"
@@ -507,7 +603,7 @@ export default function ProfileSettingsClient({
       </section>
 
       {/* Danger zone */}
-      <section className="account-card account-card--danger" aria-labelledby="danger-h">
+      {profile.role !== "admin" && <section className="account-card account-card--danger" aria-labelledby="danger-h">
         <p className="eyebrow eyebrow--danger">Danger zone</p>
         <h2 id="danger-h" className="account-section-title">
           Delete account
@@ -538,7 +634,7 @@ export default function ProfileSettingsClient({
             </button>
           </form>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

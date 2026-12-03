@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth/client";
+import ProfileMenu, { type ProfileMenuIdentity } from "./ProfileMenu";
 
 export default function NavbarAccountLink({
   mobile = false,
@@ -11,26 +13,33 @@ export default function NavbarAccountLink({
   onNavigate?: () => void;
 }) {
   const { data } = authClient.useSession();
-  const signedIn = Boolean(data?.user);
+  const userId = data?.user.id;
+  const [identity, setIdentity] = useState<{ userId: string; profile: ProfileMenuIdentity } | null>(null);
 
-  if (signedIn) {
+  useEffect(() => {
+    if (!userId) return;
+    const abort = new AbortController();
+    fetch("/api/me/nav", { cache: "no-store", signal: abort.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((profile: ProfileMenuIdentity | null) => {
+        if (profile && !abort.signal.aborted) setIdentity({ userId, profile });
+      })
+      .catch(() => {});
+    return () => abort.abort();
+  }, [userId]);
+
+  if (userId && identity?.userId === userId) {
+    if (mobile) return null;
+    return <ProfileMenu profile={identity.profile} onNavigate={onNavigate} />;
+  }
+
+  if (data?.user) {
+    if (mobile) return null;
     return (
-      <>
-        <Link
-          href="/chat"
-          className={mobile ? "site-header__mobile-status" : "site-header__account"}
-          onClick={onNavigate}
-        >
-          Chat
-        </Link>
-        <Link
-          href="/settings/profile"
-          className={mobile ? "site-header__mobile-status" : "site-header__account"}
-          onClick={onNavigate}
-        >
-          Account
-        </Link>
-      </>
+      <ProfileMenu profile={{
+        role: "student", handle: null, displayName: data.user.name,
+        avatarUrl: data.user.image ?? null, avatarSeed: userId ?? "",
+      }} onNavigate={onNavigate} />
     );
   }
 

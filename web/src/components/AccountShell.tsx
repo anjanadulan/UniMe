@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Brand from "./Brand";
+import ProfileMenu, { type ProfileMenuIdentity } from "./ProfileMenu";
+import type { UserProfile } from "@/db/schema";
 
 type AccountShellProps = {
   children: React.ReactNode;
   rightSlot?: React.ReactNode;
+  profile?: ProfileMenuIdentity & { accountStatus: UserProfile["accountStatus"] };
 };
 
-export default function AccountShell({ children, rightSlot }: AccountShellProps) {
+export default function AccountShell({ children, rightSlot, profile }: AccountShellProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -39,6 +42,7 @@ export default function AccountShell({ children, rightSlot }: AccountShellProps)
             <Brand />
           </Link>
           <div className="account-header__right">
+            {profile && <ProfileMenu profile={profile} />}
             {rightSlot}
             <button
               className="site-header__theme"

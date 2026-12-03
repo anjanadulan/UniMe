@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AccountShell from "@/components/AccountShell";
-import { signOutAction } from "@/app/auth/actions";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
 import OnboardingForm from "./OnboardingForm";
 
@@ -20,15 +19,7 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <AccountShell
-      rightSlot={
-        <form action={signOutAction}>
-          <button type="submit" className="account-nav-link">
-            Sign out
-          </button>
-        </form>
-      }
-    >
+    <AccountShell profile={profile}>
       <OnboardingForm profile={profile} universities={activeUniversities} />
     </AccountShell>
   );

@@ -1,0 +1,257 @@
+.profile-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  max-width: min(100%, 210px);
+  padding: 4px 13px 4px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn, 999px);
+  background: transparent;
+  color: var(--ink);
+  font: 500 13.5px/1 var(--font-text);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 140ms var(--ease, ease), border-color 140ms var(--ease, ease), transform 120ms var(--ease, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-menu-trigger:hover {
+    background: var(--surface);
+    border-color: var(--ink);
+  }
+}
+
+.profile-menu-trigger:active {
+  transform: scale(0.97);
+  background: var(--surface);
+}
+
+.profile-menu-trigger[data-popup-open],
+.profile-menu-trigger[aria-expanded="true"] {
+  background: var(--surface);
+  border-color: var(--action);
+}
+
+.profile-menu-trigger:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
+}
+
+.profile-menu-trigger__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu-trigger__chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 160ms var(--ease, ease), color 140ms var(--ease, ease);
+}
+
+.profile-menu-trigger[data-popup-open] .profile-menu-trigger__chevron,
+.profile-menu-trigger[aria-expanded="true"] .profile-menu-trigger__chevron {
+  transform: rotate(180deg);
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .profile-menu-trigger {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .profile-menu-trigger__label,
+  .profile-menu-trigger__chevron {
+    display: none;
+  }
+}
+
+.profile-menu-positioner {
+  z-index: 1200;
+}
+
+.profile-menu-popup {
+  display: flex;
+  flex-direction: column;
+  min-width: 232px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 16px 38px -12px rgba(10, 22, 19, 0.22), 0 2px 6px rgba(10, 22, 19, 0.06);
+  font: 500 13.5px/1.35 var(--font-text);
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+html[data-theme="dark"] .profile-menu-popup {
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.profile-menu-header {
+  padding: 8px 10px 10px;
+}
+
+.profile-menu-name {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.profile-menu-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--t-label, 13px);
+  color: var(--muted);
+}
+
+.profile-menu-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--action) 14%, transparent);
+  color: var(--action);
+  font: 500 var(--t-label, 13px)/1.35 var(--font-text);
+}
+
+.profile-menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-menu-section--footer {
+  margin-top: 4px;
+}
+
+.profile-menu-popup :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-sm, 10px);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 120ms ease, color 120ms ease, transform 100ms ease;
+}
+
+.profile-menu-popup :is(a, button) svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--muted);
+  transition: color 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-menu-popup :is(a, button):hover {
+    background: var(--surface);
+  }
+
+  .profile-menu-popup :is(a, button):hover svg {
+    color: var(--ink);
+  }
+}
+
+.profile-menu-popup :is(a, button):active {
+  background: var(--surface);
+  transform: scale(0.985);
+}
+
+.profile-menu-popup :is(a, button):focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+
+.profile-menu-popup .profile-menu-dashboard {
+  margin-bottom: 4px;
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 600;
+}
+
+.profile-menu-popup .profile-menu-dashboard svg {
+  color: var(--action-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-menu-popup .profile-menu-dashboard:hover {
+    background: color-mix(in oklab, var(--action) 88%, var(--ink));
+  }
+
+  .profile-menu-popup .profile-menu-dashboard:hover svg {
+    color: var(--action-ink);
+  }
+
+  .profile-menu-popup .profile-menu-signout:hover {
+    color: #b42318;
+    background: color-mix(in oklab, #b42318 9%, transparent);
+  }
+
+  .profile-menu-popup .profile-menu-signout:hover svg {
+    color: #b42318;
+  }
+
+  html[data-theme="dark"] .profile-menu-popup .profile-menu-signout:hover {
+    color: #fda29b;
+    background: color-mix(in oklab, #fda29b 12%, transparent);
+  }
+
+  html[data-theme="dark"] .profile-menu-popup .profile-menu-signout:hover svg {
+    color: #fda29b;
+  }
+}
+
+.profile-menu-popup .profile-menu-dashboard:active {
+  background: color-mix(in oklab, var(--action) 85%, var(--ink));
+}
+
+.profile-menu-popup .profile-menu-signout:active {
+  color: #b42318;
+  background: color-mix(in oklab, #b42318 12%, transparent);
+}
+
+html[data-theme="dark"] .profile-menu-popup .profile-menu-signout:active {
+  color: #fda29b;
+  background: color-mix(in oklab, #fda29b 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu-trigger,
+  .profile-menu-trigger__chevron,
+  .profile-menu-popup,
+  .profile-menu-popup :is(a, button) {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}

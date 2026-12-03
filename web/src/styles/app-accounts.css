@@ -85,7 +85,8 @@
   max-width: 780px;
   margin-inline: auto;
   width: 100%;
-  padding: clamp(24px, 4vw, 36px);
+  min-width: 0;
+  padding: clamp(20px, 4vw, 36px);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -180,6 +181,19 @@
   display: flex;
   align-items: center;
   gap: var(--s-4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.account-summary__identity > div {
+  min-width: 0;
+}
+
+.account-muted {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .account-summary__title-row {
@@ -289,24 +303,27 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
+  min-width: 0;
 }
 
 .account-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-4);
+  min-width: 0;
 }
 
 .account-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-4);
+  min-width: 0;
 }
 
 @media (max-width: 680px) {
   .account-grid-2,
   .account-grid-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -314,6 +331,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .account-field > span,
@@ -327,6 +346,8 @@
 .account-field select,
 .account-field textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -335,6 +356,7 @@
   color: var(--ink);
   font: inherit;
   font-size: 15px;
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
 }
 
 .account-field textarea {
@@ -343,19 +365,78 @@
 }
 
 .account-field input[type="file"] {
-  padding: 10px 12px;
-  border: 1px dashed var(--line);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--line-strong, var(--line));
   border-radius: var(--r-sm);
   background: var(--bg);
-  color: var(--ink);
+  color: var(--muted);
   font: inherit;
   font-size: 14px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-field input[type="file"]::file-selector-button {
+  margin-inline-end: 10px;
+  padding: 6px 14px;
+  min-height: 34px;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--r-btn, 999px);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13px/1 var(--font-text);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-field input[type="file"]::file-selector-button:hover {
+    border-color: var(--action);
+    color: var(--action);
+  }
 }
 
 .account-field :is(input, select, textarea):focus-visible {
   outline: none;
   border-color: var(--action);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--spark) 20%, transparent);
+}
+
+/* Validation error highlighting (mobile & web, light & dark) */
+.account-field[data-invalid="true"] input:not([type="checkbox"]),
+.account-field[data-invalid="true"] select,
+.account-field[data-invalid="true"] textarea,
+.account-field[data-invalid="true"] .account-input-prefix,
+.account-field[data-invalid="true"] .uniselect__trigger,
+.uniselect[data-invalid="true"] .uniselect__trigger,
+.account-field :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}
+
+[data-theme="dark"] .account-field[data-invalid="true"] input:not([type="checkbox"]),
+[data-theme="dark"] .account-field[data-invalid="true"] select,
+[data-theme="dark"] .account-field[data-invalid="true"] textarea,
+[data-theme="dark"] .account-field[data-invalid="true"] .account-input-prefix,
+[data-theme="dark"] .account-field[data-invalid="true"] .uniselect__trigger,
+[data-theme="dark"] .uniselect[data-invalid="true"] .uniselect__trigger,
+[data-theme="dark"] .account-field :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+.account-field[data-invalid="true"] > span,
+.account-field[data-invalid="true"] > label {
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .account-field[data-invalid="true"] > span,
+[data-theme="dark"] .account-field[data-invalid="true"] > label {
+  color: #fca5a5;
 }
 
 .account-input-prefix {
@@ -558,6 +639,8 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
 .uniselect {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .uniselect__native-value {
@@ -574,6 +657,8 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
 
 .uniselect__trigger {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 9px 12px;
   border: 1px solid var(--line);
@@ -588,11 +673,12 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
   gap: 10px;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
   transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease),
     background-color 140ms var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .uniselect__trigger:hover {
     border-color: color-mix(in oklab, var(--action) 55%, var(--line));
   }
@@ -684,13 +770,30 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
 
 .uniselect__search {
   width: 100%;
-  min-height: 36px !important;
+  min-height: 40px !important;
   padding: 6px 28px 6px 32px !important;
   border: 1px solid var(--line) !important;
   border-radius: calc(var(--r-sm) - 2px) !important;
   background: var(--bg) !important;
   color: var(--ink) !important;
   font-size: 14px !important;
+}
+
+@media (pointer: coarse) {
+  .uniselect__search {
+    min-height: 44px !important;
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .account-card {
+    padding: 20px 16px;
+  }
+  .account-form__actions > .btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .uniselect__search:focus-visible {

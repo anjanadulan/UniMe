@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import StudentAvatar from "@/components/StudentAvatar";
 import type { AiIdPrecheck } from "@/lib/verification/ai-precheck";
 import { reviewVerificationAction } from "./actions";
@@ -23,20 +24,9 @@ export type PendingVerificationItem = {
   submittedAt: string;
 };
 
-export type ReviewedVerificationItem = {
-  id: string;
-  displayName: string;
-  handle: string | null;
-  universityName: string;
-  method: string;
-  status: string;
-  rejectionReason: string | null;
-  reviewedAt: string | null;
-};
-
 type VerificationQueueClientProps = {
   pendingItems: PendingVerificationItem[];
-  recentItems: ReviewedVerificationItem[];
+  pendingTotal: number;
 };
 
 const REJECT_PRESETS = [
@@ -98,9 +88,9 @@ function ReviewCard({
   };
 
   return (
-    <article className="account-card admin-review-card">
+    <article className="admin-panel admin-review-card">
       <div className="admin-review-card__top">
-        <div className="account-summary__identity">
+        <div className="admin-review-identity">
           <StudentAvatar
             avatarUrl={item.avatarUrl}
             avatarSeed={item.avatarSeed}
@@ -108,13 +98,13 @@ function ReviewCard({
             size={54}
           />
           <div>
-            <div className="account-summary__title-row">
-              <h3 className="admin-review-card__name">{item.displayName}</h3>
+            <div className="admin-review-title-row">
+              <h3>{item.displayName}</h3>
               {item.universityShortName && (
-                <span className="uniselect__badge">{item.universityShortName}</span>
+                <span className="admin-badge">{item.universityShortName}</span>
               )}
             </div>
-            <p className="account-muted">
+            <p className="admin-review-muted">
               {item.handle ? (
                 <Link href={`/u/${item.handle}`} target="_blank">
                   @{item.handle}
@@ -126,12 +116,12 @@ function ReviewCard({
             </p>
           </div>
         </div>
-        <span className="admin-review-card__time">
+        <span className="admin-review-time">
           Submitted {formatDateTime(item.submittedAt)}
         </span>
       </div>
 
-      <dl className="public-card__meta">
+      <dl className="admin-review-meta">
         <div>
           <dt>University / Institute</dt>
           <dd>{item.universityName}</dd>
@@ -157,29 +147,30 @@ function ReviewCard({
           <div className="admin-ai-box__head">
             <span className="admin-ai-box__title">AI Pre-check ({item.aiPrecheck.model})</span>
             <span
-              className={`verify-pill verify-pill--${
+              className="admin-badge"
+              data-value={
                 item.aiPrecheck.recommendation === "likely_valid"
                   ? "verified"
                   : item.aiPrecheck.recommendation === "needs_careful_review"
                     ? "pending"
-                    : "unverified"
-              }`}
+                    : "rejected"
+              }
             >
               {item.aiPrecheck.recommendation.replace(/_/g, " ")}
             </span>
           </div>
           <div className="admin-ai-chips">
-            <span className="admin-ai-chip">
+            <span className="admin-badge">
               ID card: {item.aiPrecheck.isStudentIdCard ? "Yes" : "No"}
             </span>
-            <span className="admin-ai-chip">
+            <span className="admin-badge">
               Clarity: {item.aiPrecheck.readability.replace(/_/g, " ")}
             </span>
-            <span className="admin-ai-chip">Name: {item.aiPrecheck.nameMatches}</span>
-            <span className="admin-ai-chip">
+            <span className="admin-badge">Name: {item.aiPrecheck.nameMatches}</span>
+            <span className="admin-badge">
               Campus: {item.aiPrecheck.universityMatches}
             </span>
-            <span className="admin-ai-chip">Reg no: {item.aiPrecheck.regNoMatches}</span>
+            <span className="admin-badge">Reg no: {item.aiPrecheck.regNoMatches}</span>
           </div>
           {item.aiPrecheck.flags.length > 0 && (
             <ul className="admin-ai-flags">
@@ -188,13 +179,13 @@ function ReviewCard({
               ))}
             </ul>
           )}
-          <small className="account-field__hint">
-            Assistant hint only — moderator makes the final decision.
+          <small className="admin-review-muted">
+            Assistant hint only — admin makes the final decision.
           </small>
         </div>
       ) : (
         <div className="admin-ai-box admin-ai-box--empty">
-          <small className="account-field__hint">
+          <small className="admin-review-muted">
             AI pre-check not run for this submission (add <code>GEMINI_API_KEY</code> in env to enable automatic pre-checking).
           </small>
         </div>
@@ -219,21 +210,21 @@ function ReviewCard({
           </button>
         </div>
       ) : (
-        <div className="account-alert account-alert--warn">
+        <div className="admin-alert admin-alert--warn">
           No proof image attached to this record.
         </div>
       )}
 
       {error && (
-        <div className="account-alert account-alert--error" role="alert">
+        <div className="admin-alert admin-alert--error" role="alert">
           {error}
         </div>
       )}
 
-      <div className="account-form__actions">
+      <div className="admin-actions">
         <button
           type="button"
-          className="btn btn--primary"
+          className="admin-button admin-button--primary"
           disabled={isPending}
           onClick={() => submitDecision("approve")}
         >
@@ -242,7 +233,7 @@ function ReviewCard({
 
         <button
           type="button"
-          className="btn btn--secondary account-btn-danger"
+          className="admin-button admin-button--danger"
           disabled={isPending}
           onClick={() => setRejectOpen((prev) => !prev)}
         >
@@ -252,13 +243,13 @@ function ReviewCard({
 
       {rejectOpen && (
         <div className="admin-reject-box">
-          <div className="admin-preset-row">
+          <div className="admin-actions">
             {REJECT_PRESETS.map((preset) => (
               <button
                 key={preset}
                 type="button"
-                className="admin-preset-chip"
-                data-active={reason === preset ? "true" : "false"}
+                className="admin-button"
+                aria-pressed={reason === preset}
                 onClick={() => setReason(preset)}
               >
                 {preset}
@@ -266,8 +257,8 @@ function ReviewCard({
             ))}
           </div>
 
-          <label className="account-field">
-            <span>Rejection reason (shown to student)</span>
+          <label>
+            Rejection reason (shown to student)
             <input
               type="text"
               maxLength={240}
@@ -277,10 +268,10 @@ function ReviewCard({
             />
           </label>
 
-          <div className="account-form__actions">
+          <div className="admin-actions">
             <button
               type="button"
-              className="btn account-btn-danger-solid"
+              className="admin-button admin-button--danger"
               disabled={isPending || reason.trim().length < 3}
               onClick={() => submitDecision("reject")}
             >
@@ -295,43 +286,48 @@ function ReviewCard({
 
 export default function VerificationQueueClient({
   pendingItems,
-  recentItems,
+  pendingTotal,
 }: VerificationQueueClientProps) {
-  const [items, setItems] = useState(pendingItems);
+  const router = useRouter();
+  const [completed, setCompleted] = useState<string[]>([]);
+  const items = pendingItems.filter((item) => !completed.includes(item.id));
   const [notice, setNotice] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
+  const lightbox = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (zoomed && lightbox.current && !lightbox.current.open) lightbox.current.showModal();
+  }, [zoomed]);
 
   const handleCompleted = (id: string, message: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    setCompleted((previous) => [...previous, id]);
+    router.refresh();
     setNotice(message);
   };
 
   return (
-    <div className="account-stack">
-      <section className="account-card">
-        <p className="eyebrow">Moderation · Student trust</p>
-        <div className="account-summary__title-row">
-          <h1 className="account-title account-title--sm">
-            Student ID verification queue
-          </h1>
-          <span className="verify-pill verify-pill--pending">
-            {items.length} pending
+    <div className="admin-queue-stack">
+      <section className="admin-panel">
+        <div className="admin-queue-header">
+          <h2>Student ID verification queue</h2>
+          <span className="admin-badge" data-value="pending">
+            {pendingTotal} pending
           </span>
         </div>
-        <p className="account-lead">
+        <p>
           Compare each student’s profile name and university with their uploaded ID photo. Approving or rejecting permanently deletes the private ID image from Vercel Blob.
         </p>
 
         {notice && (
-          <div className="account-alert account-alert--ok" role="status">
+          <div className="admin-alert admin-alert--ok" role="status">
             {notice}
           </div>
         )}
       </section>
 
       {items.length === 0 ? (
-        <section className="account-card">
-          <p className="account-lead">
+        <section className="admin-panel">
+          <p>
             All caught up — no pending student ID verifications right now.
           </p>
         </section>
@@ -346,53 +342,19 @@ export default function VerificationQueueClient({
         ))
       )}
 
-      {recentItems.length > 0 && (
-        <section className="account-card">
-          <p className="eyebrow">Audit history</p>
-          <h2 className="account-section-title">Recent decisions</h2>
-          <div className="admin-history-list">
-            {recentItems.map((entry) => (
-              <div key={entry.id} className="admin-history-row">
-                <div>
-                  <strong>{entry.displayName}</strong>{" "}
-                  {entry.handle && (
-                    <span className="account-muted">@{entry.handle}</span>
-                  )}
-                  <p className="account-muted">
-                    {entry.universityName} · {entry.method}
-                    {entry.rejectionReason ? ` · ${entry.rejectionReason}` : ""}
-                  </p>
-                </div>
-                <div className="admin-history-row__right">
-                  <span
-                    className={`verify-pill verify-pill--${
-                      entry.status === "approved" ? "verified" : "unverified"
-                    }`}
-                  >
-                    {entry.status}
-                  </span>
-                  <span className="account-field__hint">
-                    {formatDateTime(entry.reviewedAt)}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {zoomed && (
-        <div
+        <dialog
+          ref={lightbox}
           className="admin-lightbox"
-          role="dialog"
-          aria-modal="true"
           aria-label="Full-size student ID proof"
-          onClick={() => setZoomed(null)}
+          onClose={() => setZoomed(null)}
+          onClick={(event) => { if (event.target === event.currentTarget) lightbox.current?.close(); }}
         >
           <button
             type="button"
             className="admin-lightbox__close"
-            onClick={() => setZoomed(null)}
+            onClick={() => lightbox.current?.close()}
             aria-label="Close preview"
           >
             Close ×
@@ -404,7 +366,7 @@ export default function VerificationQueueClient({
             className="admin-lightbox__img"
             onClick={(e) => e.stopPropagation()}
           />
-        </div>
+        </dialog>
       )}
     </div>
   );
