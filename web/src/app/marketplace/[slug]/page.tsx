@@ -1,0 +1,171 @@
+import type { Metadata } from "next";
+import { ArrowLeft, CheckCircle2, MessageCircle, ShieldCheck, Store } from "lucide-react";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import AccountShell from "@/components/AccountShell";
+import MarketplaceNav from "@/components/marketplace/MarketplaceNav";
+import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
+import { getMarketplaceCatalog } from "@/lib/marketplace/queries";
+import "@/styles/marketplace.css";
+import CategoryClient from "./CategoryClient";
+
+export const dynamic = "force-dynamic";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const catalog = await getMarketplaceCatalog();
+  const category = catalog.categories.find((c) => c.slug === slug);
+  if (!category) {
+    return { title: "Tech Marketplace — UniMe" };
+  }
+  return {
+    title: `${category.name} Prices in Sri Lanka — UniMe Marketplace`,
+    description: category.description,
+    alternates: { canonical: `/marketplace/${category.slug}` },
+  };
+}
+
+export default async function MarketplaceCategoryPage({ params }: PageProps) {
+  const [{ slug }, authCtx, catalog] = await Promise.all([
+    params,
+    getOptionalAuthenticatedContext().catch(() => null),
+    getMarketplaceCatalog(),
+  ]);
+
+  const category = catalog.categories.find((c) => c.slug === slug);
+
+  // Backwards-compatible redirect if an old link points to /marketplace/<product-slug>
+  if (!category) {
+    const matchedProduct = catalog.products.find((p) => p.slug === slug);
+    if (matchedProduct) {
+      permanentRedirect(`/marketplace/item/${matchedProduct.slug}`);
+    }
+    notFound();
+  }
+
+  const profile = authCtx?.profile;
+  const isSignedIn = Boolean(authCtx?.user);
+  const isVerified = profile?.verificationStatus === "verified";
+  const categoryProducts = catalog.products.filter((p) => p.categoryId === category.id);
+
+  return (
+    <AccountShell
+      profile={profile}
+      rightSlot={
+        !profile ? (
+          <Link className="account-nav-link" href="/login">
+            Sign in
+          </Link>
+        ) : undefined
+      }
+    >
+      <div className="mkt-wrap">
+        <nav className="mkt-breadcrumb" aria-label="Breadcrumb">
+          <Link
+            href="/marketplace"
+            style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
+          >
+            <ArrowLeft size={14} aria-hidden />
+            Marketplace Overview
+          </Link>
+          <span aria-hidden>/</span>
+          <span style={{ color: "var(--ink)", fontWeight: 500 }}>{category.name}</span>
+        </nav>
+
+        <section className="mkt-hero">
+          <div className="mkt-hero__top">
+            <p className="mkt-eyebrow">UniMe Marketplace · Category</p>
+            <span className="mkt-stat-pill">
+              {category.kind === "p2p"
+                ? "Launching in v1.1"
+                : `${categoryProducts.length} items tracked`}
+            </span>
+          </div>
+          <h1 className="mkt-hero__title">{category.name}</h1>
+          <p className="mkt-hero__lead">{category.description}</p>
+        </section>
+
+        <MarketplaceNav
+          categories={catalog.categories}
+          activeSlug={category.slug}
+          totalCount={catalog.products.length}
+        />
+
+        {category.kind === "p2p" ? (
+          <section className="mkt-p2p-panel" aria-labelledby="p2p-heading">
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div>
+                <span className="mkt-badge mkt-badge--accent">Launching next · v1.1</span>
+              </div>
+              <h2 id="p2p-heading" className="mkt-hero__title" style={{ fontSize: "1.65rem" }}>
+                Campus Buy &amp; Sell for Verified Students
+              </h2>
+              <p className="mkt-hero__lead">
+                A safer, campus-first alternative to Facebook Marketplace. Buy and sell used
+                laptops, ESP32/Arduino kits, RAM, monitors, and calculators with students from your
+                own university.
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", paddingTop: "6px" }}>
+                {!isSignedIn ? (
+                  <Link className="btn btn--primary" href="/login">
+                    Sign in to prepare your account
+                  </Link>
+                ) : !isVerified ? (
+                  <Link className="btn btn--primary" href="/settings/profile#verification-h">
+                    Verify student ID for v1.1 posting
+                  </Link>
+                ) : (
+                  <span
+                    className="mkt-badge mkt-badge--ok"
+                    style={{ padding: "8px 14px", fontSize: "13px" }}
+                  >
+                    <CheckCircle2 size={15} aria-hidden />
+                    You are verified and ready to post on day 1
+                  </span>
+                )}
+                <Link className="account-nav-link" href="/marketplace/electronics-iot">
+                  Browse Electronics &amp; IoT prices
+                </Link>
+              </div>
+            </div>
+
+            <div className="mkt-p2p-rules">
+              <p className="mkt-eyebrow">Built-in Campus Trust Rules</p>
+              <div className="mkt-p2p-rule">
+                <ShieldCheck size={18} style={{ color: "var(--action)", flexShrink: 0 }} aria-hidden />
+                <span>
+                  <strong>Verified students only to post:</strong> Every seller is verified via
+                  university email or Student ID review—cutting out fake listings and scalpers.
+                </span>
+              </div>
+              <div className="mkt-p2p-rule">
+                <MessageCircle size={18} style={{ color: "var(--action)", flexShrink: 0 }} aria-hidden />
+                <span>
+                  <strong>WhatsApp contact for signed-in students:</strong> Seller WhatsApp numbers
+                  stay hidden from public scrapers and unlock only for logged-in UniMe members.
+                </span>
+              </div>
+              <div className="mkt-p2p-rule">
+                <Store size={18} style={{ color: "var(--action)", flexShrink: 0 }} aria-hidden />
+                <span>
+                  <strong>Cross-linked with Store Prices:</strong> Viewing an ESP32 or NVMe SSD
+                  shows both new store prices and cheaper used listings on your campus.
+                </span>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <CategoryClient
+            category={category}
+            products={categoryProducts}
+            vendors={catalog.vendors}
+          />
+        )}
+      </div>
+    </AccountShell>
+  );
+}

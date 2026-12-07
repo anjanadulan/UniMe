@@ -20,8 +20,11 @@ export default function NavbarAccountLink({
     if (!userId) return;
     const abort = new AbortController();
     fetch("/api/me/nav", { cache: "no-store", signal: abort.signal })
-      .then((response) => response.ok ? response.json() : null)
-      .then((profile: ProfileMenuIdentity | null) => {
+      .then(
+        (response) =>
+          (response.ok ? response.json() : null) as Promise<ProfileMenuIdentity | null>
+      )
+      .then((profile) => {
         if (profile && !abort.signal.aborted) setIdentity({ userId, profile });
       })
       .catch(() => {});

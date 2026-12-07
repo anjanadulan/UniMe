@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ArrowLeft, Bot, Building2, ChevronDown, ClipboardCheck, LayoutDashboard, Menu, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { Activity, ArrowLeft, Bot, Building2, ChevronDown, ClipboardCheck, LayoutDashboard, Menu, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, ShoppingBag, Sun, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -16,6 +16,7 @@ const links = [
   { href: "/admin/verifications", label: "Verifications", icon: ClipboardCheck },
   { href: "/admin/chat", label: "Campus Chat", icon: MessageSquare },
   { href: "/admin/ai", label: "UniMe AI", icon: Bot },
+  { href: "/admin/marketplace", label: "Marketplace", icon: ShoppingBag },
   { href: "/admin/moderation", label: "Moderation log", icon: Activity },
 ];
 

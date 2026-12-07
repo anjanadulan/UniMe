@@ -1,0 +1,25 @@
+{
+  "name": "AI Search Readiness",
+  "score": 77,
+  "weight": 10,
+  "what_works": [
+    "Lighthouse Agentic Browsing passed 3/3 applicable checks",
+    "Server-rendered copy and accessible links; working llms.txt"
+  ],
+  "findings": [
+    {
+      "title": "Brand identification and launch facts are inconsistent",
+      "severity": "Medium",
+      "description": "Other UniMe entities appeared in branded search. llms.txt repeats ambiguous registration language.",
+      "recommendation": "Use a consistent Sri Lanka and campus-tech qualifier, align current facts and link verified owned profiles.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Repeat the six literal proxy queries and compare homepage, llms.txt and owned profiles.",
+      "evidence": [
+        "raw/search-grounding.json",
+        "raw/llms.txt",
+        "raw/lighthouse-agentic.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,891 @@
+{
+  "meta": {
+    "base": "https://uni-me.vercel.app/",
+    "collected_utc": "2026-12-03T17:37:28.904248+00:00",
+    "user_agent": "UniMe-SEO-Audit/1.0",
+    "crawl_complete": true,
+    "pages_crawled": 2,
+    "html_pages": 2,
+    "sitemap_urls": 1,
+    "errors_count": 0,
+    "robots_status": 200,
+    "blocked_by_robots": [],
+    "remaining": []
+  },
+  "pages": [
+    {
+      "url": "https://uni-me.vercel.app/",
+      "final_url": "https://uni-me.vercel.app/",
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-length": "69265",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "server": "Vercel",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-vercel-cache": "HIT"
+      },
+      "bytes": 69265,
+      "elapsed_ms": 687,
+      "truncated_body": false,
+      "depth": 0,
+      "type": "html",
+      "title": "UniMe — Sri Lanka University Tech Marketplace & IT Support",
+      "html": {
+        "lang": "en",
+        "class": "-BLt4q_variable wCXc5G_variable",
+        "data-type": "software",
+        "data-radius": "round",
+        "data-buttons": "pill",
+        "data-motion": "",
+        "data-ground": "sage"
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "A platform for university life."
+        },
+        {
+          "tag": "h2",
+          "text": "What UniMe will offer."
+        },
+        {
+          "tag": "h2",
+          "text": "Questions & pilot scope."
+        },
+        {
+          "tag": "h2",
+          "text": "Development status"
+        },
+        {
+          "tag": "h3",
+          "text": "When does registration open?"
+        },
+        {
+          "tag": "h3",
+          "text": "What comes after the pilot?"
+        },
+        {
+          "tag": "h3",
+          "text": "Services6"
+        },
+        {
+          "tag": "h3",
+          "text": "Platform3"
+        },
+        {
+          "tag": "h3",
+          "text": "Participate3"
+        }
+      ],
+      "meta": [
+        {
+          "charset": "utf-8"
+        },
+        {
+          "name": "viewport",
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        },
+        {
+          "name": "next-size-adjust",
+          "content": ""
+        },
+        {
+          "name": "theme-color",
+          "content": "#fafcfb",
+          "media": "(prefers-color-scheme: light)"
+        },
+        {
+          "name": "theme-color",
+          "content": "#081311",
+          "media": "(prefers-color-scheme: dark)"
+        },
+        {
+          "name": "color-scheme",
+          "content": "light dark"
+        },
+        {
+          "name": "description",
+          "content": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace. Vote in our 3-minute survey."
+        },
+        {
+          "name": "application-name",
+          "content": "UniMe"
+        },
+        {
+          "name": "page-type",
+          "content": "software"
+        },
+        {
+          "name": "site-kind",
+          "content": "software"
+        },
+        {
+          "name": "google-site-verification",
+          "content": "OfiOqK86JYEhqeGKT4gsEX_eeErwFwav0jKrvhvDq4I"
+        },
+        {
+          "property": "og:title",
+          "content": "UniMe — Sri Lanka University Tech Marketplace & IT Support"
+        },
+        {
+          "property": "og:description",
+          "content": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace (~3 min survey)."
+        },
+        {
+          "property": "og:url",
+          "content": "https://uni-me.vercel.app"
+        },
+        {
+          "property": "og:site_name",
+          "content": "UniMe"
+        },
+        {
+          "property": "og:locale",
+          "content": "en_LK"
+        },
+        {
+          "property": "og:image",
+          "content": "https://uni-me.vercel.app/share.png"
+        },
+        {
+          "property": "og:image:width",
+          "content": "1200"
+        },
+        {
+          "property": "og:image:height",
+          "content": "630"
+        },
+        {
+          "property": "og:image:alt",
+          "content": "UniMe — Campus pilot for Sri Lankan university students"
+        },
+        {
+          "property": "og:type",
+          "content": "website"
+        },
+        {
+          "name": "twitter:card",
+          "content": "summary_large_image"
+        },
+        {
+          "name": "twitter:title",
+          "content": "UniMe — Sri Lanka University Tech Marketplace & IT Support"
+        },
+        {
+          "name": "twitter:description",
+          "content": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace."
+        },
+        {
+          "name": "twitter:image",
+          "content": "https://uni-me.vercel.app/share.png"
+        }
+      ],
+      "rel": [
+        {
+          "rel": "preload",
+          "href": "/_next/static/immutable/media/07c7676b89ed2778-s.p.45535valc9rzk.woff2",
+          "as": "font",
+          "crossorigin": "",
+          "type": "font/woff2"
+        },
+        {
+          "rel": "preload",
+          "href": "/_next/static/immutable/media/GeistMono_Variable.p.1q6_w5dna172u.woff2",
+          "as": "font",
+          "crossorigin": "",
+          "type": "font/woff2"
+        },
+        {
+          "rel": "preload",
+          "href": "/_next/static/immutable/media/Geist_Variable-s.p.16jj7wmz59xfp.woff2",
+          "as": "font",
+          "crossorigin": "",
+          "type": "font/woff2"
+        },
+        {
+          "rel": "stylesheet",
+          "href": "/_next/static/immutable/chunks/1jfas_25p9_sd.css",
+          "data-precedence": "next"
+        },
+        {
+          "rel": "stylesheet",
+          "href": "/_next/static/immutable/chunks/0nssmy6wp0uza.css",
+          "data-precedence": "next"
+        },
+        {
+          "rel": "stylesheet",
+          "href": "/_next/static/immutable/chunks/0i1kgx4vz_7s_.css",
+          "data-precedence": "next"
+        },
+        {
+          "rel": "preload",
+          "as": "script",
+          "fetchpriority": "low",
+          "href": "/_next/static/immutable/chunks/0i5zzv-m8u-xu.js"
+        },
+        {
+          "rel": "canonical",
+          "href": "https://uni-me.vercel.app"
+        },
+        {
+          "rel": "icon",
+          "href": "/icon.svg?icon.0x1pm2hrbpz2k.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "images": [],
+      "schema": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://uni-me.vercel.app/#organization",
+              "name": "UniMe",
+              "url": "https://uni-me.vercel.app/",
+              "description": "A student platform in early development for university communities in Sri Lanka, starting with campus IT support and a student tech marketplace.",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://uni-me.vercel.app/icon.svg"
+              },
+              "image": "https://uni-me.vercel.app/share.png",
+              "areaServed": {
+                "@type": "Country",
+                "name": "Sri Lanka"
+              },
+              "sameAs": [
+                "https://github.com/anjanadulan/UniMe"
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://uni-me.vercel.app/#website",
+              "url": "https://uni-me.vercel.app/",
+              "name": "UniMe",
+              "description": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
+              "inLanguage": "en",
+              "publisher": {
+                "@id": "https://uni-me.vercel.app/#organization"
+              }
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebApplication",
+              "@id": "https://uni-me.vercel.app/#app",
+              "name": "UniMe",
+              "url": "https://uni-me.vercel.app/",
+              "applicationCategory": "EducationalApplication",
+              "operatingSystem": "Web",
+              "description": "Pre-launch campus pilot web platform for Sri Lankan university students to vote on proposed IT support services and a student tech marketplace.",
+              "provider": {
+                "@id": "https://uni-me.vercel.app/#organization"
+              }
+            },
+            {
+              "@type": "ItemList",
+              "@id": "https://uni-me.vercel.app/#proposed-services",
+              "name": "Proposed UniMe Campus Services",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "item": {
+                    "@type": "Service",
+                    "name": "Coding support",
+                    "description": "Debugging help and explanations so you understand your code.",
+                    "areaServed": "Sri Lanka",
+                    "url": "https://uni-me.vercel.app/#coding"
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "item": {
+                    "@type": "Service",
+                    "name": "Website and app development",
+                    "description": "Help building, improving or fixing a website or app.",
+                    "areaServed": "Sri Lanka",
+                    "url": "https://uni-me.vercel.app/#web-apps"
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "item": {
+                    "@type": "Service",
+                    "name": "IoT and electronics support",
+                    "description": "Help with circuits, hardware assembly and project troubleshooting.",
+                    "areaServed": "Sri Lanka",
+                    "url": "https://uni-me.vercel.app/#iot"
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 4,
+                  "item": {
+                    "@type": "Service",
+                    "name": "Computer setup",
+                    "description": "Software installation and configuration for your computer.",
+                    "areaServed": "Sri Lanka",
+                    "url": "https://uni-me.vercel.app/#computer-setup"
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 5,
+                  "item": {
+                    "@type": "Service",
+                    "name": "IT assignment tutoring",
+                    "description": "Explanations, guidance and feedback to help you learn.",
+                    "areaServed": "Sri Lanka",
+                    "url": "https://uni-me.vercel.app/#it-tutoring"
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 6,
+                  "item": {
+                    "@type": "Service",
+                    "name": "Tech marketplace",
+                    "description": "Buy and sell computers, accessories, components and project kits.",
+                    "areaServed": "Sri Lanka",
+                    "url": "https://uni-me.vercel.app/#tech-marketplace"
+                  }
+                }
+              ]
+            },
+            {
+              "@type": "FAQPage",
+              "@id": "https://uni-me.vercel.app/#faq-schema",
+              "mainEntity": [
+                {
+                  "@type": "Question",
+                  "name": "What is UniMe and which Sri Lankan universities can participate?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "UniMe is a pre-launch student platform built for university communities in Sri Lanka. Students from any state or private university or higher-education institute can vote in the 3-minute survey to choose which services launch first."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How is UniMe different from general classifieds or campus Facebook groups?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "General classifieds serve the wider public without campus context. UniMe starts with moderated student listings, private inquiries, and practical peer IT services tailored to coursework, hardware projects, and study gear."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How do coding support and IT assignment tutoring protect academic integrity?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Both offers focus on debugging walkthroughs, concept explanations, architecture guidance, and constructive feedback so students understand and complete their own work rather than outsourcing assignments."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How will pilot listings and student inquiries stay safe?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "The initial campus pilot prioritizes moderation tools, private in-platform inquiries, and clear listing checks before expanding into later-stage boarding and student rentals."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "class": "skip-link",
+          "href": "#top"
+        },
+        {
+          "class": "nav__logo",
+          "href": "#top",
+          "aria-label": "UniMe home"
+        },
+        {
+          "href": "#coding"
+        },
+        {
+          "href": "#web-apps"
+        },
+        {
+          "href": "#iot"
+        },
+        {
+          "href": "#computer-setup"
+        },
+        {
+          "href": "#it-tutoring"
+        },
+        {
+          "href": "#tech-marketplace"
+        },
+        {
+          "class": "site-header__mobile-status",
+          "href": "#status"
+        },
+        {
+          "class": "site-header__mobile-status",
+          "href": "/login"
+        },
+        {
+          "class": "site-header__mobile-cta",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "class": "site-header__account",
+          "href": "/login"
+        },
+        {
+          "class": "btn btn--primary",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "class": "btn btn--secondary",
+          "href": "#launch-plan"
+        },
+        {
+          "class": "category-vote",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer",
+          "aria-label": "Vote for Coding support"
+        },
+        {
+          "class": "category-vote",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer",
+          "aria-label": "Vote for Website and app development"
+        },
+        {
+          "class": "category-vote",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer",
+          "aria-label": "Vote for IoT and electronics support"
+        },
+        {
+          "class": "category-vote",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer",
+          "aria-label": "Vote for Computer setup"
+        },
+        {
+          "class": "category-vote",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer",
+          "aria-label": "Vote for IT assignment tutoring"
+        },
+        {
+          "class": "category-vote",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer",
+          "aria-label": "Vote for Tech marketplace"
+        },
+        {
+          "class": "btn btn--primary",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "class": "btn btn--secondary",
+          "href": "#status"
+        },
+        {
+          "class": "btn btn--primary",
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "class": "btn btn--secondary",
+          "href": "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "class": "nav__logo",
+          "href": "#top",
+          "aria-label": "UniMe, back to top"
+        },
+        {
+          "href": "#coding"
+        },
+        {
+          "href": "#web-apps"
+        },
+        {
+          "href": "#iot"
+        },
+        {
+          "href": "#computer-setup"
+        },
+        {
+          "href": "#it-tutoring"
+        },
+        {
+          "href": "#tech-marketplace"
+        },
+        {
+          "href": "#launch-plan"
+        },
+        {
+          "href": "#status"
+        },
+        {
+          "href": "#status"
+        },
+        {
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "#top"
+        },
+        {
+          "href": "https://forms.gle/uFRiuPY5a9wJiV566",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "text": "UniMe — Sri Lanka University Tech Marketplace & IT Support UniMe UniMe Skip to content UniMe Coding Web & apps IoT Computer setup IT tutoring Tech marketplace Development status Sign in Vote what launches first (~3 min) ↗ Sign in Menu A platform for university life. We’re building one place to buy and sell essentials, find boarding, rent useful things and offer your skills. For university students in Sri Lanka. Vote what launches first See proposed services Takes ~3 minutes · Your answers decide what we build first · Registration isn’t open yet. UNIME // CAMPUS PILOT LK · 01 Later stage Boarding & rentals Campus housing & shared gear IoT & electronics Peer support Coding & web apps const pilot = \"campus\"; debug (code, setup); Pilot Tech marketplace Kits, laptops & study gear First community One campus pilot Our focus University life Platform status In development Launch date Not announced What UniMe will offer. Which of these would actually help you this semester? Choose what matters most to shape the first release. 01 Coding support Debugging help and explanations so you understand your code. Vote ↗ 02 Website and app development Help building, improving or fixing a website or app. Vote ↗ 03 IoT and electronics support Help with circuits, hardware assembly and project troubleshooting. Vote ↗ 04 Computer setup Software installation and configuration for your computer. Vote ↗ 05 IT assignment tutoring Explanations, guidance and feedback to help you learn. Vote ↗ 06 Tech marketplace Buy and sell computers, accessories, components and project kits. Vote ↗ Pick your priority service Read development status Questions & pilot scope. Clear answers on who UniMe serves, how peer support stays ethical, and what the first Sri Lankan campus release covers. What is UniMe and which Sri Lankan universities can participate? UniMe is a pre-launch student platform built for university communities in Sri Lanka. Students from any state or private university or higher-education institute can vote in the 3-minute survey to choose which services launch first. How is UniMe different from general classifieds or campus Facebook groups? General classifieds serve the wider public without campus context. UniMe starts with moderated student listings, private inquiries, and practical peer IT services tailored to coursework, hardware projects, and study gear. How do coding support and IT assignment tutoring protect academic integrity? Both offers focus on debugging walkthroughs, concept explanations, architecture guidance, and constructive feedback so students understand and complete their own work rather than outsourcing assignments. How will pilot listings and student inquiries stay safe? The initial campus pilot prioritizes moderation tools, private in-platform inquiries, and clear listing checks before expanding into later-stage boarding and student rentals. Development status We’re starting with listing tools, private inquiries and moderation for the campus pilot. This is the first part of UniMe’s wider student platform. When does registration open? There’s no launch date yet. Follow our WhatsApp channel or check this page when the pilot is ready. What comes after the pilot? Boarding, rentals and student services are planned for later stages. Shape the pilot (~3 min) Join WhatsApp channel ↗ Share with campus friends Open to students from any university in Sri Lanka · Your feedback guides the first build. UniMe A platform for university life in Sri Lanka. Campus pilot · In development Services 6 Coding support Web & apps IoT & electronics Computer setup IT tutoring Tech marketplace Pilot Platform 3 Launch plan Development status Boarding & rentals Later Participate 3 Campus survey Open WhatsApp channel Live Back to top © 2026 UniMe Pre-launch pilot · Sri Lanka Take the survey ↗ UniMe"
+    },
+    {
+      "url": "https://uni-me.vercel.app/login",
+      "final_url": "https://uni-me.vercel.app/login",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "server": "Vercel",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-vercel-cache": "MISS"
+      },
+      "bytes": 20245,
+      "elapsed_ms": 828,
+      "truncated_body": false,
+      "depth": 1,
+      "type": "html",
+      "title": "Sign in — UniMe",
+      "html": {
+        "lang": "en",
+        "class": "-BLt4q_variable wCXc5G_variable",
+        "data-type": "software",
+        "data-radius": "round",
+        "data-buttons": "pill",
+        "data-motion": "",
+        "data-ground": "sage"
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Sign in to UniMe"
+        }
+      ],
+      "meta": [
+        {
+          "charset": "utf-8"
+        },
+        {
+          "name": "viewport",
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        },
+        {
+          "name": "theme-color",
+          "content": "#fafcfb",
+          "media": "(prefers-color-scheme: light)"
+        },
+        {
+          "name": "theme-color",
+          "content": "#081311",
+          "media": "(prefers-color-scheme: dark)"
+        },
+        {
+          "name": "color-scheme",
+          "content": "light dark"
+        },
+        {
+          "name": "description",
+          "content": "Sign in to your UniMe student account with Google."
+        },
+        {
+          "name": "application-name",
+          "content": "UniMe"
+        },
+        {
+          "name": "robots",
+          "content": "noindex, nofollow"
+        },
+        {
+          "name": "page-type",
+          "content": "software"
+        },
+        {
+          "name": "site-kind",
+          "content": "software"
+        },
+        {
+          "name": "google-site-verification",
+          "content": "OfiOqK86JYEhqeGKT4gsEX_eeErwFwav0jKrvhvDq4I"
+        },
+        {
+          "property": "og:title",
+          "content": "UniMe — Sri Lanka University Tech Marketplace & IT Support"
+        },
+        {
+          "property": "og:description",
+          "content": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace (~3 min survey)."
+        },
+        {
+          "property": "og:url",
+          "content": "https://uni-me.vercel.app"
+        },
+        {
+          "property": "og:site_name",
+          "content": "UniMe"
+        },
+        {
+          "property": "og:locale",
+          "content": "en_LK"
+        },
+        {
+          "property": "og:image",
+          "content": "https://uni-me.vercel.app/share.png"
+        },
+        {
+          "property": "og:image:width",
+          "content": "1200"
+        },
+        {
+          "property": "og:image:height",
+          "content": "630"
+        },
+        {
+          "property": "og:image:alt",
+          "content": "UniMe — Campus pilot for Sri Lankan university students"
+        },
+        {
+          "property": "og:type",
+          "content": "website"
+        },
+        {
+          "name": "twitter:card",
+          "content": "summary_large_image"
+        },
+        {
+          "name": "twitter:title",
+          "content": "UniMe — Sri Lanka University Tech Marketplace & IT Support"
+        },
+        {
+          "name": "twitter:description",
+          "content": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace."
+        },
+        {
+          "name": "twitter:image",
+          "content": "https://uni-me.vercel.app/share.png"
+        },
+        {
+          "name": "next-size-adjust",
+          "content": ""
+        }
+      ],
+      "rel": [
+        {
+          "rel": "stylesheet",
+          "href": "/_next/static/immutable/chunks/1jfas_25p9_sd.css",
+          "data-precedence": "next"
+        },
+        {
+          "rel": "stylesheet",
+          "href": "/_next/static/immutable/chunks/0nssmy6wp0uza.css",
+          "data-precedence": "next"
+        },
+        {
+          "rel": "stylesheet",
+          "href": "/_next/static/immutable/chunks/0i1kgx4vz_7s_.css",
+          "data-precedence": "next"
+        },
+        {
+          "rel": "preload",
+          "as": "script",
+          "fetchpriority": "low",
+          "href": "/_next/static/immutable/chunks/0i5zzv-m8u-xu.js"
+        },
+        {
+          "rel": "canonical",
+          "href": "https://uni-me.vercel.app"
+        },
+        {
+          "rel": "icon",
+          "href": "/icon.svg?icon.0x1pm2hrbpz2k.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "images": [],
+      "schema": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://uni-me.vercel.app/#organization",
+              "name": "UniMe",
+              "url": "https://uni-me.vercel.app/",
+              "description": "A student platform in early development for university communities in Sri Lanka, starting with campus IT support and a student tech marketplace.",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://uni-me.vercel.app/icon.svg"
+              },
+              "image": "https://uni-me.vercel.app/share.png",
+              "areaServed": {
+                "@type": "Country",
+                "name": "Sri Lanka"
+              },
+              "sameAs": [
+                "https://github.com/anjanadulan/UniMe"
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://uni-me.vercel.app/#website",
+              "url": "https://uni-me.vercel.app/",
+              "name": "UniMe",
+              "description": "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
+              "inLanguage": "en",
+              "publisher": {
+                "@id": "https://uni-me.vercel.app/#organization"
+              }
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "class": "nav__logo",
+          "aria-label": "UniMe home",
+          "href": "/"
+        },
+        {
+          "class": "account-nav-link",
+          "href": "/"
+        }
+      ],
+      "text": "Sign in — UniMe UniMe UniMe UniMe Back to home Student access · v0.2 Sign in to UniMe Use your university Google account for instant student verification, or sign in with personal Gmail and verify later with your student ID. Continue with Google Open to students across all state and private universities and higher-education institutes in Sri Lanka. No passwords required."
+    }
+  ],
+  "errors": [],
+  "checks": {
+    "llms.txt": {
+      "url": "https://uni-me.vercel.app/llms.txt",
+      "final_url": "https://uni-me.vercel.app/llms.txt",
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-length": "1467",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "content-type": "text/plain; charset=utf-8",
+        "server": "Vercel",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-vercel-cache": "HIT"
+      },
+      "bytes": 1467,
+      "elapsed_ms": 500,
+      "truncated_body": false
+    },
+    "share.png": {
+      "url": "https://uni-me.vercel.app/share.png",
+      "final_url": "https://uni-me.vercel.app/share.png",
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-length": "274266",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "content-type": "image/png",
+        "server": "Vercel",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-vercel-cache": "HIT"
+      },
+      "bytes": 274266,
+      "elapsed_ms": 906,
+      "truncated_body": false,
+      "dimensions": [
+        1200,
+        630
+      ]
+    },
+    "icon.svg": {
+      "url": "https://uni-me.vercel.app/icon.svg",
+      "final_url": "https://uni-me.vercel.app/icon.svg",
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-length": "261",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "content-type": "image/svg+xml",
+        "server": "Vercel",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-vercel-cache": "HIT"
+      },
+      "bytes": 261,
+      "elapsed_ms": 516,
+      "truncated_body": false
+    },
+    ".well-known/ai-catalog.json": {
+      "url": "https://uni-me.vercel.app/.well-known/ai-catalog.json",
+      "final_url": "https://uni-me.vercel.app/.well-known/ai-catalog.json",
+      "status": 404,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-length": "18178",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "server": "Vercel",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-vercel-cache": "HIT"
+      },
+      "bytes": 18178,
+      "elapsed_ms": 609,
+      "truncated_body": false
+    },
+    "http_to_https": {
+      "url": "http://uni-me.vercel.app/",
+      "final_url": "http://uni-me.vercel.app/",
+      "status": 308,
+      "headers": {
+        "content-type": "text/plain",
+        "location": "https://uni-me.vercel.app/",
+        "server": "Vercel"
+      },
+      "bytes": 14,
+      "elapsed_ms": 6360,
+      "truncated_body": false
+    }
+  }
+}

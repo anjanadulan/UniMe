@@ -10,16 +10,22 @@
     "db:generate": "dotenv -e .env.local -- drizzle-kit generate",
     "db:migrate": "dotenv -e .env.local -- tsx src/db/migrate.ts",
     "db:seed": "dotenv -e .env.local -- tsx src/db/seed.ts",
+    "db:seed:marketplace": "dotenv -e .env.local -- tsx src/db/seed-marketplace.ts",
+    "marketplace:mirror-r2": "dotenv -e .env.local -- tsx scripts/mirror-catalog-images-to-r2.ts",
+    "marketplace:sync-seed-images-r2": "dotenv -e .env.local -- tsx scripts/mirror-catalog-images-to-r2.ts --from-seed",
     "verify:review": "dotenv -e .env.local -- tsx scripts/review-verification.ts",
-    "admin:role": "dotenv -e .env.local -- tsx scripts/set-role.ts"
+    "admin:role": "dotenv -e .env.local -- tsx scripts/set-role.ts",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.130",
     "@ai-sdk/react": "^4.0.193",
     "@base-ui/react": "^1.9.0",
     "@neondatabase/serverless": "^1.2.2",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.9.0",
+    "@vinext/cloudflare": "^1.5.0",
     "ai": "^7.0.188",
     "better-auth": "^1.7.29",
     "bot-avatars": "^0.2.2",
@@ -36,31 +42,34 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "shiki": "^4.6.0",
     "tailwind-merge": "^3.7.3",
+    "vinext": "^1.4.7",
     "ws": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.9",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "22.20.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.0.0-rc.7",
     "dotenv-cli": "^8.0.0",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.19.3",
-    "typescript": "5.9.3"
-  },
-  "overrides": {
-    "@vercel/cli-config": {
-      "zod": "$zod"
-    }
+    "typescript": "5.9.3",
+    "vite": "^8.3.0"
   },
   "allowScripts": {
     "esbuild@0.18.20": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true
-  }
+  },
+  "type": "module"
 }

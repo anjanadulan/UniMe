@@ -5,12 +5,11 @@ import Brand from "./Brand";
 import NavbarAccountLink from "./NavbarAccountLink";
 
 const links = [
-  { href: "#coding", label: "Coding" },
-  { href: "#web-apps", label: "Web & apps" },
-  { href: "#iot", label: "IoT" },
-  { href: "#computer-setup", label: "Computer setup" },
-  { href: "#it-tutoring", label: "IT tutoring" },
-  { href: "#tech-marketplace", label: "Tech marketplace" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/ai", label: "UniMe AI" },
+  { href: "/chat", label: "Campus Chat" },
+  { href: "#launch-plan", label: "Roadmap" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 export default function Navbar({ surveyUrl }: { surveyUrl: string }) {

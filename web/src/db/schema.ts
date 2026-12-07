@@ -405,6 +405,107 @@ export const aiUsageDaily = pgTable(
   ]
 );
 
+// ============================================================================
+// UniMe Tech Marketplace — Catalog Categories, Sri Lankan Stores & Price Offers
+// ============================================================================
+
+export const marketplaceCategories = pgTable(
+  "marketplace_categories",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    shortName: text("short_name").notNull(),
+    description: text("description").notNull(),
+    kind: text("kind").notNull().default("catalog"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("chk_marketplace_categories_kind", sql`${table.kind} IN ('catalog', 'p2p')`),
+  ]
+);
+
+export const catalogVendors = pgTable(
+  "catalog_vendors",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    websiteUrl: text("website_url").notNull(),
+    city: text("city").notNull().default("Colombo"),
+    specialty: text("specialty").notNull().default("electronics"),
+    parserType: text("parser_type").notNull().default("jsonld"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      "chk_catalog_vendors_specialty",
+      sql`${table.specialty} IN ('electronics', 'accessories', 'both')`
+    ),
+    check(
+      "chk_catalog_vendors_parser",
+      sql`${table.parserType} IN ('jsonld', 'woocommerce', 'shopify', 'manual')`
+    ),
+  ]
+);
+
+export const catalogProducts = pgTable(
+  "catalog_products",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => marketplaceCategories.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    brand: text("brand"),
+    imageUrl: text("image_url"),
+    shortSpecs: text("short_specs").notNull(),
+    tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
+    isPopular: boolean("is_popular").notNull().default(false),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_catalog_products_category").on(table.categoryId, table.isPopular),
+    index("idx_catalog_products_active").on(table.isActive),
+  ]
+);
+
+export const catalogOffers = pgTable(
+  "catalog_offers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    vendorId: uuid("vendor_id")
+      .notNull()
+      .references(() => catalogVendors.id, { onDelete: "cascade" }),
+    productUrl: text("product_url").notNull(),
+    priceLkr: integer("price_lkr").notNull(),
+    inStock: boolean("in_stock").notNull().default(true),
+    fetchStatus: text("fetch_status").notNull().default("manual"),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("uq_catalog_offers_product_vendor").on(table.productId, table.vendorId),
+    index("idx_catalog_offers_product_price").on(table.productId, table.priceLkr),
+    check("chk_catalog_offers_price", sql`${table.priceLkr} > 0`),
+    check(
+      "chk_catalog_offers_status",
+      sql`${table.fetchStatus} IN ('ok', 'manual', 'stale', 'error')`
+    ),
+  ]
+);
+
 export type AuthUser = typeof user.$inferSelect;
 export type University = typeof universities.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
@@ -415,3 +516,7 @@ export type ChatMessage = typeof chatMessages.$inferSelect;
 export type AiSettings = typeof aiSettings.$inferSelect;
 export type AiUserQuota = typeof aiUserQuotas.$inferSelect;
 export type AiUsageDaily = typeof aiUsageDaily.$inferSelect;
+export type MarketplaceCategory = typeof marketplaceCategories.$inferSelect;
+export type CatalogVendor = typeof catalogVendors.$inferSelect;
+export type CatalogProduct = typeof catalogProducts.$inferSelect;
+export type CatalogOffer = typeof catalogOffers.$inferSelect;

@@ -26,7 +26,9 @@
 
 @media (max-width: 767px) {
   .site-header__account {
-    display: none;
+    min-height: 36px;
+    padding-inline: 11px;
+    font-size: 12.5px;
   }
 }
 

@@ -1,0 +1,21 @@
+# UniMe
+
+> Pre-launch platform for university students in Sri Lanka, starting with campus IT support and a student tech marketplace.
+
+## Overview
+
+UniMe is currently in early pre-launch development (`https://uni-me.vercel.app/`). Registration is not open yet and no launch date has been announced. A 3-minute student survey is collecting votes to prioritize which services launch first in the initial campus pilot.
+
+## Proposed Campus Services
+
+- [Coding support](https://uni-me.vercel.app/#coding): Debugging help and explanations so students understand their code.
+- [Website and app development](https://uni-me.vercel.app/#web-apps): Help building, improving, or fixing a website or app.
+- [IoT and electronics support](https://uni-me.vercel.app/#iot): Help with circuits, hardware assembly, and project troubleshooting.
+- [Computer setup](https://uni-me.vercel.app/#computer-setup): Software installation and configuration for student computers.
+- [IT assignment tutoring](https://uni-me.vercel.app/#it-tutoring): Explanations, guidance, and feedback to help students learn.
+- [Tech marketplace](https://uni-me.vercel.app/#tech-marketplace): Buy and sell computers, accessories, components, and project kits.
+
+## Participation & Source
+
+- [Campus Survey](https://forms.gle/uFRiuPY5a9wJiV566): Vote on which proposed services launch first (~3 minutes).
+- [GitHub Repository](https://github.com/anjanadulan/UniMe): Public source code and development documentation.

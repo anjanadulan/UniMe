@@ -1,0 +1,888 @@
+{
+  "meta": {
+    "domain": "uni-me.vercel.app",
+    "url": "https://uni-me.vercel.app/",
+    "audit_date": "2026-12-03",
+    "pages_crawled": 2,
+    "html_pages": 2,
+    "sitemap_urls": 1,
+    "crawl_complete": true,
+    "errors_count": 0,
+    "data_sources": [
+      "Bounded public HTTP crawl",
+      "Repository source",
+      "Lighthouse 13.7.0",
+      "Chrome",
+      "WebSearch"
+    ],
+    "unavailable": [
+      "GSC",
+      "CrUX",
+      "field INP",
+      "organic analytics",
+      "verified backlinks",
+      "measured keyword metrics"
+    ]
+  },
+  "summary": {
+    "health_score": 76.75,
+    "business_type": "Pre-launch student campus IT and tech marketplace platform",
+    "top_findings": [
+      "Intro can hide the page on JS bundle failure",
+      "Launch status and homepage focus are ambiguous",
+      "Google indexing is unverified"
+    ],
+    "quick_wins": [
+      "Render the headline and survey link at first paint. Keep the intro decorative and release page scrolling immediately.",
+      "Distinguish account sign-in, the open survey, and the future marketplace pilot. Put Sri Lanka, the campus audience and the tech focus in the H1.",
+      "Inspect the homepage and submit the existing sitemap in Search Console."
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 85,
+      "weight": 22,
+      "what_works": [
+        "Two discoverable HTTP 200 HTML pages and one correct public sitemap entry",
+        "HTTPS redirect and intentional noindex on login"
+      ],
+      "findings": [
+        {
+          "title": "Google indexing is unverified",
+          "severity": "High",
+          "description": "No official hostname appeared in six search proxy samples. The live homepage was fetchable and had a homepage canonical.",
+          "recommendation": "Inspect the exact homepage URL and submit the existing sitemap in Search Console.",
+          "effort": "Low",
+          "surface": "Off-Site Accounts",
+          "verify_check": "Record Google's indexing status and selected canonical.",
+          "evidence": [
+            "raw/crawl-summary.json",
+            "raw/search-grounding.json"
+          ]
+        },
+        {
+          "title": "Student profiles inherit homepage metadata",
+          "severity": "Medium",
+          "description": "The source gives valid profiles a title and description while inheriting the homepage canonical and social URL. No real profile URL was crawled.",
+          "recommendation": "Choose a consent-aware indexing policy and put route-specific metadata on the routes that own it.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Use a consented test profile and inspect its anonymous response.",
+          "evidence": [
+            "../web/src/app/layout.tsx",
+            "../web/src/app/u/[handle]/page.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 60,
+      "weight": 23,
+      "what_works": [
+        "FAQ states broad survey eligibility and explains ethical tutoring"
+      ],
+      "findings": [
+        {
+          "title": "Pilot status is ambiguous",
+          "severity": "High",
+          "description": "The homepage says registration is closed while login exposes Google sign-in. The lead emphasizes boarding and rentals that are planned for later.",
+          "recommendation": "Distinguish the survey, account sign-in and marketplace availability; rewrite the H1 and lead around campus tech.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Confirm the facts with the owner, then compare the hero, FAQ, login, README and llms.txt.",
+          "evidence": [
+            "raw/homepage.json",
+            "raw/page-2.html",
+            "fixes/05-copy-and-offsite.md"
+          ]
+        },
+        {
+          "title": "Public ownership and privacy explanation is thin",
+          "severity": "Medium",
+          "description": "The footer lacks an evident public About/contact/privacy explanation. Optional ID handling is described in signed-in settings.",
+          "recommendation": "Publish verified owner contact, survey and optional ID data practices, and a reporting path.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Check that the public footer links to the disclosure and the contact works.",
+          "evidence": [
+            "../web/src/components/FooterDirectory.tsx",
+            "../web/src/app/settings/profile/ProfileSettingsClient.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 74,
+      "weight": 20,
+      "what_works": [
+        "Topic and geographic qualifiers are already present in title and description",
+        "Survey CTA works without an account in the source markup"
+      ],
+      "findings": [
+        {
+          "title": "Headline does not communicate the pilot focus",
+          "severity": "High",
+          "description": "The generic H1 neither names Sri Lanka nor identifies campus tech. Individual service links currently point to anchors.",
+          "recommendation": "Use the audience and pilot focus in the headline. Publish independent URLs only for useful guides or live categories.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Validate one intent-specific H1 and crawl the guide links after publishing.",
+          "evidence": [
+            "raw/homepage.json",
+            "fixes/04-titles-and-descriptions.csv"
+          ]
+        },
+        {
+          "title": "The skip link and Menu name need repair",
+          "severity": "Medium",
+          "description": "Pressing Enter on skip changed the hash while focus stayed on a link. Lighthouse reports a mismatch between visible Menu text and its accessible name.",
+          "recommendation": "Preserve native skip-link focus and include Menu in the accessible name.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Test keyboard focus into main and rerun the label content name audit.",
+          "evidence": [
+            "raw/browser-checks.json",
+            "raw/lighthouse-mobile.json"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 90,
+      "weight": 10,
+      "what_works": [
+        "Organization, WebSite, WebApplication, ItemList and FAQPage parsed on the homepage"
+      ],
+      "findings": [
+        {
+          "title": "Canonical host is duplicated across files",
+          "severity": "Low",
+          "description": "Root metadata uses a configurable site URL. Schema identifiers, the sitemap and robots use the current Vercel hostname directly.",
+          "recommendation": "Derive them from one host or check consistency on deployment. Maintain the existing entities.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Compare all emitted URLs and validate changed JSON-LD.",
+          "evidence": [
+            "../web/src/app/layout.tsx",
+            "raw/sitemap.xml",
+            "raw/homepage.json"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 80,
+      "weight": 10,
+      "what_works": [
+        "Lighthouse performance 95 mobile and 99 desktop in single lab runs",
+        "CLS 0 in both runs"
+      ],
+      "findings": [
+        {
+          "title": "JS bundle failure can hide the page",
+          "severity": "High",
+          "description": "After the mobile blocked-bundles run, main opacity remained 0 and scroll was hidden 4.2 seconds after load.",
+          "recommendation": "Make the hero and survey available before hydration and keep the splash nonblocking.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Block site bundles; verify visible content, scrolling and working survey link.",
+          "evidence": [
+            "raw/browser-checks.json",
+            "screenshots/mobile-bundles-blocked.png"
+          ]
+        },
+        {
+          "title": "A homepage script returns 404",
+          "severity": "Medium",
+          "description": "Both Lighthouse runs recorded 404 and MIME rejection for /ef39ade979018153/script.js. Ownership and effect on event collection are unconfirmed.",
+          "recommendation": "Identify the loader, repair or remove the request, and verify any intended survey tracking separately.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Check for clean browser console and correct event collection.",
+          "evidence": [
+            "raw/lighthouse-mobile.json",
+            "raw/lighthouse-desktop.json"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 77,
+      "weight": 10,
+      "what_works": [
+        "Lighthouse Agentic Browsing passed 3/3 applicable checks",
+        "Server-rendered copy and accessible links; working llms.txt"
+      ],
+      "findings": [
+        {
+          "title": "Brand identification and launch facts are inconsistent",
+          "severity": "Medium",
+          "description": "Other UniMe entities appeared in branded search. llms.txt repeats ambiguous registration language.",
+          "recommendation": "Use a consistent Sri Lanka and campus-tech qualifier, align current facts and link verified owned profiles.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Repeat the six literal proxy queries and compare homepage, llms.txt and owned profiles.",
+          "evidence": [
+            "raw/search-grounding.json",
+            "raw/llms.txt",
+            "raw/lighthouse-agentic.json"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 95,
+      "weight": 5,
+      "what_works": [
+        "1200×630 social PNG returned 200",
+        "Hero SVG is decorative and hidden from assistive technology"
+      ],
+      "findings": []
+    }
+  ],
+  "keyword_opportunities": {
+    "data_source": "WebSearch and homepage corpus",
+    "note": "Editorial opportunities; volumes, difficulty scores and positions were not measured.",
+    "items": [
+      {
+        "keyword": "UniMe Sri Lanka",
+        "cluster": "Brand",
+        "intent": "Navigational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Homepage",
+        "target_url": "https://uni-me.vercel.app/"
+      },
+      {
+        "keyword": "UniMe student tech support",
+        "cluster": "Brand",
+        "intent": "Navigational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Homepage",
+        "target_url": "https://uni-me.vercel.app/"
+      },
+      {
+        "keyword": "UniMe student survey",
+        "cluster": "Brand",
+        "intent": "Navigational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Homepage primary CTA",
+        "target_url": "https://uni-me.vercel.app/"
+      },
+      {
+        "keyword": "coding help for university students Sri Lanka",
+        "cluster": "Coding help",
+        "intent": "Commercial",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Coding guide with pilot status",
+        "target_url": null
+      },
+      {
+        "keyword": "programming tutor Sri Lanka for university students",
+        "cluster": "Coding help",
+        "intent": "Commercial",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Same coding guide",
+        "target_url": null
+      },
+      {
+        "keyword": "code debugging help for students",
+        "cluster": "Coding help",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Same coding guide",
+        "target_url": null
+      },
+      {
+        "keyword": "Python programming help for university students Sri Lanka",
+        "cluster": "Coding help",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Example in the coding guide",
+        "target_url": null
+      },
+      {
+        "keyword": "Java programming help for university students Sri Lanka",
+        "cluster": "Coding help",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Example in the coding guide",
+        "target_url": null
+      },
+      {
+        "keyword": "software engineering final year project mentoring Sri Lanka",
+        "cluster": "Project mentoring",
+        "intent": "Commercial",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Mentoring guide when available",
+        "target_url": null
+      },
+      {
+        "keyword": "web development project feedback for university students",
+        "cluster": "Project mentoring",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Project feedback section",
+        "target_url": null
+      },
+      {
+        "keyword": "app development mentoring Sri Lanka for students",
+        "cluster": "Project mentoring",
+        "intent": "Commercial",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Project feedback section",
+        "target_url": null
+      },
+      {
+        "keyword": "Arduino project troubleshooting Sri Lanka",
+        "cluster": "IoT",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "IoT checklist when reviewed",
+        "target_url": null
+      },
+      {
+        "keyword": "ESP32 project help for university students Sri Lanka",
+        "cluster": "IoT",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "IoT checklist when reviewed",
+        "target_url": null
+      },
+      {
+        "keyword": "IoT project mentoring for Sri Lankan university students",
+        "cluster": "IoT",
+        "intent": "Commercial",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "IoT page when the pilot supports it",
+        "target_url": null
+      },
+      {
+        "keyword": "laptop setup for programming students",
+        "cluster": "Computer setup",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Student setup guide",
+        "target_url": null
+      },
+      {
+        "keyword": "VS Code and Git setup for Sri Lankan university students",
+        "cluster": "Computer setup",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Same setup guide",
+        "target_url": null
+      },
+      {
+        "keyword": "student tech marketplace Sri Lanka",
+        "cluster": "Student tech marketplace",
+        "intent": "Transactional",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Marketplace once inventory is live",
+        "target_url": null
+      },
+      {
+        "keyword": "buy and sell used laptops on campus Sri Lanka",
+        "cluster": "Student tech marketplace",
+        "intent": "Transactional",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Marketplace once inventory is live",
+        "target_url": null
+      },
+      {
+        "keyword": "used laptop checklist for software engineering students",
+        "cluster": "Student tech marketplace",
+        "intent": "Informational",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Campus laptop checklist",
+        "target_url": null
+      },
+      {
+        "keyword": "second hand computer accessories for university students Sri Lanka",
+        "cluster": "Student tech marketplace",
+        "intent": "Transactional",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "recommended_action": "Marketplace once inventory is live",
+        "target_url": null
+      }
+    ]
+  },
+  "paa_and_questions": {
+    "data_source": "Question-mining fallback; Google PAA box unavailable",
+    "items": [
+      {
+        "question": "What should I check before buying a used laptop?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "answered_on_site": false,
+        "site_answer": "No checklist",
+        "serp_format": "Battery, ports, condition and handover checklist"
+      },
+      {
+        "question": "How can I check warranty and after-sales support?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "answered_on_site": false,
+        "site_answer": "No buying guidance",
+        "serp_format": "Questions to ask the seller and written warranty examples"
+      },
+      {
+        "question": "Can someone review my code without doing the assignment?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "answered_on_site": true,
+        "site_answer": "Ethical support is covered in the FAQ",
+        "serp_format": "A direct answer with examples of allowed and excluded help"
+      },
+      {
+        "question": "Which students can join the UniMe pilot?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "answered_on_site": false,
+        "site_answer": "Survey eligibility is broad; pilot access is less clear",
+        "serp_format": "A short eligibility block once confirmed"
+      },
+      {
+        "question": "When will the marketplace open?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "answered_on_site": true,
+        "site_answer": "No date is announced",
+        "serp_format": "Status block kept consistent across surfaces"
+      },
+      {
+        "question": "What should I install before my first programming lab?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "answered_on_site": false,
+        "site_answer": "Computer setup is listed as proposed",
+        "serp_format": "A reviewed walkthrough with source links"
+      }
+    ]
+  },
+  "competitor_comparison": {
+    "selection_method": "Public intent search and verified category pages",
+    "competitors": [
+      "https://unihub.lk/",
+      "https://websiter.lk/software-engineering-assignment-help-sri-lanka",
+      "https://ikman.lk/en/ads/sri-lanka/laptop-netbook?enum.condition=used"
+    ],
+    "dimensions": [
+      {
+        "dimension": "Student marketplace",
+        "your_site": "Pilot explanation",
+        "competitors": "Dedicated navigation and inventory"
+      },
+      {
+        "dimension": "Coding help",
+        "your_site": "Service row and FAQ",
+        "competitors": "Service detail and mentoring examples"
+      }
+    ]
+  },
+  "content_gaps": [
+    {
+      "topic": "About, privacy and contact",
+      "gap_type": "Missing page",
+      "priority": "Medium"
+    },
+    {
+      "topic": "Coding help guide",
+      "gap_type": "Missing page",
+      "priority": "Medium"
+    },
+    {
+      "topic": "Used laptop checklist",
+      "gap_type": "Missing page",
+      "priority": "Medium"
+    }
+  ],
+  "ai_readiness": {
+    "summary": "Server HTML and named navigation are suitable for reading. The visual experience depends on JS.",
+    "score": 77,
+    "citability_score": null,
+    "agentic_fraction": "3/3",
+    "llms_txt": "Present",
+    "crawlers": {
+      "robots_allow": "/",
+      "content_signal": {
+        "search": "yes",
+        "ai-input": "yes",
+        "ai-train": "yes"
+      }
+    }
+  },
+  "assistant_visibility": {
+    "tested_date": "2026-12-03",
+    "recheck_date": "2027-01-02",
+    "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+    "disclaimer": "Directional search proxy, separate from Google index status and assistant answers.",
+    "queries": [
+      {
+        "query": "site:uni-me.vercel.app UniMe",
+        "query_type": "Brand",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": []
+      },
+      {
+        "query": "\"UniMe\" \"Sri Lanka\" university students",
+        "query_type": "Brand",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": [
+          "https://acumen-holdings.com/company-structure/",
+          "https://acumen-holdings.com/",
+          "https://international.unime.it/sites/sten/files/2025-11/UniME%20Entry%20Criteria%20by%20Country_0.pdf#page=17",
+          "https://www.unime.it/sites/default/files/2025-11/UniME%20Entry%20Criteria%20by%20Country.pdf#page=17"
+        ]
+      },
+      {
+        "query": "\"uni-me.vercel.app\" student survey",
+        "query_type": "Brand",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": [
+          "https://telemetr.io/uz/channels/1919926390-walealphahub"
+        ]
+      },
+      {
+        "query": "student tech marketplace Sri Lanka university students",
+        "query_type": "Category",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": [
+          "https://www.unihub.lk/",
+          "https://unihub.lk/",
+          "https://www.unihub.lk/marketplace",
+          "https://campuszone.lk/store"
+        ]
+      },
+      {
+        "query": "coding help for university students Sri Lanka",
+        "query_type": "Category",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": [
+          "https://sriai.app/learning",
+          "https://codesplash.cssa.lk/",
+          "https://csc.jfn.ac.lk/uojcoders/",
+          "https://ou.ac.lk/programme/short-course-in-python-for-beginners/"
+        ]
+      },
+      {
+        "query": "buy used laptop campus students Sri Lanka",
+        "query_type": "Category",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": [
+          "https://www.unihub.lk/marketplace",
+          "https://ranatechcomputers.lk/laptop-resale/",
+          "https://maxcorepc.lk/product-category/laptops/used-laptops/",
+          "https://rltechzone.lk/pre-owned/laptops"
+        ]
+      }
+    ]
+  },
+  "offsite_entity": {
+    "canonical_name": "UniMe",
+    "alternate_names": [],
+    "profiles": [
+      {
+        "platform": "GitHub",
+        "url": "https://github.com/anjanadulan/UniMe",
+        "facts_status": "Stale documentation"
+      }
+    ],
+    "fact_contradictions": [
+      "README describes a static site with no accounts; the live site offers Google sign-in."
+    ]
+  },
+  "fix_kit": {
+    "fixes_dir": "fixes/",
+    "files": [
+      {
+        "filename": "04-titles-and-descriptions.csv",
+        "type": "csv",
+        "title": "Titles and descriptions",
+        "target": "Homepage metadata",
+        "impact": "High",
+        "ready_to_paste": true
+      },
+      {
+        "filename": "05-copy-and-offsite.md",
+        "type": "md",
+        "title": "Homepage and bio copy",
+        "target": "Public homepage and official bio",
+        "impact": "High",
+        "ready_to_paste": false
+      },
+      {
+        "filename": "03-llms.txt",
+        "type": "txt",
+        "title": "Updated crawler summary",
+        "target": "llms.txt",
+        "impact": "Medium",
+        "ready_to_paste": false
+      },
+      {
+        "filename": "06-nextjs-implementation.md",
+        "type": "md",
+        "title": "Next.js notes",
+        "target": "Intro, canonicals and focus behavior",
+        "impact": "High",
+        "ready_to_paste": false
+      },
+      {
+        "filename": "README.md",
+        "type": "md",
+        "title": "Fix-kit review instructions",
+        "target": "Owner review",
+        "impact": "High",
+        "ready_to_paste": false
+      }
+    ],
+    "unconfirmed_facts": [
+      "TO CONFIRM: Account creation eligibility and marketplace pilot timing.",
+      "TO CONFIRM: Official support contact and public data-handling terms.",
+      "TO CONFIRM: Student profile indexing permissions and AI training policy."
+    ]
+  },
+  "supplementary": {
+    "backlinks": {
+      "status": "unmeasured"
+    },
+    "performance_lab": {
+      "mobile": {
+        "version": "13.7.0",
+        "runs": 1,
+        "scores": {
+          "performance": 95,
+          "accessibility": 100,
+          "best-practices": 96,
+          "seo": 100
+        },
+        "lcp_ms": 1388.561,
+        "speed_index_ms": 4421.75673090787,
+        "tbt_ms": 172,
+        "cls": 0,
+        "inp_ms": null
+      },
+      "desktop": {
+        "version": "13.7.0",
+        "runs": 1,
+        "scores": {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 96,
+          "seo": 100
+        },
+        "lcp_ms": 409.736,
+        "speed_index_ms": 1255.5088614978504,
+        "tbt_ms": 0,
+        "cls": 0,
+        "inp_ms": null
+      }
+    },
+    "sxo": {
+      "primary_task": "Vote in the student survey",
+      "persona": "Sri Lankan university student"
+    },
+    "visual_mobile": {
+      "width_px": 390,
+      "horizontal_overflow": false,
+      "site_bundles_blocked_main_opacity": 0
+    }
+  },
+  "limitations": [
+    "Single lab run per Lighthouse device preset; this does not represent field CWV or INP.",
+    "No Search Console or verified organic traffic and conversion data was available.",
+    "Keyword opportunities are qualitative. No Google PAA box, ranking or backlink coverage was measured.",
+    "No real student profiles, signed-in routes or OAuth signup were inspected.",
+    "Search results are a proxy for entity discovery; no live assistant answers were collected."
+  ],
+  "recheck": {
+    "target_date": "2027-01-02",
+    "checks": [
+      "Block only UniMe’s external JS bundles in a fresh mobile browser. Main opacity stays 1, scrolling works, and the survey link is usable.",
+      "Compare the hero, metadata, FAQ, login, README and llms.txt. Ask three students to name one action available now and one planned feature.",
+      "URL Inspection shows whether Google can fetch and index the homepage and which canonical it selected. The sitemap is processed.",
+      "A consented test profile returns a deliberate noindex tag or its own canonical and social URL. Signed-out admin stays gated.",
+      "Press Tab, Enter, then Tab. Focus moves to main and the next target is inside content. Voice input can name the visible Menu button.",
+      "The request returns executable JavaScript or disappears; Lighthouse stops reporting the associated errors. Validate any intended survey click tracking."
+    ]
+  },
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Quick wins",
+        "items": [
+          {
+            "priority": "High",
+            "task": "Render the headline and survey link at first paint. Keep the intro decorative and release page scrolling immediately.",
+            "surface_effort": "Codebase · medium",
+            "dependency": "None",
+            "verify_check": "Block only UniMe’s external JS bundles in a fresh mobile browser. Main opacity stays 1, scrolling works, and the survey link is usable.",
+            "leading_indicator": "Time to a visible hero and repeatable mobile Speed Index"
+          },
+          {
+            "priority": "High",
+            "task": "Distinguish account sign-in, the open survey, and the future marketplace pilot. Put Sri Lanka, the campus audience and the tech focus in the H1.",
+            "surface_effort": "Codebase · low",
+            "dependency": "Confirm exactly who may create accounts",
+            "verify_check": "Compare the hero, metadata, FAQ, login, README and llms.txt. Ask three students to name one action available now and one planned feature.",
+            "leading_indicator": "Correct first-task answers and survey clicks where measured"
+          },
+          {
+            "priority": "High",
+            "task": "Inspect the homepage and submit the existing sitemap in Search Console.",
+            "surface_effort": "Off-site account · low",
+            "dependency": "Site owner access",
+            "verify_check": "URL Inspection shows whether Google can fetch and index the homepage and which canonical it selected. The sitemap is processed.",
+            "leading_indicator": "Valid indexing state and branded impressions"
+          },
+          {
+            "priority": "Medium",
+            "task": "Choose a search policy for public student profiles.",
+            "surface_effort": "Codebase · low",
+            "dependency": "Privacy and product decision",
+            "verify_check": "A consented test profile returns a deliberate noindex tag or its own canonical and social URL. Signed-out admin stays gated.",
+            "leading_indicator": "No unintended student profiles indexed"
+          },
+          {
+            "priority": "Medium",
+            "task": "Fix skip-link focus and include “Menu” in the mobile button’s accessible name.",
+            "surface_effort": "Codebase · low",
+            "dependency": "None",
+            "verify_check": "Press Tab, Enter, then Tab. Focus moves to main and the next target is inside content. Voice input can name the visible Menu button.",
+            "leading_indicator": "Repeatable keyboard and accessible-name checks"
+          },
+          {
+            "priority": "Medium",
+            "task": "Resolve the homepage script that returns 404.",
+            "surface_effort": "Codebase or hosting · low",
+            "dependency": "Identify the integration that injects it",
+            "verify_check": "The request returns executable JavaScript or disappears; Lighthouse stops reporting the associated errors. Validate any intended survey click tracking.",
+            "leading_indicator": "Zero repeat console errors from that script"
+          }
+        ]
+      },
+      {
+        "name": "Strategic work",
+        "items": [
+          {
+            "priority": "Medium",
+            "task": "Publish a public About, contact and privacy page covering the team, support and survey or optional ID data.",
+            "surface_effort": "Codebase · medium",
+            "dependency": "Owner confirms contact, retention and reporting details",
+            "verify_check": "Footer links to live information consistent with actual handling; support contact works.",
+            "leading_indicator": "Fewer repeated eligibility or data questions"
+          },
+          {
+            "priority": "Medium",
+            "task": "Publish an original coding and debugging guide and a campus used-laptop checklist. Link from the corresponding homepage sections.",
+            "surface_effort": "Codebase · medium",
+            "dependency": "Student-reviewed examples and clear academic boundaries",
+            "verify_check": "Pages answer distinct tasks, have their own metadata, and are reached through ordinary links.",
+            "leading_indicator": "Relevant impressions and clicks for each guide"
+          },
+          {
+            "priority": "Medium",
+            "task": "Use a consistent UniMe brand qualifier across the site, project README, and owned profiles.",
+            "surface_effort": "Codebase / off-site · low",
+            "dependency": "Confirm ownership and public URLs",
+            "verify_check": "Each surface links to the canonical site and describes the same launch status.",
+            "leading_indicator": "More official results for the exact brand queries below"
+          },
+          {
+            "priority": "Medium",
+            "task": "Index marketplace categories when students can browse actual inventory and see clear safety rules.",
+            "surface_effort": "Codebase · high",
+            "dependency": "Pilot launch and moderation readiness",
+            "verify_check": "Verify inventory, canonical category URLs, clear reporting routes and useful copy without placeholder counts or prices.",
+            "leading_indicator": "Eligible category URLs and organic visits to live inventory"
+          },
+          {
+            "priority": "Low",
+            "task": "Centralize the canonical host and review advertised crawler policy. Keep sitemap lastmod in sync with meaningful public changes.",
+            "surface_effort": "Codebase / hosting · low",
+            "dependency": "Domain and AI training policy decisions",
+            "verify_check": "HTML metadata, sitemap, robots, llms.txt and JSON-LD consistently use the chosen host.",
+            "leading_indicator": "No cross-host drift after deployment"
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/",
+    "fixes_dir": "fixes/"
+  }
+}

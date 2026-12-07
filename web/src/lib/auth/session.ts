@@ -30,6 +30,22 @@ export async function getServerSessionUser(): Promise<SessionAuthUser | null> {
   return session?.user ?? null;
 }
 
+export async function getOptionalAuthenticatedContext(): Promise<{
+  user: SessionAuthUser;
+  profile: UserProfile;
+} | null> {
+  if (!isAuthConfigured()) return null;
+  const session = await getAuth().api.getSession({
+    headers: await headers(),
+  });
+  if (!session?.user) return null;
+  const { profile } = await ensureUserProfileAndAutoVerify(session.user);
+  if (profile.accountStatus === "suspended" || profile.accountStatus === "deleted") {
+    return null;
+  }
+  return { user: session.user, profile };
+}
+
 export async function requireAuthenticatedContext(): Promise<AuthenticatedContext> {
   if (!isAuthConfigured()) {
     redirect("/login?error=auth_unconfigured");

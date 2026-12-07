@@ -1,16 +1,15 @@
 /**
- * Moderator CLI for reviewing pending student ID card verifications on Neon + Vercel Blob.
+ * Moderator CLI for reviewing pending student ID card verifications on Neon + Cloudflare R2.
  *
  * Usage (from web/):
  *   npm run verify:review -- list
  *   npm run verify:review -- approve <verification-id> --actor <moderator-user-id> [--reason "ID matched"]
  *   npm run verify:review -- reject <verification-id> --actor <moderator-user-id> --reason "Blurry photo"
  *
- * PDPA compliance: automatically deletes the uploaded ID proof from Vercel Blob private storage
+ * PDPA compliance: automatically deletes the uploaded ID proof from Cloudflare R2 private storage
  * immediately upon approval or rejection and clears `proof_object_key`.
  */
 import { neon } from "@neondatabase/serverless";
-import { del } from "@vercel/blob";
 import { asc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import {
@@ -121,15 +120,31 @@ async function main() {
   const now = new Date();
   const isApprove = command === "approve";
 
-  // Delete proof image from Vercel Blob private storage immediately upon review decision.
+  // Delete proof image from Cloudflare R2 private storage immediately upon review decision.
   if (verification.proofObjectKey) {
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+    const bucketName = process.env.R2_BUCKET_NAME || "unime-id-proofs";
+    if (!accountId || !apiToken) {
       throw new Error(
-        "BLOB_READ_WRITE_TOKEN is required to delete the ID proof from private Blob storage."
+        "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required to delete the ID proof from Cloudflare R2."
       );
     }
-    await del(verification.proofObjectKey);
-    console.log(`Deleted private Blob object: ${verification.proofObjectKey}`);
+    const encodedKey = verification.proofObjectKey
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/r2/buckets/${bucketName}/objects/${encodedKey}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${apiToken}` },
+      }
+    );
+    if (!res.ok && res.status !== 404) {
+      throw new Error(`Failed to delete R2 object (${res.status}): ${await res.text()}`);
+    }
+    console.log(`Deleted private R2 object: ${verification.proofObjectKey}`);
   }
 
   await db

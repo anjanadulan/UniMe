@@ -252,11 +252,15 @@ export default function AiChatClient({
   useEffect(() => {
     let active = true;
     void fetch("/api/ai/chat", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
       .then(
-        (
-          data: { ok?: boolean; remaining?: number; limit?: number } | null
-        ) => {
+        (res) =>
+          (res.ok ? res.json() : null) as Promise<{
+            ok?: boolean;
+            remaining?: number;
+            limit?: number;
+          } | null>
+      )
+      .then((data) => {
           if (!active || !data?.ok) return;
           if (typeof data.remaining === "number") setRemaining(data.remaining);
           if (typeof data.limit === "number") setLimit(data.limit);

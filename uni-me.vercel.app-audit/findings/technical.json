@@ -1,0 +1,37 @@
+{
+  "name": "Technical SEO",
+  "score": 85,
+  "weight": 22,
+  "what_works": [
+    "Two discoverable HTTP 200 HTML pages and one correct public sitemap entry",
+    "HTTPS redirect and intentional noindex on login"
+  ],
+  "findings": [
+    {
+      "title": "Google indexing is unverified",
+      "severity": "High",
+      "description": "No official hostname appeared in six search proxy samples. The live homepage was fetchable and had a homepage canonical.",
+      "recommendation": "Inspect the exact homepage URL and submit the existing sitemap in Search Console.",
+      "effort": "Low",
+      "surface": "Off-Site Accounts",
+      "verify_check": "Record Google's indexing status and selected canonical.",
+      "evidence": [
+        "raw/crawl-summary.json",
+        "raw/search-grounding.json"
+      ]
+    },
+    {
+      "title": "Student profiles inherit homepage metadata",
+      "severity": "Medium",
+      "description": "The source gives valid profiles a title and description while inheriting the homepage canonical and social URL. No real profile URL was crawled.",
+      "recommendation": "Choose a consent-aware indexing policy and put route-specific metadata on the routes that own it.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Use a consented test profile and inspect its anonymous response.",
+      "evidence": [
+        "../web/src/app/layout.tsx",
+        "../web/src/app/u/[handle]/page.tsx"
+      ]
+    }
+  ]
+}

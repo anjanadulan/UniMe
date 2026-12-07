@@ -1,0 +1,24 @@
+{
+  "name": "Schema / Structured Data",
+  "score": 90,
+  "weight": 10,
+  "what_works": [
+    "Organization, WebSite, WebApplication, ItemList and FAQPage parsed on the homepage"
+  ],
+  "findings": [
+    {
+      "title": "Canonical host is duplicated across files",
+      "severity": "Low",
+      "description": "Root metadata uses a configurable site URL. Schema identifiers, the sitemap and robots use the current Vercel hostname directly.",
+      "recommendation": "Derive them from one host or check consistency on deployment. Maintain the existing entities.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Compare all emitted URLs and validate changed JSON-LD.",
+      "evidence": [
+        "../web/src/app/layout.tsx",
+        "raw/sitemap.xml",
+        "raw/homepage.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "On-Page SEO",
+  "score": 74,
+  "weight": 20,
+  "what_works": [
+    "Topic and geographic qualifiers are already present in title and description",
+    "Survey CTA works without an account in the source markup"
+  ],
+  "findings": [
+    {
+      "title": "Headline does not communicate the pilot focus",
+      "severity": "High",
+      "description": "The generic H1 neither names Sri Lanka nor identifies campus tech. Individual service links currently point to anchors.",
+      "recommendation": "Use the audience and pilot focus in the headline. Publish independent URLs only for useful guides or live categories.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Validate one intent-specific H1 and crawl the guide links after publishing.",
+      "evidence": [
+        "raw/homepage.json",
+        "fixes/04-titles-and-descriptions.csv"
+      ]
+    },
+    {
+      "title": "The skip link and Menu name need repair",
+      "severity": "Medium",
+      "description": "Pressing Enter on skip changed the hash while focus stayed on a link. Lighthouse reports a mismatch between visible Menu text and its accessible name.",
+      "recommendation": "Preserve native skip-link focus and include Menu in the accessible name.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Test keyboard focus into main and rerun the label content name audit.",
+      "evidence": [
+        "raw/browser-checks.json",
+        "raw/lighthouse-mobile.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "data_source": "WebSearch and homepage corpus",
+  "note": "Editorial opportunities; volumes, difficulty scores and positions were not measured.",
+  "items": [
+    {
+      "keyword": "UniMe Sri Lanka",
+      "cluster": "Brand",
+      "intent": "Navigational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Homepage",
+      "target_url": "https://uni-me.vercel.app/"
+    },
+    {
+      "keyword": "UniMe student tech support",
+      "cluster": "Brand",
+      "intent": "Navigational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Homepage",
+      "target_url": "https://uni-me.vercel.app/"
+    },
+    {
+      "keyword": "UniMe student survey",
+      "cluster": "Brand",
+      "intent": "Navigational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Homepage primary CTA",
+      "target_url": "https://uni-me.vercel.app/"
+    },
+    {
+      "keyword": "coding help for university students Sri Lanka",
+      "cluster": "Coding help",
+      "intent": "Commercial",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Coding guide with pilot status",
+      "target_url": null
+    },
+    {
+      "keyword": "programming tutor Sri Lanka for university students",
+      "cluster": "Coding help",
+      "intent": "Commercial",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Same coding guide",
+      "target_url": null
+    },
+    {
+      "keyword": "code debugging help for students",
+      "cluster": "Coding help",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Same coding guide",
+      "target_url": null
+    },
+    {
+      "keyword": "Python programming help for university students Sri Lanka",
+      "cluster": "Coding help",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Example in the coding guide",
+      "target_url": null
+    },
+    {
+      "keyword": "Java programming help for university students Sri Lanka",
+      "cluster": "Coding help",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Example in the coding guide",
+      "target_url": null
+    },
+    {
+      "keyword": "software engineering final year project mentoring Sri Lanka",
+      "cluster": "Project mentoring",
+      "intent": "Commercial",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Mentoring guide when available",
+      "target_url": null
+    },
+    {
+      "keyword": "web development project feedback for university students",
+      "cluster": "Project mentoring",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Project feedback section",
+      "target_url": null
+    },
+    {
+      "keyword": "app development mentoring Sri Lanka for students",
+      "cluster": "Project mentoring",
+      "intent": "Commercial",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Project feedback section",
+      "target_url": null
+    },
+    {
+      "keyword": "Arduino project troubleshooting Sri Lanka",
+      "cluster": "IoT",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "IoT checklist when reviewed",
+      "target_url": null
+    },
+    {
+      "keyword": "ESP32 project help for university students Sri Lanka",
+      "cluster": "IoT",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "IoT checklist when reviewed",
+      "target_url": null
+    },
+    {
+      "keyword": "IoT project mentoring for Sri Lankan university students",
+      "cluster": "IoT",
+      "intent": "Commercial",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "IoT page when the pilot supports it",
+      "target_url": null
+    },
+    {
+      "keyword": "laptop setup for programming students",
+      "cluster": "Computer setup",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Student setup guide",
+      "target_url": null
+    },
+    {
+      "keyword": "VS Code and Git setup for Sri Lankan university students",
+      "cluster": "Computer setup",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Same setup guide",
+      "target_url": null
+    },
+    {
+      "keyword": "student tech marketplace Sri Lanka",
+      "cluster": "Student tech marketplace",
+      "intent": "Transactional",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Marketplace once inventory is live",
+      "target_url": null
+    },
+    {
+      "keyword": "buy and sell used laptops on campus Sri Lanka",
+      "cluster": "Student tech marketplace",
+      "intent": "Transactional",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Marketplace once inventory is live",
+      "target_url": null
+    },
+    {
+      "keyword": "used laptop checklist for software engineering students",
+      "cluster": "Student tech marketplace",
+      "intent": "Informational",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Campus laptop checklist",
+      "target_url": null
+    },
+    {
+      "keyword": "second hand computer accessories for university students Sri Lanka",
+      "cluster": "Student tech marketplace",
+      "intent": "Transactional",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "recommended_action": "Marketplace once inventory is live",
+      "target_url": null
+    }
+  ]
+}

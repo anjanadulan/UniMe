@@ -1,0 +1,37 @@
+{
+  "name": "Performance (CWV)",
+  "score": 80,
+  "weight": 10,
+  "what_works": [
+    "Lighthouse performance 95 mobile and 99 desktop in single lab runs",
+    "CLS 0 in both runs"
+  ],
+  "findings": [
+    {
+      "title": "JS bundle failure can hide the page",
+      "severity": "High",
+      "description": "After the mobile blocked-bundles run, main opacity remained 0 and scroll was hidden 4.2 seconds after load.",
+      "recommendation": "Make the hero and survey available before hydration and keep the splash nonblocking.",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Block site bundles; verify visible content, scrolling and working survey link.",
+      "evidence": [
+        "raw/browser-checks.json",
+        "screenshots/mobile-bundles-blocked.png"
+      ]
+    },
+    {
+      "title": "A homepage script returns 404",
+      "severity": "Medium",
+      "description": "Both Lighthouse runs recorded 404 and MIME rejection for /ef39ade979018153/script.js. Ownership and effect on event collection are unconfirmed.",
+      "recommendation": "Identify the loader, repair or remove the request, and verify any intended survey tracking separately.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Check for clean browser console and correct event collection.",
+      "evidence": [
+        "raw/lighthouse-mobile.json",
+        "raw/lighthouse-desktop.json"
+      ]
+    }
+  ]
+}

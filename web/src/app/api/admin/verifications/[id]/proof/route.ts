@@ -1,4 +1,4 @@
-import { get } from "@vercel/blob";
+import { getPrivateProof, isProofStorageConfigured } from "@/lib/storage/proofs";
 import { eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
@@ -35,27 +35,24 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Proof not found" }, { status: 404 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!isProofStorageConfigured()) {
     return NextResponse.json(
-      { error: "Blob storage not configured" },
+      { error: "Private R2 storage not configured" },
       { status: 503 }
     );
   }
 
   try {
-    const result = await get(verification.proofObjectKey, {
-      access: "private",
-      useCache: false,
-    });
+    const result = await getPrivateProof(verification.proofObjectKey);
 
-    if (!result || result.statusCode !== 200 || !result.stream) {
+    if (!result) {
       return NextResponse.json({ error: "Proof file missing" }, { status: 404 });
     }
 
-    return new NextResponse(result.stream, {
+    return new NextResponse(result.body, {
       status: 200,
       headers: {
-        "Content-Type": result.blob.contentType || "image/jpeg",
+        "Content-Type": result.contentType,
         "Cache-Control": "no-store, private",
         "X-Content-Type-Options": "nosniff",
       },

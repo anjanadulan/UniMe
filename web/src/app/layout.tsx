@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Analytics } from "@vercel/analytics/next";
-import IntroReveal from "@/components/IntroReveal";
 
 import "@/styles/system.css";
 import "@/styles/layout.css";
@@ -10,23 +8,25 @@ import "@/styles/motion.css";
 import "@/styles/unime.css";
 import "@/styles/app-accounts.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.aw1.workers.dev").replace(/\/+$/, "");
+const CF_BEACON_TOKEN =
+  process.env.NEXT_PUBLIC_CF_BEACON_TOKEN || "8b39e26515694a27adc3f3ab4fa0f714";
 
 const organizationSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://uni-me.vercel.app/#organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "UniMe",
-      url: "https://uni-me.vercel.app/",
+      url: `${SITE_URL}/`,
       description:
         "A student platform in early development for university communities in Sri Lanka, starting with campus IT support and a student tech marketplace.",
       logo: {
         "@type": "ImageObject",
-        url: "https://uni-me.vercel.app/icon.svg",
+        url: `${SITE_URL}/icon.svg`,
       },
-      image: "https://uni-me.vercel.app/share.png",
+      image: `${SITE_URL}/share.png`,
       areaServed: {
         "@type": "Country",
         name: "Sri Lanka",
@@ -35,14 +35,14 @@ const organizationSchema = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://uni-me.vercel.app/#website",
-      url: "https://uni-me.vercel.app/",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
       name: "UniMe",
       description:
         "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
       inLanguage: "en",
       publisher: {
-        "@id": "https://uni-me.vercel.app/#organization",
+        "@id": `${SITE_URL}/#organization`,
       },
     },
   ],
@@ -113,7 +113,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var d=document.documentElement;var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t;d.dataset.tone=t;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var p=location.pathname;if(!rm&&(p==='/'||p==='/index.html')){d.dataset.intro='active';}}catch(e){}})();",
+              "(function(){try{var d=document.documentElement;var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t;d.dataset.tone=t;}catch(e){}})();",
           }}
         />
         <script
@@ -122,9 +122,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
-        <IntroReveal />
         {children}
-        <Analytics />
+        {process.env.NODE_ENV === "production" && CF_BEACON_TOKEN ? (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
+          />
+        ) : null}
       </body>
     </html>
   );

@@ -1,0 +1,449 @@
+[
+  {
+    "name": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "blocked_site_js": false,
+    "intro": null,
+    "main_opacity": "1",
+    "root_overflow": "visible",
+    "viewport_width": 390,
+    "scroll_width": 390,
+    "h1": "A platform for university life.",
+    "heading_top": 76,
+    "skip_href": "#top",
+    "vote_targets": [
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      }
+    ],
+    "accessibility_sample": [
+      {
+        "role": "main",
+        "name": ""
+      },
+      {
+        "role": "link",
+        "name": "Skip to content"
+      },
+      {
+        "role": "link",
+        "name": "UniMe home"
+      },
+      {
+        "role": "button",
+        "name": "Switch to dark mode"
+      },
+      {
+        "role": "button",
+        "name": "Open navigation"
+      },
+      {
+        "role": "heading",
+        "name": "Development status"
+      },
+      {
+        "role": "heading",
+        "name": "When does registration open?"
+      },
+      {
+        "role": "heading",
+        "name": "What comes after the pilot?"
+      },
+      {
+        "role": "link",
+        "name": "Shape the pilot (~3 min)"
+      },
+      {
+        "role": "link",
+        "name": "Join WhatsApp channel ↗"
+      },
+      {
+        "role": "button",
+        "name": "Share with campus friends"
+      },
+      {
+        "role": "link",
+        "name": "UniMe, back to top"
+      },
+      {
+        "role": "heading",
+        "name": "SERVICES"
+      },
+      {
+        "role": "heading",
+        "name": "PLATFORM"
+      },
+      {
+        "role": "heading",
+        "name": "PARTICIPATE"
+      },
+      {
+        "role": "button",
+        "name": "UniMe ghost: Get pilot alerts on WhatsApp. Click for another suggestion."
+      },
+      {
+        "role": "button",
+        "name": "SERVICES"
+      },
+      {
+        "role": "button",
+        "name": "PLATFORM"
+      },
+      {
+        "role": "button",
+        "name": "PARTICIPATE"
+      },
+      {
+        "role": "link",
+        "name": "Take the survey ↗"
+      },
+      {
+        "role": "link",
+        "name": "Get pilot alerts on WhatsApp Join channel ↗"
+      },
+      {
+        "role": "button",
+        "name": "Put UniMe ghost to sleep"
+      },
+      {
+        "role": "heading",
+        "name": "A platform for university life."
+      },
+      {
+        "role": "link",
+        "name": "Vote what launches first"
+      }
+    ]
+  },
+  {
+    "name": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "blocked_site_js": false,
+    "intro": null,
+    "main_opacity": "1",
+    "root_overflow": "visible",
+    "viewport_width": 1440,
+    "scroll_width": 1440,
+    "h1": "A platform for university life.",
+    "heading_top": 242,
+    "skip_href": "#top",
+    "vote_targets": [
+      {
+        "text": "Vote\n↗",
+        "width": 64,
+        "height": 27
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 64,
+        "height": 27
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 64,
+        "height": 27
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 64,
+        "height": 27
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 64,
+        "height": 27
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 64,
+        "height": 27
+      }
+    ],
+    "accessibility_sample": [
+      {
+        "role": "main",
+        "name": ""
+      },
+      {
+        "role": "link",
+        "name": "Skip to content"
+      },
+      {
+        "role": "link",
+        "name": "UniMe home"
+      },
+      {
+        "role": "navigation",
+        "name": "Main navigation"
+      },
+      {
+        "role": "link",
+        "name": "Sign in"
+      },
+      {
+        "role": "button",
+        "name": "Switch to dark mode"
+      },
+      {
+        "role": "heading",
+        "name": "Development status"
+      },
+      {
+        "role": "heading",
+        "name": "When does registration open?"
+      },
+      {
+        "role": "heading",
+        "name": "What comes after the pilot?"
+      },
+      {
+        "role": "link",
+        "name": "Shape the pilot (~3 min)"
+      },
+      {
+        "role": "link",
+        "name": "Join WhatsApp channel ↗"
+      },
+      {
+        "role": "button",
+        "name": "Share with campus friends"
+      },
+      {
+        "role": "link",
+        "name": "UniMe, back to top"
+      },
+      {
+        "role": "heading",
+        "name": "SERVICES"
+      },
+      {
+        "role": "heading",
+        "name": "PLATFORM"
+      },
+      {
+        "role": "heading",
+        "name": "PARTICIPATE"
+      },
+      {
+        "role": "button",
+        "name": "UniMe ghost: Pick which service launches first. Click for another suggestion."
+      },
+      {
+        "role": "link",
+        "name": "Coding"
+      },
+      {
+        "role": "link",
+        "name": "Web & apps"
+      },
+      {
+        "role": "link",
+        "name": "IoT"
+      },
+      {
+        "role": "link",
+        "name": "Computer setup"
+      },
+      {
+        "role": "link",
+        "name": "IT tutoring"
+      },
+      {
+        "role": "link",
+        "name": "Tech marketplace"
+      },
+      {
+        "role": "button",
+        "name": "SERVICES"
+      }
+    ],
+    "skip_after_enter": {
+      "hash": "#top",
+      "tag": "A",
+      "id": ""
+    }
+  },
+  {
+    "name": "mobile-bundles-blocked",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "blocked_site_js": true,
+    "intro": "active",
+    "main_opacity": "0",
+    "root_overflow": "hidden",
+    "viewport_width": 390,
+    "scroll_width": 390,
+    "h1": "A platform for university life.",
+    "heading_top": 88,
+    "skip_href": "#top",
+    "vote_targets": [
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      },
+      {
+        "text": "Vote\n↗",
+        "width": 62,
+        "height": 28
+      }
+    ],
+    "accessibility_sample": [
+      {
+        "role": "main",
+        "name": ""
+      },
+      {
+        "role": "link",
+        "name": "Skip to content"
+      },
+      {
+        "role": "link",
+        "name": "UniMe home"
+      },
+      {
+        "role": "button",
+        "name": "Switch to dark mode"
+      },
+      {
+        "role": "button",
+        "name": "Open navigation"
+      },
+      {
+        "role": "heading",
+        "name": "Development status"
+      },
+      {
+        "role": "heading",
+        "name": "When does registration open?"
+      },
+      {
+        "role": "heading",
+        "name": "What comes after the pilot?"
+      },
+      {
+        "role": "link",
+        "name": "Shape the pilot (~3 min)"
+      },
+      {
+        "role": "link",
+        "name": "Join WhatsApp channel ↗"
+      },
+      {
+        "role": "button",
+        "name": "Share with campus friends"
+      },
+      {
+        "role": "link",
+        "name": "UniMe, back to top"
+      },
+      {
+        "role": "heading",
+        "name": "SERVICES"
+      },
+      {
+        "role": "heading",
+        "name": "PLATFORM"
+      },
+      {
+        "role": "heading",
+        "name": "PARTICIPATE"
+      },
+      {
+        "role": "button",
+        "name": "SERVICES"
+      },
+      {
+        "role": "button",
+        "name": "PLATFORM"
+      },
+      {
+        "role": "button",
+        "name": "PARTICIPATE"
+      },
+      {
+        "role": "link",
+        "name": "Take the survey ↗"
+      },
+      {
+        "role": "heading",
+        "name": "A platform for university life."
+      },
+      {
+        "role": "link",
+        "name": "Vote what launches first"
+      },
+      {
+        "role": "link",
+        "name": "See proposed services"
+      },
+      {
+        "role": "heading",
+        "name": "What UniMe will offer."
+      },
+      {
+        "role": "link",
+        "name": "Pick your priority service"
+      }
+    ]
+  }
+]

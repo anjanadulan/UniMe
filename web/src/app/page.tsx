@@ -1,3 +1,4 @@
+import Link from "next/link";
 import GsapMotion from "@/components/GsapMotion";
 import Navbar from "@/components/Navbar";
 import Brand from "@/components/Brand";
@@ -8,7 +9,7 @@ import CornerBot from "@/components/CornerBot";
 
 const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
 const WHATSAPP_URL = "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.vercel.app";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.aw1.workers.dev").replace(/\/+$/, "");
 
 const itServices = [
   { id: "coding", num: "01", name: "Coding support", detail: "Debugging help and explanations so you understand your code." },
@@ -47,20 +48,20 @@ const homeSchema = {
   "@graph": [
     {
       "@type": "WebApplication",
-      "@id": "https://uni-me.vercel.app/#app",
+      "@id": `${SITE_URL}/#app`,
       name: "UniMe",
-      url: "https://uni-me.vercel.app/",
+      url: `${SITE_URL}/`,
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web",
       description:
         "Pre-launch campus pilot web platform for Sri Lankan university students to vote on proposed IT support services and a student tech marketplace.",
       provider: {
-        "@id": "https://uni-me.vercel.app/#organization",
+        "@id": `${SITE_URL}/#organization`,
       },
     },
     {
       "@type": "ItemList",
-      "@id": "https://uni-me.vercel.app/#proposed-services",
+      "@id": `${SITE_URL}/#proposed-services`,
       name: "Proposed UniMe Campus Services",
       itemListElement: itServices.map((service, idx) => ({
         "@type": "ListItem",
@@ -70,13 +71,13 @@ const homeSchema = {
           name: service.name,
           description: service.detail,
           areaServed: "Sri Lanka",
-          url: `https://uni-me.vercel.app/#${service.id}`,
+          url: `${SITE_URL}/#${service.id}`,
         },
       })),
     },
     {
       "@type": "FAQPage",
-      "@id": "https://uni-me.vercel.app/#faq-schema",
+      "@id": `${SITE_URL}/#faq-schema`,
       mainEntity: faqItems.map((item) => ({
         "@type": "Question",
         name: item.question,
@@ -108,20 +109,20 @@ export default function Home() {
                   <span className="line-mask"><span className="line-inner">A platform for</span></span>{" "}
                   <span className="line-mask"><span className="line-inner">university life.</span></span>
                 </h1>
-                <p className="hero__lead">We’re building one place to buy and sell essentials, find boarding, rent useful things and offer your skills. For university students in Sri Lanka.</p>
+                <p className="hero__lead">Compare Sri Lankan electronics &amp; PC prices, get coding and coursework help with UniMe AI, and connect with verified students across Sri Lanka.</p>
                 <div className="btn-row">
-                  <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote what launches first</a>
-                  <a className="btn btn--secondary" href="#launch-plan">See proposed services</a>
+                  <Link className="btn btn--primary" href="/marketplace">Explore Tech Marketplace</Link>
+                  <Link className="btn btn--secondary" href="/login">Sign in with Google</Link>
                 </div>
-                <p className="development-note">Takes ~3 minutes · Your answers decide what we build first · Registration isn’t open yet.</p>
+                <p className="development-note">Early access is open · Sign in free with university Google email or verify with your Student ID · Also live: <Link href="/ai">UniMe AI</Link> &amp; <Link href="/chat">Campus Chat</Link>.</p>
               </div>
               <HeroVisual />
             </div>
             <dl className="hero__facts">
-              <div><dt>First community</dt><dd>One campus pilot</dd></div>
-              <div><dt>Our focus</dt><dd>University life</dd></div>
-              <div><dt>Platform status</dt><dd>In development</dd></div>
-              <div><dt>Launch date</dt><dd>Not announced</dd></div>
+              <div><dt>Tech Marketplace</dt><dd>8 SL stores tracked</dd></div>
+              <div><dt>Student tools</dt><dd>UniMe AI &amp; Chat</dd></div>
+              <div><dt>Platform status</dt><dd>Early access live</dd></div>
+              <div><dt>Universities</dt><dd>All SL campuses</dd></div>
             </dl>
           </div></div>
         </section>
@@ -139,15 +140,21 @@ export default function Home() {
                   </dt>
                   <dd>
                     <span>{service.detail}</span>
-                    <a
-                      className="category-vote"
-                      href={SURVEY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Vote for ${service.name}`}
-                    >
-                      Vote <span aria-hidden="true">↗</span>
-                    </a>
+                    {service.id === "tech-marketplace" ? (
+                      <Link className="category-vote" href="/marketplace">
+                        Open <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : (
+                      <a
+                        className="category-vote"
+                        href={SURVEY_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Vote for ${service.name}`}
+                      >
+                        Vote <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </dd>
                 </div>
               ))}
@@ -180,20 +187,21 @@ export default function Home() {
           <div className="wrap">
             <div className="closing__cta close--type">
               <div className="section-head">
-                <h2 id="status-h">Development status</h2>
-                <p>We’re starting with listing tools, private inquiries and moderation for the campus pilot. This is the first part of UniMe’s wider student platform.</p>
+                <h2 id="status-h">Early-access campus pilot</h2>
+                <p>Tech Marketplace price tracking, UniMe AI, Student ID verification, and Campus Chat are live now. Student-to-student P2P listings, peer IT services, and boarding follow next.</p>
               </div>
               <div className="status-questions">
-                <div><h3>When does registration open?</h3><p>There’s no launch date yet. Follow our WhatsApp channel or check this page when the pilot is ready.</p></div>
-                <div><h3>What comes after the pilot?</h3><p>Boarding, rentals and student services are planned for later stages.</p></div>
+                <div><h3>How do I sign in &amp; get verified?</h3><p>Sign in with your Google account in seconds. Official Sri Lankan university emails verify automatically, or submit your Student ID in settings.</p></div>
+                <div><h3>What comes next?</h3><p>Verified student P2P buying &amp; selling (v1.1), peer IT services, and campus boarding.</p></div>
               </div>
               <div className="closing__action">
                 <div className="closing__buttons btn-row">
-                  <a className="btn btn--primary" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Shape the pilot (~3 min)</a>
-                  <a className="btn btn--secondary" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Join WhatsApp channel ↗</a>
+                  <Link className="btn btn--primary" href="/login">Sign in to UniMe</Link>
+                  <Link className="btn btn--secondary" href="/marketplace">Browse Marketplace</Link>
+                  <a className="btn btn--secondary" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp channel ↗</a>
                   <ShareButton siteUrl={SITE_URL} />
                 </div>
-                <p className="closing__note">Open to students from any university in Sri Lanka · Your feedback guides the first build.</p>
+                <p className="closing__note">Open to students across all state and private universities in Sri Lanka · <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Vote on next features (~3 min) ↗</a></p>
               </div>
             </div>
           </div>

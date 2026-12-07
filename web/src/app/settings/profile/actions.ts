@@ -1,6 +1,10 @@
 "use server";
 
-import { del, get } from "@vercel/blob";
+import {
+  deletePrivateProofs,
+  getPrivateProof,
+  isProofStorageConfigured,
+} from "@/lib/storage/proofs";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -404,17 +408,14 @@ export async function submitStudentIdVerificationAction(
 
   // Optional AI-assisted ID pre-check (fails open if GEMINI_API_KEY is unset or unreachable).
   let aiPrecheck: AiIdPrecheck | null = null;
-  if (isAiPrecheckConfigured() && process.env.BLOB_READ_WRITE_TOKEN) {
+  if (isAiPrecheckConfigured() && isProofStorageConfigured()) {
     try {
-      const blobResult = await get(data.proofObjectKey, {
-        access: "private",
-        useCache: false,
-      });
-      if (blobResult && blobResult.statusCode === 200 && blobResult.stream) {
-        const imageBytes = await new Response(blobResult.stream).arrayBuffer();
+      const proofObject = await getPrivateProof(data.proofObjectKey);
+      if (proofObject) {
+        const imageBytes = await new Response(proofObject.body).arrayBuffer();
         aiPrecheck = await runAiStudentIdPrecheck({
           imageBytes,
-          mimeType: blobResult.blob.contentType || "image/jpeg",
+          mimeType: proofObject.contentType,
           expectedName: profile.displayName,
           expectedUniversity: expectedUniversityLabel,
           expectedRegNo: data.studentRegNo,
@@ -426,8 +427,8 @@ export async function submitStudentIdVerificationAction(
   }
 
   if (aiPrecheck && (!aiPrecheck.isStudentIdCard || aiPrecheck.readability === "unreadable")) {
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      await del(data.proofObjectKey).catch(() => {
+    if (isProofStorageConfigured()) {
+      await deletePrivateProofs(data.proofObjectKey).catch(() => {
         /* ignore best-effort cleanup */
       });
     }
@@ -483,7 +484,7 @@ export async function deleteAccountAction(): Promise<void> {
       .for("update");
     if (!profile || profile.role === "admin") return null;
 
-    // Delete any uploaded ID proofs from Vercel Blob private storage
+    // Delete any uploaded ID proofs from Cloudflare R2 private storage
     const verifications = await db
       .select({
         proofObjectKey: studentVerifications.proofObjectKey,
@@ -496,8 +497,8 @@ export async function deleteAccountAction(): Promise<void> {
       .filter((key): key is string => Boolean(key));
 
     if (proofKeys.length > 0) {
-      if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Private proof storage is unavailable.");
-      await del(proofKeys);
+      if (!isProofStorageConfigured()) throw new Error("Private proof storage is unavailable.");
+      await deletePrivateProofs(proofKeys);
     }
 
     await db

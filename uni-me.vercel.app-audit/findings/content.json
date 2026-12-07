@@ -1,0 +1,37 @@
+{
+  "name": "Content Quality",
+  "score": 60,
+  "weight": 23,
+  "what_works": [
+    "FAQ states broad survey eligibility and explains ethical tutoring"
+  ],
+  "findings": [
+    {
+      "title": "Pilot status is ambiguous",
+      "severity": "High",
+      "description": "The homepage says registration is closed while login exposes Google sign-in. The lead emphasizes boarding and rentals that are planned for later.",
+      "recommendation": "Distinguish the survey, account sign-in and marketplace availability; rewrite the H1 and lead around campus tech.",
+      "effort": "Low",
+      "surface": "Codebase/CMS",
+      "verify_check": "Confirm the facts with the owner, then compare the hero, FAQ, login, README and llms.txt.",
+      "evidence": [
+        "raw/homepage.json",
+        "raw/page-2.html",
+        "fixes/05-copy-and-offsite.md"
+      ]
+    },
+    {
+      "title": "Public ownership and privacy explanation is thin",
+      "severity": "Medium",
+      "description": "The footer lacks an evident public About/contact/privacy explanation. Optional ID handling is described in signed-in settings.",
+      "recommendation": "Publish verified owner contact, survey and optional ID data practices, and a reporting path.",
+      "effort": "Medium",
+      "surface": "Codebase/CMS",
+      "verify_check": "Check that the public footer links to the disclosure and the contact works.",
+      "evidence": [
+        "../web/src/components/FooterDirectory.tsx",
+        "../web/src/app/settings/profile/ProfileSettingsClient.tsx"
+      ]
+    }
+  ]
+}

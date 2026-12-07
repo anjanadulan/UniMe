@@ -1,0 +1,65 @@
+{
+  "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "tested_date": "2026-12-03",
+  "queries": [
+    {
+      "query": "site:uni-me.vercel.app UniMe",
+      "target": false,
+      "sources": [],
+      "total": 0,
+      "empty": "Empty search results\nNo results were found for the provided queries"
+    },
+    {
+      "query": "\"UniMe\" \"Sri Lanka\" university students",
+      "target": false,
+      "sources": [
+        "https://acumen-holdings.com/company-structure/",
+        "https://acumen-holdings.com/",
+        "https://international.unime.it/sites/sten/files/2025-11/UniME%20Entry%20Criteria%20by%20Country_0.pdf#page=17",
+        "https://www.unime.it/sites/default/files/2025-11/UniME%20Entry%20Criteria%20by%20Country.pdf#page=17"
+      ],
+      "total": 16
+    },
+    {
+      "query": "\"uni-me.vercel.app\" student survey",
+      "target": false,
+      "sources": [
+        "https://telemetr.io/uz/channels/1919926390-walealphahub"
+      ],
+      "total": 1
+    },
+    {
+      "query": "student tech marketplace Sri Lanka university students",
+      "target": false,
+      "sources": [
+        "https://www.unihub.lk/",
+        "https://unihub.lk/",
+        "https://www.unihub.lk/marketplace",
+        "https://campuszone.lk/store"
+      ],
+      "total": 23
+    },
+    {
+      "query": "coding help for university students Sri Lanka",
+      "target": false,
+      "sources": [
+        "https://sriai.app/learning",
+        "https://codesplash.cssa.lk/",
+        "https://csc.jfn.ac.lk/uojcoders/",
+        "https://ou.ac.lk/programme/short-course-in-python-for-beginners/"
+      ],
+      "total": 26
+    },
+    {
+      "query": "buy used laptop campus students Sri Lanka",
+      "target": false,
+      "sources": [
+        "https://www.unihub.lk/marketplace",
+        "https://ranatechcomputers.lk/laptop-resale/",
+        "https://maxcorepc.lk/product-category/laptops/used-laptops/",
+        "https://rltechzone.lk/pre-owned/laptops"
+      ],
+      "total": 34
+    }
+  ]
+}

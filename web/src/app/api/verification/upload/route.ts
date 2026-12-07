@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
+import { isProofStorageConfigured, putPrivateProof } from "@/lib/storage/proofs";
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 
@@ -18,9 +18,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!isProofStorageConfigured()) {
     return NextResponse.json(
-      { ok: false, error: "Private Blob storage is not configured yet." },
+      { ok: false, error: "Private R2 storage is not configured yet." },
       { status: 503 }
     );
   }
@@ -72,18 +72,14 @@ export async function POST(request: NextRequest) {
   const objectPath = `student-id-proofs/${session.user.id}/${randomUUID()}.${ext}`;
 
   try {
-    const blob = await put(objectPath, file, {
-      access: "private",
-      addRandomSuffix: false,
-      contentType: file.type,
-    });
+    await putPrivateProof(objectPath, file, file.type);
 
     return NextResponse.json({
       ok: true,
-      objectPath: blob.pathname,
+      objectPath,
     });
   } catch (err) {
-    console.error("Failed to upload student ID proof to Vercel Blob:", err);
+    console.error("Failed to upload student ID proof to Cloudflare R2:", err);
     return NextResponse.json(
       { ok: false, error: "Upload failed. Please try again." },
       { status: 500 }
