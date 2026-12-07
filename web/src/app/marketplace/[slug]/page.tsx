@@ -6,6 +6,7 @@ import AccountShell from "@/components/AccountShell";
 import MarketplaceNav from "@/components/marketplace/MarketplaceNav";
 import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
 import { getMarketplaceCatalog } from "@/lib/marketplace/queries";
+import { SITE_URL, buildCategoryTitle, clampText } from "@/lib/seo";
 import "@/styles/marketplace.css";
 import CategoryClient from "./CategoryClient";
 
@@ -20,12 +21,42 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const catalog = await getMarketplaceCatalog();
   const category = catalog.categories.find((c) => c.slug === slug);
   if (!category) {
-    return { title: "Tech Marketplace — UniMe" };
+    return {
+      title: "Tech Marketplace | UniMe",
+      robots: { index: false, follow: false },
+    };
   }
+  const title = buildCategoryTitle(category);
+  const description = clampText(category.description, 155);
+  const path = `/marketplace/${category.slug}`;
+
   return {
-    title: `${category.name} Prices in Sri Lanka — UniMe Marketplace`,
-    description: category.description,
-    alternates: { canonical: `/marketplace/${category.slug}` },
+    title,
+    description,
+    alternates: { canonical: path },
+    ...(category.kind === "p2p" ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      title,
+      description,
+      url: path,
+      siteName: "UniMe",
+      type: "website",
+      locale: "en_LK",
+      images: [
+        {
+          url: "/share.png",
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/share.png"],
+    },
   };
 }
 
@@ -51,6 +82,47 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
   const isSignedIn = Boolean(authCtx?.user);
   const isVerified = profile?.verificationStatus === "verified";
   const categoryProducts = catalog.products.filter((p) => p.categoryId === category.id);
+  const categoryUrl = `${SITE_URL}/marketplace/${category.slug}`;
+  const categorySchema =
+    category.kind !== "p2p"
+      ? {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              "@id": `${categoryUrl}#collection`,
+              name: category.name,
+              description: category.description,
+              url: categoryUrl,
+              numberOfItems: categoryProducts.length,
+              isPartOf: { "@id": `${SITE_URL}/#website` },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: `${SITE_URL}/`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Marketplace",
+                  item: `${SITE_URL}/marketplace`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: category.name,
+                  item: categoryUrl,
+                },
+              ],
+            },
+          ],
+        }
+      : null;
 
   return (
     <AccountShell
@@ -63,6 +135,12 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
         ) : undefined
       }
     >
+      {categorySchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(categorySchema) }}
+        />
+      )}
       <div className="mkt-wrap">
         <nav className="mkt-breadcrumb" aria-label="Breadcrumb">
           <Link

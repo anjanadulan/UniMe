@@ -4,7 +4,7 @@ A student platform for university communities in Sri Lanka, starting with IT sup
 
 UniMe is in early development. A student survey is helping identify common problems and choose which services to launch first.
 
-[Live site](https://uni-me.vercel.app) · [Take the student survey](https://forms.gle/3QY4jTiZkqCAArmc9) · [Web development guide](web/README.md) · [Download the A4 survey poster](output/pdf/uni-me-survey-wall-poster-A4.pdf)
+[Live site](https://uni-me.aw1.workers.dev) · [Take the student survey](https://forms.gle/3QY4jTiZkqCAArmc9) · [Web development guide](web/README.md) · [Download the A4 survey poster](output/pdf/uni-me-survey-wall-poster-A4.pdf)
 
 ## Current status
 

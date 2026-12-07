@@ -1,21 +1,17 @@
 # UniMe
 
-> Pre-launch platform for university students in Sri Lanka, starting with campus IT support and a student tech marketplace.
+> Early-access student platform for university communities in Sri Lanka, offering live tech price comparison across local Sri Lankan stores, UniMe AI study help, and verified campus chat.
 
-## Overview
+## Tech Marketplace
 
-UniMe is currently in early pre-launch development (`https://uni-me.vercel.app/`). Registration is not open yet and no launch date has been announced. A 3-minute student survey is collecting votes to prioritize which services launch first in the initial campus pilot.
+- [UniMe Tech Marketplace](https://uni-me.aw1.workers.dev/marketplace): Compare Sri Lankan LKR prices across local electronics and computer stores.
+- [Electronics and IoT Components](https://uni-me.aw1.workers.dev/marketplace/electronics-iot): Microcontrollers, sensors, motors, displays, and prototyping parts in Sri Lanka.
+- [Laptop and Desktop Accessories](https://uni-me.aw1.workers.dev/marketplace/laptop-accessories): SSDs, laptop RAM, keyboards, mice, USB-C hubs, and chargers.
+- [Project Kits and Lab Gear](https://uni-me.aw1.workers.dev/marketplace/project-kits-lab): Robotics kits, multimeters, soldering tools, and engineering calculators.
 
-## Proposed Campus Services
+## Platform & Participation
 
-- [Coding support](https://uni-me.vercel.app/#coding): Debugging help and explanations so students understand their code.
-- [Website and app development](https://uni-me.vercel.app/#web-apps): Help building, improving, or fixing a website or app.
-- [IoT and electronics support](https://uni-me.vercel.app/#iot): Help with circuits, hardware assembly, and project troubleshooting.
-- [Computer setup](https://uni-me.vercel.app/#computer-setup): Software installation and configuration for student computers.
-- [IT assignment tutoring](https://uni-me.vercel.app/#it-tutoring): Explanations, guidance, and feedback to help students learn.
-- [Tech marketplace](https://uni-me.vercel.app/#tech-marketplace): Buy and sell computers, accessories, components, and project kits.
-
-## Participation & Source
-
-- [Campus Survey](https://forms.gle/uFRiuPY5a9wJiV566): Vote on which proposed services launch first (~3 minutes).
+- [UniMe Home](https://uni-me.aw1.workers.dev/): Early-access campus pilot overview, proposed IT support services, and student FAQ.
+- [Campus Survey](https://forms.gle/uFRiuPY5a9wJiV566): Vote on which campus services launch next (~3 minutes).
+- [WhatsApp Channel](https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R): Follow Sri Lankan campus rollout updates.
 - [GitHub Repository](https://github.com/anjanadulan/UniMe): Public source code and development documentation.

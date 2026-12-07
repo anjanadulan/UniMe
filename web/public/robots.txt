@@ -1,5 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /login
+Disallow: /ai
+Disallow: /chat
+Disallow: /onboarding
+Disallow: /settings/
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
-Sitemap: https://uni-me.vercel.app/sitemap.xml
+Sitemap: https://uni-me.aw1.workers.dev/sitemap.xml

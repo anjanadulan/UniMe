@@ -7,8 +7,8 @@ import "@/styles/layout.css";
 import "@/styles/motion.css";
 import "@/styles/unime.css";
 import "@/styles/app-accounts.css";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.aw1.workers.dev").replace(/\/+$/, "");
 const CF_BEACON_TOKEN =
   process.env.NEXT_PUBLIC_CF_BEACON_TOKEN || "8b39e26515694a27adc3f3ab4fa0f714";
 
@@ -21,7 +21,7 @@ const organizationSchema = {
       name: "UniMe",
       url: `${SITE_URL}/`,
       description:
-        "A student platform in early development for university communities in Sri Lanka, starting with campus IT support and a student tech marketplace.",
+        "An early-access student platform for university communities in Sri Lanka, offering live tech price comparison across local stores, UniMe AI study help, and verified campus chat.",
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/icon.svg`,
@@ -39,7 +39,7 @@ const organizationSchema = {
       url: `${SITE_URL}/`,
       name: "UniMe",
       description:
-        "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
+        "Early-access platform for Sri Lankan university students: local electronics price comparison, UniMe AI study support, and verified campus chat.",
       inLanguage: "en",
       publisher: {
         "@id": `${SITE_URL}/#organization`,
@@ -50,22 +50,18 @@ const organizationSchema = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
+  title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
   description:
-    "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace. Vote in our 3-minute survey.",
+    "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
   applicationName: "UniMe",
-  alternates: {
-    canonical: "/",
-  },
   verification: {
     google: "OfiOqK86JYEhqeGKT4gsEX_eeErwFwav0jKrvhvDq4I",
   },
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
-    title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
+    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
     description:
-      "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace (~3 min survey).",
-    url: "/",
+      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
     siteName: "UniMe",
     type: "website",
     locale: "en_LK",
@@ -74,15 +70,15 @@ export const metadata: Metadata = {
         url: "/share.png",
         width: 1200,
         height: 630,
-        alt: "UniMe — Campus pilot for Sri Lankan university students",
+        alt: "UniMe — Student platform for university life in Sri Lanka",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "UniMe — Sri Lanka University Tech Marketplace & IT Support",
+    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
     description:
-      "Pre-launch campus pilot for Sri Lankan university students: coding support, IoT help, IT tutoring, and a student tech marketplace.",
+      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
     images: ["/share.png"],
   },
 };

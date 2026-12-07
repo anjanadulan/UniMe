@@ -10,6 +10,7 @@ import {
   formatRelativeChecked,
   getCatalogProductBySlug,
 } from "@/lib/marketplace/queries";
+import { SITE_URL, buildProductDescription, buildProductTitle } from "@/lib/seo";
 import "@/styles/marketplace.css";
 
 export const dynamic = "force-dynamic";
@@ -22,13 +23,41 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const { product } = await getCatalogProductBySlug(slug);
   if (!product) {
-    return { title: "Item not found — UniMe Marketplace" };
+    return {
+      title: "Item Not Found | UniMe",
+      robots: { index: false, follow: false },
+    };
   }
-  const lowest = product.lowestPriceLkr ? ` from ${formatLkr(product.lowestPriceLkr)}` : "";
+  const title = buildProductTitle(product.name);
+  const description = buildProductDescription({
+    name: product.name,
+    shortSpecs: product.shortSpecs,
+    offerCount: product.offers.length,
+    lowestPriceLkr: product.lowestPriceLkr,
+    formattedLowest: product.lowestPriceLkr !== null ? formatLkr(product.lowestPriceLkr) : null,
+  });
+  const itemPath = `/marketplace/item/${product.slug}`;
+  const ogImage = product.imageUrl || "/share.png";
+
   return {
-    title: `${product.name} Price in Sri Lanka${lowest} — UniMe Marketplace`,
-    description: `Compare ${product.name} prices across ${product.offers.length} Sri Lankan tech stores. ${product.shortSpecs}`,
-    alternates: { canonical: `/marketplace/item/${product.slug}` },
+    title,
+    description,
+    alternates: { canonical: itemPath },
+    openGraph: {
+      title,
+      description,
+      url: itemPath,
+      siteName: "UniMe",
+      type: "website",
+      locale: "en_LK",
+      images: [{ url: ogImage, alt: product.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 
@@ -45,6 +74,83 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
 
   const profile = authCtx?.profile;
   const bestOfferId = product.offers.find((o) => o.inStock)?.id ?? product.offers[0]?.id;
+  const itemUrl = `${SITE_URL}/marketplace/item/${product.slug}`;
+  const productNode: Record<string, unknown> = {
+    "@type": "Product",
+    "@id": `${itemUrl}#product`,
+    name: product.name,
+    description: product.shortSpecs,
+    url: itemUrl,
+    category: product.categoryName,
+  };
+  if (product.imageUrl) {
+    productNode.image = [product.imageUrl];
+  }
+  if (product.brand) {
+    productNode.brand = {
+      "@type": "Brand",
+      name: product.brand,
+    };
+  }
+  if (product.offers.length > 0 && product.lowestPriceLkr !== null) {
+    productNode.offers = {
+      "@type": "AggregateOffer",
+      priceCurrency: "LKR",
+      lowPrice: product.lowestPriceLkr,
+      highPrice: product.highestPriceLkr ?? product.lowestPriceLkr,
+      offerCount: product.offers.length,
+      availability:
+        product.inStockCount > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      offers: product.offers.map((offer) => ({
+        "@type": "Offer",
+        url: offer.productUrl,
+        priceCurrency: "LKR",
+        price: offer.priceLkr,
+        availability: offer.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: {
+          "@type": "Organization",
+          name: offer.vendorName,
+        },
+      })),
+    };
+  }
+
+  const itemSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      productNode,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Marketplace",
+            item: `${SITE_URL}/marketplace`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.categoryName,
+            item: `${SITE_URL}/marketplace/${product.categorySlug}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: product.name,
+            item: itemUrl,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <AccountShell
@@ -57,6 +163,10 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
         ) : undefined
       }
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemSchema) }}
+      />
       <div className="mkt-wrap">
         <nav className="mkt-breadcrumb" aria-label="Breadcrumb">
           <Link

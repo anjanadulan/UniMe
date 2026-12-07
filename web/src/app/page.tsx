@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import GsapMotion from "@/components/GsapMotion";
 import Navbar from "@/components/Navbar";
@@ -6,10 +7,43 @@ import HeroVisual from "@/components/HeroVisual";
 import FooterDirectory from "@/components/FooterDirectory";
 import ShareButton from "@/components/ShareButton";
 import CornerBot from "@/components/CornerBot";
+import { SITE_URL } from "@/lib/seo";
 
 const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
 const WHATSAPP_URL = "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R";
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://uni-me.aw1.workers.dev").replace(/\/+$/, "");
+
+export const metadata: Metadata = {
+  title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+  description:
+    "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+    description:
+      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+    url: "/",
+    siteName: "UniMe",
+    type: "website",
+    locale: "en_LK",
+    images: [
+      {
+        url: "/share.png",
+        width: 1200,
+        height: 630,
+        alt: "UniMe — Student platform for university life in Sri Lanka",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+    description:
+      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+    images: ["/share.png"],
+  },
+};
 
 const itServices = [
   { id: "coding", num: "01", name: "Coding support", detail: "Debugging help and explanations so you understand your code." },
@@ -54,7 +88,7 @@ const homeSchema = {
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web",
       description:
-        "Pre-launch campus pilot web platform for Sri Lankan university students to vote on proposed IT support services and a student tech marketplace.",
+        "Early-access campus platform for Sri Lankan university students featuring local electronics price comparison, UniMe AI study support, and verified campus chat.",
       provider: {
         "@id": `${SITE_URL}/#organization`,
       },

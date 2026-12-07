@@ -127,8 +127,8 @@ export default function MarketplaceClient({
             </div>
           ) : (
             <div className="mkt-grid">
-              {searchResults.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {searchResults.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 4} />
               ))}
             </div>
           )}
@@ -185,8 +185,8 @@ export default function MarketplaceClient({
             </div>
 
             <div className="mkt-grid">
-              {popularProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {popularProducts.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 4} />
               ))}
             </div>
           </section>

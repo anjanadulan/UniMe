@@ -161,14 +161,17 @@ function HardwareArtwork({ variant }: { variant: VisualVariant }) {
 export function ProductVisual({
   product,
   large = false,
+  priority = false,
 }: {
   product: MarketplaceProductDTO;
   large?: boolean;
+  priority?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(product.imageUrl && !imgFailed);
   const tone = pickStageTone(product.categorySlug);
   const variant = pickVisualVariant(product);
+  const isPriority = Boolean(priority || large);
 
   return (
     <div
@@ -197,7 +200,11 @@ export function ProductVisual({
           src={product.imageUrl!}
           alt={product.name}
           className="mkt-stage__img"
-          loading="lazy"
+          width={large ? 960 : 640}
+          height={large ? 540 : 420}
+          loading={isPriority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={isPriority ? "high" : undefined}
           onError={() => setImgFailed(true)}
         />
       ) : (
@@ -209,14 +216,20 @@ export function ProductVisual({
   );
 }
 
-export default function ProductCard({ product }: { product: MarketplaceProductDTO }) {
+export default function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: MarketplaceProductDTO;
+  priority?: boolean;
+}) {
   const href = `/marketplace/item/${product.slug}`;
   const bestOffer = product.offers.find((o) => o.inStock) ?? product.offers[0];
 
   return (
     <article className="mkt-pcard">
       <Link href={href} className="mkt-pcard__media" aria-label={product.name}>
-        <ProductVisual product={product} />
+        <ProductVisual product={product} priority={priority} />
       </Link>
 
       <div className="mkt-pcard__body">
