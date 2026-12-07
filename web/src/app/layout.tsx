@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
   applicationName: "UniMe",
   verification: {
-    google: "OfiOqK86JYEhqeGKT4gsEX_eeErwFwav0jKrvhvDq4I",
+    google: "0P556Yf8txtXavyBZIfdTusdD1SXsMW4bQE91Ejrj7w",
   },
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
@@ -106,6 +106,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
+        <meta
+          name="google-site-verification"
+          content="OfiOqK86JYEhqeGKT4gsEX_eeErwFwav0jKrvhvDq4I"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:
