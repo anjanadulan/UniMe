@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   description:
     "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
   alternates: {
-    canonical: "/",
+    canonical: `${SITE_URL}/`,
   },
   openGraph: {
     title: "UniMe | University Student Platform in Sri Lanka",
     description:
       "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
-    url: "/",
+    url: `${SITE_URL}/`,
     siteName: "UniMe",
     type: "website",
     locale: "en_LK",

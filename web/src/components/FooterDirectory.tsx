@@ -51,11 +51,14 @@ export default function FooterDirectory({
     },
     {
       id: "participate",
-      title: "Participate",
+      title: "Trust & Contact",
       links: [
+        { href: "/about", label: "About UniMe" },
+        { href: "/privacy", label: "Privacy Policy" },
+        { href: "/terms", label: "Terms of Use" },
+        { href: "/contact", label: "Contact & Feedback" },
         { href: surveyUrl, label: "Campus survey", badge: "Open", badgeLive: true, external: true },
         { href: whatsappUrl, label: "WhatsApp channel", badge: "Live", badgeLive: true, external: true },
-        { href: "#top", label: "Back to top" },
       ],
     },
   ];

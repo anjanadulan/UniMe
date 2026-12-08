@@ -1,0 +1,27 @@
+{
+  "name": "UniMe — University Student Platform in Sri Lanka",
+  "short_name": "UniMe",
+  "description": "Compare Sri Lankan tech prices, use UniMe AI for study help, and join verified campus chat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafcfb",
+  "theme_color": "#0d6e5c",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

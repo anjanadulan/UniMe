@@ -257,11 +257,55 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
             </div>
           </section>
         ) : (
-          <CategoryClient
-            category={category}
-            products={categoryProducts}
-            vendors={catalog.vendors}
-          />
+          <>
+            <section aria-labelledby="cat-catalog-heading" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div className="mkt-section-head">
+                <h2 id="cat-catalog-heading" className="mkt-section-title">
+                  Compare {category.shortName} Prices in Sri Lanka
+                </h2>
+                <span style={{ fontSize: "13px", color: "var(--muted)" }}>
+                  {categoryProducts.length} student items tracked across local LKR retailers
+                </span>
+              </div>
+              <CategoryClient
+                category={category}
+                products={categoryProducts}
+                vendors={catalog.vendors}
+              />
+            </section>
+
+            <section className="mkt-panel" aria-labelledby="cat-guides-heading">
+              <div className="mkt-section-head">
+                <div>
+                  <p className="mkt-eyebrow">Buying Tips &amp; Verification</p>
+                  <h2 id="cat-guides-heading" className="mkt-section-title" style={{ marginTop: "4px" }}>
+                    Before ordering {category.shortName.toLowerCase()} from local stores
+                  </h2>
+                </div>
+                <Link href="/marketplace/methodology" className="account-nav-link">
+                  Price methodology →
+                </Link>
+              </div>
+              <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.6, color: "var(--muted)" }}>
+                Always verify exact hardware variants (such as pin count, CP2102 vs. CH340 USB
+                bridge, DDR4 vs. DDR5 generation, or included cables) on the retailer product page
+                before checkout. Rows marked <em>Verified listing</em> link directly to the exact
+                store SKU with a recorded check date; rows marked <em>Unverified search</em> open
+                store search until exact links are confirmed.
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                <Link href="/marketplace/guides/esp32-devkit-v1" className="mkt-badge" style={{ textDecoration: "none", padding: "6px 12px", color: "var(--ink)" }}>
+                  ESP32 DevKit V1 30-Pin Guide →
+                </Link>
+                <Link href="/marketplace/guides/arduino-uno-r3-ch340" className="mkt-badge" style={{ textDecoration: "none", padding: "6px 12px", color: "var(--ink)" }}>
+                  Arduino Uno R3 CH340G Guide →
+                </Link>
+                <Link href="/marketplace/guides/student-laptop-upgrade" className="mkt-badge" style={{ textDecoration: "none", padding: "6px 12px", color: "var(--ink)" }}>
+                  Student Laptop SSD &amp; RAM Guide →
+                </Link>
+              </div>
+            </section>
+          </>
         )}
       </div>
     </AccountShell>

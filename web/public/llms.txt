@@ -8,13 +8,23 @@
 - [Electronics and IoT Components](https://uni-me.aw1.workers.dev/marketplace/electronics-iot): Microcontrollers, sensors, motors, displays, and prototyping parts in Sri Lanka.
 - [Laptop and Desktop Accessories](https://uni-me.aw1.workers.dev/marketplace/laptop-accessories): SSDs, laptop RAM, keyboards, mice, USB-C hubs, and chargers.
 - [Project Kits and Lab Gear](https://uni-me.aw1.workers.dev/marketplace/project-kits-lab): Robotics kits, multimeters, soldering tools, and engineering calculators.
-- [Compatibility & Buying Guides](https://uni-me.aw1.workers.dev/marketplace/guides): Practical notes for ESP32, Arduino Uno R3, and student laptop RAM/SSD upgrades in Sri Lanka.
 - [Price Comparison Methodology](https://uni-me.aw1.workers.dev/marketplace/methodology): How UniMe verifies exact retailer listings, records check timestamps, and marks unverified store links.
 
-## Platform & Participation
+## Compatibility & Buying Guides
+
+- [All Hardware Guides](https://uni-me.aw1.workers.dev/marketplace/guides): Sri Lankan student hardware compatibility checklists.
+- [ESP32 DevKit V1 30-Pin Guide](https://uni-me.aw1.workers.dev/marketplace/guides/esp32-devkit-v1): 30-pin vs 38-pin, CP2102 vs CH340, and 3.3V sensor wiring checks.
+- [Arduino Uno R3 CH340G Guide](https://uni-me.aw1.workers.dev/marketplace/guides/arduino-uno-r3-ch340): CH340 driver setup, 4WD robotics power safety, and starter kit value.
+- [Student Laptop Upgrade Guide](https://uni-me.aw1.workers.dev/marketplace/guides/student-laptop-upgrade): M.2 NVMe slot compatibility, DDR4 vs DDR5 SO-DIMM checks, and tools.
+
+## Platform, Trust & Legal
 
 - [UniMe Home](https://uni-me.aw1.workers.dev/): Early-access platform, public price comparison, sign-in tools, and student FAQ.
 - [Student AI & Campus Chat Eligibility](https://uni-me.aw1.workers.dev/student-tools): Who qualifies for UniMe AI and verified campus chat, plus how verification works.
+- [About UniMe](https://uni-me.aw1.workers.dev/about): Who builds UniMe, Sri Lankan campus focus, and editorial independence.
+- [Privacy Policy](https://uni-me.aw1.workers.dev/privacy): Google OAuth, university email verification, private Student ID storage, and account deletion.
+- [Terms of Use](https://uni-me.aw1.workers.dev/terms): Independent price-comparison disclaimer, academic integrity, and campus chat rules.
+- [Contact & Feedback](https://uni-me.aw1.workers.dev/contact): Report outdated prices, request university domains, or reach the maintainers.
 - [Campus Survey](https://forms.gle/uFRiuPY5a9wJiV566): Vote on which campus services launch next (~3 minutes).
 - [WhatsApp Channel](https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R): Follow Sri Lankan campus rollout updates.
 - [GitHub Repository](https://github.com/anjanadulan/UniMe): Public source code and development documentation.

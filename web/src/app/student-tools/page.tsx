@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Bot, CheckCircle2, MessageSquare, ShieldCheck, Store } from "lucide-react";
+import { ArrowLeft, Bot, CheckCircle2, GraduationCap, MessageSquare, ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
 import AccountShell from "@/components/AccountShell";
 import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
@@ -8,7 +8,7 @@ import "@/styles/marketplace.css";
 
 const PAGE_TITLE = "Student Access: UniMe AI & Verified Campus Chat | UniMe";
 const PAGE_DESCRIPTION =
-  "See who qualifies for UniMe AI study help and verified Sri Lankan campus chat, how university email and Student ID verification work, and how to sign in.";
+  "See how Sri Lankan university students qualify for UniMe AI study help and verified campus chat via campus Google email or private Student ID checks.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -35,6 +35,17 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+const SUPPORTED_CAMPUSES = [
+  "University of Colombo (UoC & UCSC)",
+  "University of Moratuwa (UoM)",
+  "University of Peradeniya (UoP)",
+  "University of Sri Jayewardenepura (USJ)",
+  "University of Kelaniya (UoK)",
+  "University of Ruhuna (UoR)",
+  "Sabaragamuwa, Wayamba, Rajarata & Eastern Universities",
+  "SLIIT, IIT, NSBM, KDU, APIIT & recognized private institutes",
+];
+
 export default async function StudentToolsOverviewPage() {
   const authCtx = await getOptionalAuthenticatedContext().catch(() => null);
   const profile = authCtx?.profile;
@@ -51,6 +62,7 @@ export default async function StudentToolsOverviewPage() {
         name: "UniMe Student Tools & Eligibility",
         description: PAGE_DESCRIPTION,
         url: pageUrl,
+        dateModified: "2026-12-08",
         isPartOf: { "@id": `${SITE_URL}/#website` },
       },
       {
@@ -98,10 +110,11 @@ export default async function StudentToolsOverviewPage() {
 
         <section className="mkt-hero">
           <p className="mkt-eyebrow">UniMe Early Access · Sri Lanka</p>
-          <h1 className="mkt-hero__title">UniMe AI &amp; Verified Campus Chat</h1>
+          <h1 className="mkt-hero__title">UniMe AI &amp; Verified Campus Chat for Sri Lankan Students</h1>
           <p className="mkt-hero__lead">
-            Anyone can browse the public Tech Marketplace without an account. Sign in with Google to
-            unlock UniMe AI study help and verify your Sri Lankan university status for campus chat.
+            Anyone can browse the public UniMe Tech Marketplace without an account. Signing in with
+            Google unlocks UniMe AI study assistance and verified campus chat rooms built
+            specifically for university communities across Sri Lanka.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", paddingTop: "6px" }}>
             {!isSignedIn ? (
@@ -124,6 +137,32 @@ export default async function StudentToolsOverviewPage() {
           </div>
         </section>
 
+        <figure
+          className="mkt-panel"
+          style={{ margin: 0, padding: "14px", gap: "10px" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/share.png"
+            alt="UniMe student platform overview showing local Sri Lankan tech price comparison, UniMe AI study assistant, and verified campus chat"
+            width={1200}
+            height={630}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            style={{
+              width: "100%",
+              height: "auto",
+              borderRadius: "14px",
+              border: "1px solid var(--line)",
+            }}
+          />
+          <figcaption style={{ fontSize: "12.5px", color: "var(--muted)", textAlign: "center" }}>
+            UniMe combines public Sri Lankan tech price comparison with signed-in student study
+            tools and moderated campus chat.
+          </figcaption>
+        </figure>
+
         <div className="mkt-cat-grid">
           <section className="mkt-panel">
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -136,8 +175,9 @@ export default async function StudentToolsOverviewPage() {
               </div>
             </div>
             <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
-              Built for Sri Lankan university coursework, coding debugging, electronics wiring checks,
-              and exam revision—with explanations designed to help you learn rather than copy.
+              Designed for Sri Lankan university coursework, coding debugging, hardware project
+              wiring checks, and exam revision—focusing on step-by-step understanding rather than
+              blind copy-paste answers.
             </p>
             <ul
               style={{
@@ -145,16 +185,29 @@ export default async function StudentToolsOverviewPage() {
                 paddingLeft: "18px",
                 display: "flex",
                 flexDirection: "column",
-                gap: "6px",
+                gap: "8px",
                 fontSize: "13.5px",
                 lineHeight: 1.55,
                 color: "var(--ink)",
                 listStyle: "disc",
               }}
             >
-              <li>Code walkthroughs, error debugging, and data-structures explanations.</li>
-              <li>ESP32, Arduino, circuit wiring, and semester project troubleshooting.</li>
-              <li>Free daily prompt quota for signed-in UniMe accounts.</li>
+              <li>
+                <strong>Code &amp; algorithm walkthroughs:</strong> Trace Python, Java, C/C++, React,
+                and SQL errors with clear explanations of root causes.
+              </li>
+              <li>
+                <strong>IoT &amp; embedded project checks:</strong> Double-check ESP32 3.3V wiring,
+                Arduino Uno CH340 setup, sensor libraries, and power-supply sizing.
+              </li>
+              <li>
+                <strong>Local browser history:</strong> Your chat transcripts stay in your own
+                browser storage; UniMe only counts daily prompt quotas server-side.
+              </li>
+              <li>
+                <strong>Fast &amp; Smart modes:</strong> Switch between quick concept answers and
+                deeper reasoning with a free daily early-access prompt allowance.
+              </li>
             </ul>
             <div style={{ marginTop: "auto", paddingTop: "6px" }}>
               <Link
@@ -177,8 +230,9 @@ export default async function StudentToolsOverviewPage() {
               </div>
             </div>
             <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
-              Moderated campus discussion rooms where students across Sri Lankan state and private
-              universities share project advice, lab notes, and local hardware tips.
+              Moderated Sri Lankan university discussion rooms where students ask project questions,
+              compare local component shops, and coordinate across faculties without anonymous
+              classifieds spam.
             </p>
             <ul
               style={{
@@ -186,16 +240,29 @@ export default async function StudentToolsOverviewPage() {
                 paddingLeft: "18px",
                 display: "flex",
                 flexDirection: "column",
-                gap: "6px",
+                gap: "8px",
                 fontSize: "13.5px",
                 lineHeight: 1.55,
                 color: "var(--ink)",
                 listStyle: "disc",
               }}
             >
-              <li>Access is gated to signed-in members to reduce spam and anonymous bots.</li>
-              <li>Verified badges show confirmed Sri Lankan university status.</li>
-              <li>Built-in moderation and reporting controls keep rooms constructive.</li>
+              <li>
+                <strong>Student-verified badges:</strong> Easily distinguish verified Sri Lankan
+                university students from unverified newcomers.
+              </li>
+              <li>
+                <strong>Focused campus rooms:</strong> Ask for debugging help, local lab-part
+                availability, or laptop upgrade recommendations.
+              </li>
+              <li>
+                <strong>Active safety moderation:</strong> Built-in message reporting, rate limits,
+                and clear community rules keep channels constructive.
+              </li>
+              <li>
+                <strong>Ready for Campus Buy &amp; Sell (v1.1):</strong> Verifying your student
+                status now also unlocks day-one posting when P2P campus listings open.
+              </li>
             </ul>
             <div style={{ marginTop: "auto", paddingTop: "6px" }}>
               <Link
@@ -214,11 +281,12 @@ export default async function StudentToolsOverviewPage() {
             <p className="mkt-eyebrow">Who qualifies &amp; how verification works</p>
           </div>
           <h2 id="eligibility-heading" className="mkt-section-title">
-            Two ways Sri Lankan university students get verified
+            Two ways Sri Lankan university students verify their account
           </h2>
           <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
-            Students from any UGC-recognized state university, private university, or Sri Lankan
-            higher-education institute can join UniMe free during early access.
+            Undergraduates, postgraduates, and diploma students enrolled at any UGC-recognized Sri
+            Lankan state university, private university, or higher-education institute can join free
+            during early access.
           </p>
           <div className="mkt-cat-grid">
             <div className="mkt-p2p-rules">
@@ -227,7 +295,8 @@ export default async function StudentToolsOverviewPage() {
                 <span>
                   <strong>Option 1 · Instant University Google Email:</strong> Sign in with your
                   official campus Google Workspace email (for example, supported{" "}
-                  <code>.ac.lk</code> domains) and your student status verifies automatically.
+                  <code>.ac.lk</code> university domains). UniMe confirms Google OAuth ownership and
+                  grants verified status immediately—no ID photo needed.
                 </span>
               </div>
             </div>
@@ -235,17 +304,39 @@ export default async function StudentToolsOverviewPage() {
               <div className="mkt-p2p-rule">
                 <CheckCircle2 size={18} style={{ color: "var(--action)", flexShrink: 0 }} aria-hidden />
                 <span>
-                  <strong>Option 2 · Student ID Photo Check:</strong> Sign in with any personal
-                  Google account, then upload your university Student ID in{" "}
+                  <strong>Option 2 · Private Student ID Check:</strong> If your university uses
+                  Microsoft 365/Outlook or you prefer signing in with personal Gmail, upload a photo
+                  of your Student ID in{" "}
                   <Link
                     href={isSignedIn ? "/settings/profile#verification-h" : "/login"}
                     style={{ color: "var(--action)", textDecoration: "underline", fontWeight: 600 }}
                   >
                     Profile Settings
-                  </Link>{" "}
-                  for private verification review.
+                  </Link>
+                  . Files are stored in a private Cloudflare R2 bucket and reviewed solely for
+                  campus verification.
                 </span>
               </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "6px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <GraduationCap size={17} style={{ color: "var(--action)" }} aria-hidden />
+              <h3 className="mkt-section-title" style={{ fontSize: "17px" }}>
+                Supported Sri Lankan Universities &amp; Institutes
+              </h3>
+            </div>
+            <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.55, color: "var(--muted)" }}>
+              Students from all recognized campuses across Sri Lanka can select their university
+              during onboarding (or enter a custom institute name):
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {SUPPORTED_CAMPUSES.map((campus) => (
+                <span key={campus} className="mkt-badge" style={{ padding: "5px 11px", color: "var(--ink)" }}>
+                  {campus}
+                </span>
+              ))}
             </div>
           </div>
 
@@ -256,15 +347,22 @@ export default async function StudentToolsOverviewPage() {
               alignItems: "center",
               justifyContent: "space-between",
               gap: "12px",
-              paddingTop: "8px",
+              paddingTop: "10px",
               borderTop: "1px solid var(--line)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px", color: "var(--muted)" }}>
-              <Store size={16} style={{ color: "var(--action)" }} aria-hidden />
+              <Store size={16} style={{ color: "var(--action)", flexShrink: 0 }} aria-hidden />
               <span>
-                <strong>Planned next:</strong> Campus Buy &amp; Sell (v1.1) will let verified
-                students post used tech gear.
+                <strong>Privacy &amp; control:</strong> Read our{" "}
+                <Link href="/privacy" style={{ color: "var(--action)", textDecoration: "underline" }}>
+                  Privacy Policy
+                </Link>{" "}
+                or{" "}
+                <Link href="/terms" style={{ color: "var(--action)", textDecoration: "underline" }}>
+                  Terms of Use
+                </Link>{" "}
+                for how verification records and account deletion work.
               </span>
             </div>
             {isSignedIn && isVerified ? (

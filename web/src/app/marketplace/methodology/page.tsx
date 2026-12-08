@@ -143,8 +143,8 @@ export default async function MarketplaceMethodologyPage() {
               <li>
                 <strong>Unverified search:</strong> If a store blocks automated checks or its exact
                 SKU URL is pending verification, UniMe labels the row{" "}
-                <em>Unverified search</em> with a <em>Search retailer</em> link and excludes it from
-                verified lowest-price claims and Offer schema markup.
+                <em>Unverified search</em> with a Google site-search link (<em>Find on store</em>)
+                and excludes it from verified lowest-price claims and Offer schema markup.
               </li>
               <li>
                 <strong>Stale observation:</strong> Verified rows older than 30 days are marked{" "}

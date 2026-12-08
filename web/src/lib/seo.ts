@@ -6,22 +6,22 @@ export const CATEGORY_SEO_MAP: Record<string, { title: string; description: stri
   "electronics-iot": {
     title: "Electronics & IoT Component Prices in Sri Lanka | UniMe",
     description:
-      "Compare Sri Lankan store prices for microcontrollers, sensors, motor drivers, displays and prototyping parts.",
+      "Compare Sri Lankan LKR store prices and tracked stock for ESP32, Arduino, sensors, motor drivers, OLED displays, and university prototyping parts.",
   },
   "laptop-accessories": {
     title: "Laptop & Desktop Accessory Prices in Sri Lanka | UniMe",
     description:
-      "Compare Sri Lankan store prices for SSDs, laptop RAM, USB-C hubs, keyboards, mice and chargers.",
+      "Compare Sri Lankan LKR store prices for NVMe SSDs, DDR4 and DDR5 laptop RAM, USB-C hubs, mechanical keyboards, mice, and GaN chargers.",
   },
   "project-kits-lab": {
     title: "Project Kits & Lab Gear Prices in Sri Lanka | UniMe",
     description:
-      "Compare Sri Lankan store prices for robotics kits, multimeters, soldering tools, logic analyzers and calculators.",
+      "Compare Sri Lankan LKR store prices for Arduino starter kits, 4WD robotics chassis, multimeters, soldering stations, and Casio calculators.",
   },
   "campus-p2p": {
     title: "Campus Buy & Sell Preview (v1.1) | UniMe",
     description:
-      "Preview the planned UniMe Campus Buy & Sell marketplace for verified university students in Sri Lanka.",
+      "Preview the planned UniMe Campus Buy & Sell marketplace for verified university students in Sri Lanka to trade used laptops and project gear.",
   },
 };
 
@@ -39,22 +39,22 @@ export const PRODUCT_SEO_MAP: Record<string, ProductSeoMeta> = {
   "esp32-devkit-v1-30pin": {
     shortName: "ESP32 DevKit V1 30-Pin",
     description:
-      "Compare Sri Lankan store prices and tracked stock for the ESP32 DevKit V1 30-pin board with Wi-Fi and Bluetooth.",
+      "Compare Sri Lankan store LKR prices, verified listings, and stock for the ESP32 DevKit V1 30-pin Wi-Fi and Bluetooth board on UniMe.",
   },
   "arduino-uno-r3-ch340": {
     shortName: "Arduino Uno R3 CH340G",
     description:
-      "Compare Sri Lankan store prices and tracked stock for the Arduino Uno R3-compatible board with CH340G and USB cable.",
+      "Compare Sri Lankan store LKR prices, verified listings, and stock for the Arduino Uno R3-compatible CH340G board with USB cable on UniMe.",
   },
   "arduino-uno-starter-kit-rfid": {
     shortName: "Arduino Uno R3 RFID Starter Kit",
     description:
-      "Compare Sri Lankan store prices and tracked stock for the Arduino Uno R3 starter kit with RFID.",
+      "Compare Sri Lankan store LKR prices and tracked stock for the Ultimate Arduino Uno R3 RFID starter learning kit with 30+ lab parts on UniMe.",
   },
   "kingston-nv2-500gb-nvme": {
     shortName: "Kingston NV2 500GB SSD",
     description:
-      "Compare Sri Lankan store prices and tracked stock for the Kingston NV2 500GB PCIe 4.0 NVMe M.2 SSD.",
+      "Compare Sri Lankan store LKR prices and tracked stock for the Kingston NV2 500GB PCIe 4.0 NVMe M.2 2280 laptop SSD across local shops.",
   },
   "arduino-nano-v3-usb-c": {
     shortName: "Arduino Nano V3 USB-C",
@@ -272,18 +272,23 @@ export function buildProductDescription(params: {
   }
 
   const cleanFull = params.name.replace(/\s+/g, " ").trim();
-  const fullSentence = `Compare Sri Lankan store prices and tracked stock for the ${cleanFull}.`;
+  const detailedSentence = `Compare Sri Lankan store LKR prices and tracked stock for the ${cleanFull} across local tech shops on UniMe.`;
+  if (detailedSentence.length <= 155) {
+    return detailedSentence;
+  }
+
+  const fullSentence = `Compare Sri Lankan store LKR prices and tracked stock for the ${cleanFull} on UniMe.`;
   if (fullSentence.length <= 155) {
     return fullSentence;
   }
 
   const shortModel = resolveShortProductName(cleanFull, params.slug);
-  const shortSentence = `Compare Sri Lankan store prices and tracked stock for the ${shortModel}.`;
+  const shortSentence = `Compare Sri Lankan store LKR prices and tracked stock for the ${shortModel} across local tech shops on UniMe.`;
   if (shortSentence.length <= 155) {
     return shortSentence;
   }
 
-  return `Compare Sri Lankan store prices for the ${trimCleanWords(shortModel, 100)}.`;
+  return `Compare Sri Lankan store LKR prices for the ${trimCleanWords(shortModel, 95)} on UniMe.`;
 }
 
 /**

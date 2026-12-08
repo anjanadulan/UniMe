@@ -107,6 +107,43 @@ export function isSearchListingUrl(rawUrl: string): boolean {
   }
 }
 
+/**
+ * Builds a resilient Google `site:` search URL for a retailer when an offer does
+ * not yet have a verified exact SKU URL, avoiding broken store-side search routes.
+ */
+export function buildRetailerSearchFallbackUrl(
+  vendorWebsite: string,
+  productName: string
+): string {
+  let host = "";
+  try {
+    host = new URL(vendorWebsite).hostname.replace(/^www\./i, "");
+  } catch {
+    host = "";
+  }
+
+  const parenCapacities =
+    productName
+      .match(/\(([^)]+)\)/g)
+      ?.flatMap((group) => group.match(/\b\d+(?:GB|TB|MB|W|V|mAh)\b/gi) ?? []) ?? [];
+
+  const stripped = productName
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\bcompatible\b/gi, " ")
+    .replace(/[+&/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const base = stripped.length >= 6 ? stripped : productName.trim();
+  const missingCaps = parenCapacities.filter(
+    (cap) => !base.toLowerCase().includes(cap.toLowerCase())
+  );
+  const terms = [base, ...missingCaps].join(" ").split(/\s+/).slice(0, 7).join(" ");
+  const query = host ? `site:${host} ${terms}` : terms;
+
+  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+}
+
 export function classifyOfferVerification(offer: {
   productUrl: string;
   fetchStatus: string;

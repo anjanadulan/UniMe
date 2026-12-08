@@ -7,6 +7,7 @@ import ProductCard, { ProductVisual } from "@/components/marketplace/ProductCard
 import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
 import { PRODUCT_COMPATIBILITY_NOTES } from "@/lib/marketplace/guides";
 import {
+  buildRetailerSearchFallbackUrl,
   formatAbsoluteCheckedDate,
   formatLkr,
   getCatalogProductBySlug,
@@ -291,12 +292,25 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                         <td>
                           <a
                             className="account-nav-link"
-                            href={offer.productUrl}
+                            href={
+                              offer.isExactListing
+                                ? offer.productUrl
+                                : buildRetailerSearchFallbackUrl(
+                                    offer.vendorWebsite,
+                                    product.name
+                                  )
+                            }
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel={
+                              offer.isExactListing
+                                ? "noopener noreferrer"
+                                : "noopener noreferrer nofollow"
+                            }
                             style={{ gap: "6px", minHeight: "34px", fontSize: "13px" }}
                           >
-                            {offer.isExactListing ? "Visit store" : "Search retailer"}
+                            {offer.isExactListing
+                              ? "Visit store"
+                              : `Find on ${offer.vendorName}`}
                             <ExternalLink size={13} aria-hidden />
                           </a>
                         </td>
@@ -310,7 +324,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
             <p style={{ margin: 0, fontSize: "12.5px", color: "var(--muted)", lineHeight: 1.55 }}>
               {product.hasVerifiedOffers
                 ? "The table shows the last recorded price and stock for each exact product listing. Open the retailer listing to confirm the current price, stock and delivery fees."
-                : "Rows labeled Unverified search currently link to retailer search pages while exact SKU URLs are being verified, and are excluded from structured price markup. Open the retailer to confirm current price, stock and delivery fees."}{" "}
+                : "Rows labeled Unverified search use a Google site-search link for that retailer while exact SKU URLs are being verified, and are excluded from structured price markup. Open the listing to confirm current price, stock and delivery fees."}{" "}
               <Link
                 href="/marketplace/methodology"
                 style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
@@ -414,7 +428,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                 </h2>
               </div>
               <Link
-                href={`/marketplace/guides#${compatibility.guideAnchor}`}
+                href={`/marketplace/guides/${compatibility.guideSlug}`}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",

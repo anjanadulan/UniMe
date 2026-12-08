@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Calendar } from "lucide-react";
 import Link from "next/link";
 import AccountShell from "@/components/AccountShell";
 import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
@@ -10,7 +10,7 @@ import "@/styles/marketplace.css";
 
 const PAGE_TITLE = "Hardware Compatibility & Buying Guides | UniMe";
 const PAGE_DESCRIPTION =
-  "Practical compatibility checklists for ESP32 DevKit V1, Arduino Uno R3 CH340G, and student laptop SSD and RAM upgrades in Sri Lanka.";
+  "Read dedicated Sri Lankan student hardware guides for ESP32 DevKit V1, Arduino Uno R3 CH340G, and laptop NVMe SSD and RAM upgrades before ordering.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -57,6 +57,15 @@ export default async function MarketplaceGuidesPage() {
         description: PAGE_DESCRIPTION,
         url: pageUrl,
         isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: BUYING_GUIDES.map((guide, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: guide.title,
+            url: `${SITE_URL}/marketplace/guides/${guide.slug}`,
+          })),
+        },
       },
       {
         "@type": "BreadcrumbList",
@@ -111,120 +120,78 @@ export default async function MarketplaceGuidesPage() {
           <p className="mkt-eyebrow">UniMe Marketplace · Student Guides</p>
           <h1 className="mkt-hero__title">Compatibility &amp; buying guides for Sri Lankan students</h1>
           <p className="mkt-hero__lead">
-            Short hardware checklists before you order microcontrollers, sensor kits, NVMe SSDs, or
-            laptop RAM from local Sri Lankan stores.
+            Practical, standalone hardware guides covering ESP32 boards, Arduino Uno R3 kits, and
+            laptop RAM/SSD upgrades before you compare LKR prices across local Sri Lankan stores.
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", paddingTop: "4px" }}>
-            {BUYING_GUIDES.map((guide) => (
-              <a key={guide.id} href={`#${guide.id}`} className="mkt-tab">
-                <BookOpen size={14} aria-hidden />
-                <span>{guide.title.split(":")[0]}</span>
-              </a>
-            ))}
-          </div>
         </section>
 
-        {BUYING_GUIDES.map((guide) => {
-          const items = guide.featuredSlugs
-            .map((slug) => productBySlug.get(slug))
-            .filter((item): item is NonNullable<typeof item> => Boolean(item));
+        <section aria-labelledby="guides-list-h" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <h2 id="guides-list-h" className="mkt-section-title">
+            Published Hardware Guides ({BUYING_GUIDES.length})
+          </h2>
 
-          return (
-            <article
-              key={guide.id}
-              id={guide.id}
-              className="mkt-panel"
-              style={{ scrollMarginTop: "calc(var(--nav) + 20px)" }}
-            >
-              <div className="mkt-section-head">
-                <div>
-                  <Link
-                    href={`/marketplace/${guide.categorySlug}`}
-                    className="mkt-eyebrow"
-                    style={{ textDecoration: "none" }}
-                  >
-                    {guide.categoryLabel}
+          {BUYING_GUIDES.map((guide) => {
+            const items = guide.featuredSlugs
+              .slice(0, 4)
+              .map((slug) => productBySlug.get(slug))
+              .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+            return (
+              <article key={guide.slug} className="mkt-panel">
+                <div className="mkt-section-head">
+                  <div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+                      <span className="mkt-eyebrow">{guide.categoryLabel}</span>
+                      <span className="mkt-stat-pill">
+                        <Calendar size={12} aria-hidden />
+                        <time dateTime={guide.dateModified}>8 Dec 2026</time> · {guide.readMinutes} min read
+                      </span>
+                    </div>
+                    <h3 className="mkt-section-title" style={{ marginTop: "6px", fontSize: "21px" }}>
+                      <Link
+                        href={`/marketplace/guides/${guide.slug}`}
+                        style={{ color: "inherit", textDecoration: "none" }}
+                      >
+                        {guide.title}
+                      </Link>
+                    </h3>
+                  </div>
+                  <Link href={`/marketplace/guides/${guide.slug}`} className="btn btn--primary">
+                    <BookOpen size={15} aria-hidden />
+                    <span>Read full guide</span>
                   </Link>
-                  <h2 className="mkt-section-title" style={{ marginTop: "4px", fontSize: "22px" }}>
-                    {guide.title}
-                  </h2>
                 </div>
-                <Link
-                  href={`/marketplace/${guide.categorySlug}`}
-                  style={{
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    color: "var(--action)",
-                    textDecoration: "none",
-                  }}
-                >
-                  Browse category →
-                </Link>
-              </div>
 
-              <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
-                {guide.summary}
-              </p>
+                <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
+                  {guide.summary}
+                </p>
 
-              <ul
-                style={{
-                  margin: 0,
-                  paddingLeft: "18px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "8px",
-                  fontSize: "14px",
-                  lineHeight: 1.55,
-                  color: "var(--ink)",
-                  listStyle: "disc",
-                }}
-              >
-                {guide.checklist.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-
-              {items.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "4px" }}>
-                  <p className="mkt-eyebrow">Compare linked items on UniMe</p>
-                  <div className="mkt-cat-grid">
+                {items.length > 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", paddingTop: "2px" }}>
                     {items.map((item) => (
                       <Link
                         key={item.id}
                         href={`/marketplace/item/${item.slug}`}
-                        className="mkt-cat-card"
-                        style={{ padding: "16px", gap: "8px" }}
+                        className="mkt-badge"
+                        style={{ textDecoration: "none", padding: "6px 11px", color: "var(--ink)" }}
                       >
-                        <div className="mkt-cat-card__top">
-                          <span className="mkt-badge">
-                            {item.hasVerifiedOffers ? "Verified listing" : `${item.offers.length} stores`}
-                          </span>
-                          <span style={{ fontWeight: 700, fontSize: "14px", color: "var(--ink)" }}>
-                            {item.hasVerifiedOffers && item.verifiedLowestPriceLkr !== null
-                              ? formatLkr(item.verifiedLowestPriceLkr)
-                              : item.lowestPriceLkr !== null
-                                ? `~${formatLkr(item.lowestPriceLkr)}`
-                                : "Compare"}
-                          </span>
-                        </div>
-                        <h3 className="mkt-cat-card__title" style={{ fontSize: "15.5px" }}>
-                          {item.name}
-                        </h3>
-                        <p className="mkt-cat-card__desc" style={{ fontSize: "12.5px" }}>
-                          {item.shortSpecs}
-                        </p>
-                        <div className="mkt-cat-card__foot">
-                          <span>Compare prices</span>
-                          <ArrowUpRight size={15} aria-hidden />
-                        </div>
+                        <span>{item.name}</span>
+                        <span style={{ color: "var(--action)", fontWeight: 700 }}>
+                          {item.hasVerifiedOffers && item.verifiedLowestPriceLkr !== null
+                            ? formatLkr(item.verifiedLowestPriceLkr)
+                            : item.lowestPriceLkr !== null
+                              ? `~${formatLkr(item.lowestPriceLkr)}`
+                              : ""}
+                        </span>
+                        <ArrowUpRight size={13} aria-hidden />
                       </Link>
                     ))}
                   </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
+                )}
+              </article>
+            );
+          })}
+        </section>
 
         <section className="mkt-panel">
           <div className="mkt-section-head">

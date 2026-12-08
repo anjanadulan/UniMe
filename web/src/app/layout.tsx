@@ -28,7 +28,9 @@ const organizationSchema = {
       },
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/icon.svg`,
+        url: `${SITE_URL}/logo.png`,
+        width: 512,
+        height: 512,
       },
       image: `${SITE_URL}/share.png`,
       sameAs: ["https://github.com/anjanadulan/UniMe"],
@@ -54,6 +56,14 @@ export const metadata: Metadata = {
   description:
     "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
   applicationName: "UniMe",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   verification: {
     google: "0P556Yf8txtXavyBZIfdTusdD1SXsMW4bQE91Ejrj7w",
   },

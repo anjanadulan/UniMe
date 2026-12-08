@@ -15,18 +15,20 @@ type MarketplaceHubProps = {
   categories: MarketplaceCategoryDTO[];
   vendors: MarketplaceVendorDTO[];
   products: MarketplaceProductDTO[];
+  totalOffersCount?: number;
 };
 
 export default function MarketplaceClient({
   categories,
   vendors,
   products,
+  totalOffersCount,
 }: MarketplaceHubProps) {
   const [query, setQuery] = useState("");
 
   const totalOffers = useMemo(
-    () => products.reduce((sum, p) => sum + p.offers.length, 0),
-    [products]
+    () => totalOffersCount ?? products.reduce((sum, p) => sum + p.offers.length, 0),
+    [products, totalOffersCount]
   );
 
   const popularProducts = useMemo(

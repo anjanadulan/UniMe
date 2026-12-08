@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Brand from "./Brand";
 import ProfileMenu, { type ProfileMenuIdentity } from "./ProfileMenu";
+import SiteFooter from "./SiteFooter";
 import type { UserProfile } from "@/db/schema";
 
 type AccountShellProps = {
@@ -83,6 +84,7 @@ export default function AccountShell({ children, rightSlot, profile }: AccountSh
       <main className="account-main">
         <div className="wrap">{children}</div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -51,6 +51,23 @@ export default async function MarketplacePage() {
 
   const profile = authCtx?.profile;
   const indexableCategories = catalog.categories.filter((c) => c.kind !== "p2p");
+  const totalOffers = catalog.products.reduce((sum, p) => sum + p.offers.length, 0);
+
+  // Trim per-offer URLs/timestamps on the hub RSC payload to keep /marketplace HTML compact.
+  const compactProducts = catalog.products.map((product) => ({
+    ...product,
+    offers: product.offers.map((offer) => ({
+      ...offer,
+      vendorId: "",
+      vendorSlug: "",
+      vendorCity: "",
+      vendorWebsite: "",
+      productUrl: "",
+      fetchStatus: "",
+      lastCheckedAt: "",
+    })),
+  }));
+
   const marketplaceSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -109,7 +126,8 @@ export default async function MarketplacePage() {
       <MarketplaceClient
         categories={catalog.categories}
         vendors={catalog.vendors}
-        products={catalog.products}
+        products={compactProducts}
+        totalOffersCount={totalOffers}
       />
     </AccountShell>
   );

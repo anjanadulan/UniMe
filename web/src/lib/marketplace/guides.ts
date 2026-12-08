@@ -6,7 +6,7 @@ export type ProductCompatibilityNote = {
     label: string;
     reason: string;
   }>;
-  guideAnchor: string;
+  guideSlug: string;
   guideTitle: string;
 };
 
@@ -47,7 +47,7 @@ export const PRODUCT_COMPATIBILITY_NOTES: Record<string, ProductCompatibilityNot
         reason: "Multi-sensor lab pack compatible with 3.3V/5V boards",
       },
     ],
-    guideAnchor: "esp32-devkit-v1-guide",
+    guideSlug: "esp32-devkit-v1",
     guideTitle: "ESP32 DevKit V1 30-Pin Compatibility Guide",
   },
   "arduino-uno-r3-ch340": {
@@ -81,7 +81,7 @@ export const PRODUCT_COMPATIBILITY_NOTES: Record<string, ProductCompatibilityNot
         reason: "All-in-one bundle if you still need LCD, RFID, and resistors",
       },
     ],
-    guideAnchor: "arduino-uno-r3-guide",
+    guideSlug: "arduino-uno-r3-ch340",
     guideTitle: "Arduino Uno R3 CH340G Buyer & Lab Guide",
   },
   "arduino-uno-starter-kit-rfid": {
@@ -109,7 +109,7 @@ export const PRODUCT_COMPATIBILITY_NOTES: Record<string, ProductCompatibilityNot
         reason: "Standalone replacement reader and extra 13.56MHz tags",
       },
     ],
-    guideAnchor: "arduino-uno-r3-guide",
+    guideSlug: "arduino-uno-r3-ch340",
     guideTitle: "Arduino Uno R3 CH340G Buyer & Lab Guide",
   },
   "kingston-nv2-500gb-nvme": {
@@ -138,7 +138,7 @@ export const PRODUCT_COMPATIBILITY_NOTES: Record<string, ProductCompatibilityNot
         reason: "Includes PH0/PH00 and Torx bits plus plastic spudgers for laptop backs",
       },
     ],
-    guideAnchor: "student-laptop-upgrade-guide",
+    guideSlug: "student-laptop-upgrade",
     guideTitle: "Student Laptop SSD & RAM Upgrade Guide",
   },
   "crucial-16gb-ddr4-3200-sodimm": {
@@ -166,7 +166,7 @@ export const PRODUCT_COMPATIBILITY_NOTES: Record<string, ProductCompatibilityNot
         reason: "Open laptop bottom panels safely without stripping screws",
       },
     ],
-    guideAnchor: "student-laptop-upgrade-guide",
+    guideSlug: "student-laptop-upgrade",
     guideTitle: "Student Laptop SSD & RAM Upgrade Guide",
   },
   "anker-powercore-20000mah-pd": {
@@ -189,34 +189,93 @@ export const PRODUCT_COMPATIBILITY_NOTES: Record<string, ProductCompatibilityNot
         reason: "Add HDMI, USB-A, and SD reader for presentations and lab transfers",
       },
     ],
-    guideAnchor: "student-laptop-upgrade-guide",
+    guideSlug: "student-laptop-upgrade",
     guideTitle: "Student Laptop SSD & RAM Upgrade Guide",
   },
 };
 
+export type GuideSection = {
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+};
+
 export type BuyingGuide = {
-  id: string;
+  slug: string;
   title: string;
+  metaTitle: string;
+  metaDescription: string;
   categorySlug: string;
   categoryLabel: string;
+  author: string;
+  datePublished: string;
+  dateModified: string;
+  readMinutes: number;
   summary: string;
   checklist: string[];
+  sections: GuideSection[];
   featuredSlugs: string[];
 };
 
 export const BUYING_GUIDES: BuyingGuide[] = [
   {
-    id: "esp32-devkit-v1-guide",
-    title: "ESP32 DevKit V1 (30-Pin) Compatibility & Buying Guide",
+    slug: "esp32-devkit-v1",
+    title: "ESP32 DevKit V1 (30-Pin) Compatibility & Buying Guide in Sri Lanka",
+    metaTitle: "ESP32 DevKit V1 30-Pin Guide Sri Lanka | UniMe",
+    metaDescription:
+      "Compare 30-pin vs 38-pin ESP32 boards, CP2102 vs CH340 USB chips, 3.3V sensor wiring, and Sri Lankan store buying checks for university IoT projects.",
     categorySlug: "electronics-iot",
     categoryLabel: "Electronics & IoT Components",
+    author: "UniMe Engineering Team",
+    datePublished: "2026-12-08",
+    dateModified: "2026-12-08",
+    readMinutes: 5,
     summary:
-      "Choose the right 30-pin ESP32 board variant (CP2102 vs CH340, Micro-USB vs USB-C) and pair it safely with 3.3V sensors and displays for Sri Lankan university IoT projects.",
+      "How to pick the right 30-pin ESP32 development board across Sri Lankan electronics shops, avoid 3.3V wiring mistakes, and pair sensors safely for semester IoT projects.",
     checklist: [
       "Verify pin count (30-pin vs 38-pin) if you are using a pre-made expansion shield or breakout board.",
       "All ESP32 GPIOs are strictly 3.3V tolerant — never feed a raw 5V sensor output directly into an ESP32 pin.",
       "Prefer ADC1 pins (GPIO32–GPIO39) for analog readings when Wi-Fi is enabled, because ADC2 shares hardware with the Wi-Fi radio.",
       "Confirm whether the retailer listing specifies CP2102 or CH340 USB-to-serial driver compatibility before lab demos.",
+    ],
+    sections: [
+      {
+        heading: "1. Choosing between 30-pin vs. 38-pin and CP2102 vs. CH340 variants",
+        paragraphs: [
+          "Sri Lankan electronics stores commonly list several ESP-WROOM-32 development boards under similar titles. The two most important hardware differences are pin count (30-pin vs. 38-pin) and the USB-to-UART bridge chip (Silicon Labs CP2102 vs. WCH CH340).",
+          "Both 30-pin and 38-pin boards run the exact same dual-core 240MHz ESP-WROOM-32 module, Wi-Fi 802.11 b/g/n radio, and Bluetooth stack. However, 30-pin boards are easier to seat cleanly on a standard 830-point breadboard, while 38-pin boards expose a few extra pins that are mainly useful if you buy a matching 38-pin screw-terminal expansion shield.",
+        ],
+        bullets: [
+          "CP2102 bridge (Micro-USB or USB-C): Plug-and-play on most Linux setups and widely documented in university lab sheets.",
+          "CH340 bridge (often USB-C): Usually slightly cheaper in LKR and reliable once you install the WCH CH340 driver on Windows or macOS.",
+          "Cable trap: Always test with a known data-sync USB cable; many cheap phone charging cables omit D+/D- data wires and will power the red LED without showing a COM port.",
+        ],
+      },
+      {
+        heading: "2. 3.3V GPIO safety & wiring common campus sensors",
+        paragraphs: [
+          "Unlike the 5V Arduino Uno, every ESP32 GPIO pin operates at 3.3V logic. Connecting a 5V output signal directly to an ESP32 input pin can degrade or permanently damage the GPIO bank over a semester.",
+          "Before wiring modules from a 37-in-1 sensor pack or robotics kit, check both the sensor's VCC supply voltage and its output signal voltage.",
+        ],
+        bullets: [
+          '0.96" OLED I2C (SSD1306): Native 3.3V friendly. Wire SDA to GPIO21 and SCL to GPIO22.',
+          "DHT22 / AM2302 & BMP280: Run cleanly on the ESP32 3V3 pin without level shifting.",
+          "HC-SR04 Ultrasonic Sensor: Standard 5V HC-SR04 modules output a 5V ECHO pulse. Use a simple two-resistor voltage divider (1kΩ + 2kΩ) on ECHO, or buy the 3.3V-compatible HC-SR04P variant.",
+          "5V Relay Modules: Power the relay coil from VIN (5V USB) or an external 5V supply, never the 3V3 rail, and check whether the optocoupler triggers reliably at 3.3V.",
+        ],
+      },
+      {
+        heading: "3. Strapping pins, ADC2 Wi-Fi conflicts, and upload troubleshooting",
+        paragraphs: [
+          "Two issues account for most late-night lab debugging sessions on ESP32 projects in Sri Lankan campuses: boot-strapping pins and ADC2 conflicts.",
+          "If your code compiles in Arduino IDE or PlatformIO but stalls at 'Connecting........_____', hold the BOOT button while upload starts and release once writing begins. Also avoid wiring heavy external pull-ups or sensors to GPIO0, GPIO2, GPIO12, or GPIO15 during boot.",
+        ],
+        bullets: [
+          "Analog sensors + Wi-Fi: Always wire soil moisture, LDR, or potentiometer inputs to ADC1 (GPIO32, 33, 34, 35, 36, 39). GPIO34–39 are input-only and cannot use internal pull-ups.",
+          "Brownout resets: USB hubs or thin cables can drop voltage during Wi-Fi transmit spikes. Plug directly into your laptop port or add a 100µF–470µF capacitor across VIN and GND.",
+          "Comparing Sri Lankan store listings: Check whether the retailer quote specifies Micro-USB vs. USB-C and CP2102 vs. CH340 before comparing LKR prices.",
+        ],
+      },
     ],
     featuredSlugs: [
       "esp32-devkit-v1-30pin",
@@ -224,13 +283,21 @@ export const BUYING_GUIDES: BuyingGuide[] = [
       "dht22-am2302-temp-humidity",
       "breadboard-830-jumper-bundle",
       "esp32-cam-ov2640-mb-programmer",
+      "arduino-37-in-1-sensor-kit",
     ],
   },
   {
-    id: "arduino-uno-r3-guide",
-    title: "Arduino Uno R3 (CH340G) Lab & Robotics Starter Guide",
+    slug: "arduino-uno-r3-ch340",
+    title: "Arduino Uno R3 (CH340G) Lab & Robotics Starter Guide for Sri Lanka",
+    metaTitle: "Arduino Uno R3 CH340G Guide Sri Lanka | UniMe",
+    metaDescription:
+      "Understand CH340G vs official Arduino Uno R3 boards, WCH driver setup, 5V motor power safety, and starter kit value across Sri Lankan electronics stores.",
     categorySlug: "electronics-iot",
     categoryLabel: "Electronics & IoT Components",
+    author: "UniMe Engineering Team",
+    datePublished: "2026-12-08",
+    dateModified: "2026-12-08",
+    readMinutes: 5,
     summary:
       "What to check when buying an Arduino Uno R3-compatible CH340G board in Sri Lanka, how it differs from official DIP boards, and which sensors and motor drivers pair cleanly.",
     checklist: [
@@ -239,20 +306,60 @@ export const BUYING_GUIDES: BuyingGuide[] = [
       "Use an external battery pack with an L298N driver for 4WD chassis motors; drawing motor current from the Uno 5V rail causes brownout resets.",
       "For first-semester labs with no parts yet, compare the full RFID starter kit total against buying a standalone board plus individual modules.",
     ],
+    sections: [
+      {
+        heading: "1. CH340G SMD compatible board vs. official DIP Arduino Uno R3",
+        paragraphs: [
+          "Most university freshmen in Sri Lanka start with an Arduino Uno R3 compatible board (often labeled 'Normal' or 'CH340G' at Colombo electronics retailers) because it costs a fraction of an imported official Arduino board while running the identical ATmega328P microcontroller at 16MHz.",
+          "The two main physical differences are the USB-serial interface chip (CH340G instead of ATmega16U2) and the SMD microcontroller package (soldered flat onto the PCB instead of a removable 28-pin DIP socket). For 99% of first- and second-year labs, sensors, and robotics builds, pinouts, libraries, and 5V shields work identically.",
+        ],
+        bullets: [
+          "Driver setup: On Windows, install the official WCH CH341SER driver once, then verify a new COM port appears under Device Manager → Ports.",
+          "USB-B cable check: Confirm the exact store listing states 'with USB cable' so you do not have to make a second trip for a printer-style USB-A to USB-B cable.",
+          "Extra header rows: Many CH340G boards include extra unpopulated solder pads alongside the female headers—handy for permanent project wiring.",
+        ],
+      },
+      {
+        heading: "2. Powering 4WD robotics kits, L298N drivers, and servos safely",
+        paragraphs: [
+          "The single most common mistake in campus robotics competitions is powering DC gear motors or multiple SG90 servos directly from the Arduino Uno's onboard 5V pin. Motor stall current quickly exceeds the USB port's 500mA limit and triggers constant resets.",
+          "Always separate logic power from motor power while tying their ground (GND) references together.",
+        ],
+        bullets: [
+          "4WD Chassis + L298N: Feed 7.4V–12V (for example, a 2× 18650 Li-Ion pack with 2S BMS) into the L298N 12V terminal, connect L298N GND to Arduino GND, and keep motors off the Arduino 5V pin.",
+          "Voltage drop awareness: The L298N drops roughly 1.5V–2V internally, so a 2S Li-Ion pack (7.4V–8.4V) gives much more consistent torque than four weak AA cells.",
+          "3.3V exceptions: If your starter kit includes an MFRC-522 RFID reader, power it strictly from the Uno's 3.3V pin—5V will burn out the module.",
+        ],
+      },
+      {
+        heading: "3. Standalone board vs. Ultimate RFID Starter Kit",
+        paragraphs: [
+          "If your faculty syllabus already specifies an LCD, RFID reader, servo, ultrasonic sensor, breadboard, jumper wires, and resistor kit, an all-in-one starter box is usually 15–25% cheaper than buying each item separately—and includes a compartmentalized storage box for hostel or boarding-room organization.",
+          "On the other hand, if you already own a breadboard and multimeter or are building a focused line-following robot, buying a standalone Uno R3 CH340G plus your exact chassis, L298N driver, and HC-SR04 sensor avoids paying for unused components.",
+        ],
+      },
+    ],
     featuredSlugs: [
       "arduino-uno-r3-ch340",
       "arduino-uno-starter-kit-rfid",
       "hc-sr04-ultrasonic-sensor",
       "l298n-dual-motor-driver",
       "4wd-smart-robot-car-chassis",
-      "arduino-37-in-1-sensor-kit",
+      "18650-li-ion-cell-bms-2s-pack",
     ],
   },
   {
-    id: "student-laptop-upgrade-guide",
-    title: "Student Laptop Upgrade Guide: NVMe SSD, SO-DIMM RAM & Tools",
+    slug: "student-laptop-upgrade",
+    title: "Student Laptop Upgrade Guide in Sri Lanka: NVMe SSD, RAM & Tools",
+    metaTitle: "Student Laptop SSD & RAM Upgrade Guide LK | UniMe",
+    metaDescription:
+      "Check M.2 NVMe slot support, DDR4 vs DDR5 SO-DIMM compatibility, and local Sri Lankan store pricing before upgrading your university laptop.",
     categorySlug: "laptop-accessories",
     categoryLabel: "Laptop & Desktop Accessories",
+    author: "UniMe Engineering Team",
+    datePublished: "2026-12-08",
+    dateModified: "2026-12-08",
+    readMinutes: 6,
     summary:
       "How to verify M.2 NVMe slot compatibility and DDR4 vs DDR5 SO-DIMM support before ordering laptop upgrade parts from Sri Lankan computer stores.",
     checklist: [
@@ -260,6 +367,39 @@ export const BUYING_GUIDES: BuyingGuide[] = [
       "Check your laptop service manual for M.2 2280 NVMe (PCIe) support vs SATA-only M.2 slots before buying an NVMe SSD.",
       "PCIe 4.0 drives like the Kingston NV2 work in PCIe 3.0 laptops at PCIe 3.0 bandwidth; prioritize capacity (500GB vs 1TB) if dual-booting Ubuntu and Windows.",
       "Keep a PH0/PH00 precision driver and plastic spudger on hand, and disconnect the internal battery header before touching RAM or SSD slots.",
+    ],
+    sections: [
+      {
+        heading: "1. Verify RAM generation and open slots before buying SO-DIMM",
+        paragraphs: [
+          "For Sri Lankan CS, SE, and engineering students running Android Studio, Docker Desktop, IntelliJ IDEA, or VirtualBox, upgrading from 8GB to 16GB (or 24GB/32GB) RAM delivers the largest day-to-day responsiveness gain.",
+          "Before comparing LKR prices across Colombo stores like Nanotek, Barclays, Sense.lk, or Redline Tech, confirm three details on your exact laptop model so you never buy an incompatible stick.",
+        ],
+        bullets: [
+          "DDR4 vs. DDR5: DDR4 (260-pin, 2400–3200 MT/s) and DDR5 (262-pin, 4800–5600 MT/s) have different notch positions and are not interchangeable.",
+          "Open slot vs. soldered RAM: Open Task Manager → Performance → Memory and look at 'Slots used' (for example, '1 of 2'). Ultra-thin laptops with LPDDR4X/LPDDR5 are fully soldered and cannot be upgraded.",
+          "Speed matching: Buying a DDR4-3200 stick is safe for older DDR4-2666 laptops—it automatically downclocks to the motherboard's supported speed.",
+        ],
+      },
+      {
+        heading: "2. M.2 NVMe vs. M.2 SATA and PCIe 3.0 vs. PCIe 4.0",
+        paragraphs: [
+          "Almost all modern laptops use the M.2 2280 form factor (22mm wide by 80mm long), yet older entry-level laptops sometimes wire their M.2 slot for SATA only rather than PCIe NVMe. Always check your laptop's official maintenance PDF (search '<your model> hardware maintenance manual') to verify NVMe support.",
+          "A PCIe 4.0 NVMe drive such as the Kingston NV2 500GB is backward-compatible with PCIe 3.0 slots and will run reliably up to PCIe 3.0 speeds (~3,500 MB/s). If you dual-boot Windows and Ubuntu or store datasets and Docker images, jumping straight to a 1TB drive like the Samsung 980 1TB saves you from running out of space before final-year project season.",
+        ],
+        bullets: [
+          "Single-sided clearance: Thin laptops prefer single-sided M.2 2280 drives without tall heatsinks.",
+          "Mounting screw: Many laptops with an empty secondary M.2 slot do not include the tiny M2×3mm standoff screw—check before closing the case.",
+          "Warranty sticker check: Ask your Sri Lankan retailer whether self-upgrading RAM/SSD affects local warranty, or have their service counter install the part with a receipt.",
+        ],
+      },
+      {
+        heading: "3. Safe installation tools & campus backup power",
+        paragraphs: [
+          "Using an oversized kitchen screwdriver strips tiny PH00 laptop bottom-case screws quickly. A basic 115-in-1 magnetic precision kit with plastic spudgers prevents broken plastic clips and lets you disconnect the internal battery cable safely before seating RAM or an NVMe drive.",
+          "Finally, if you study in a hostel or boarding place with occasional power interruptions, pairing a 65W GaN charger with a high-capacity USB-C power bank keeps phones, routers, and lab boards alive while protecting your study workflow.",
+        ],
+      },
     ],
     featuredSlugs: [
       "kingston-nv2-500gb-nvme",
@@ -271,3 +411,7 @@ export const BUYING_GUIDES: BuyingGuide[] = [
     ],
   },
 ];
+
+export function getBuyingGuideBySlug(slug: string): BuyingGuide | null {
+  return BUYING_GUIDES.find((g) => g.slug === slug) ?? null;
+}
