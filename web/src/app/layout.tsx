@@ -21,16 +21,16 @@ const organizationSchema = {
       name: "UniMe",
       url: `${SITE_URL}/`,
       description:
-        "An early-access student platform for university communities in Sri Lanka, offering live tech price comparison across local stores, UniMe AI study help, and verified campus chat.",
+        "UniMe is an early-access platform for Sri Lankan university students. Compare prices from local tech stores and sign in for UniMe AI study help and verified campus chat.",
+      areaServed: {
+        "@type": "Country",
+        name: "Sri Lanka",
+      },
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/icon.svg`,
       },
       image: `${SITE_URL}/share.png`,
-      areaServed: {
-        "@type": "Country",
-        name: "Sri Lanka",
-      },
       sameAs: ["https://github.com/anjanadulan/UniMe"],
     },
     {
@@ -39,7 +39,7 @@ const organizationSchema = {
       url: `${SITE_URL}/`,
       name: "UniMe",
       description:
-        "Early-access platform for Sri Lankan university students: local electronics price comparison, UniMe AI study support, and verified campus chat.",
+        "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
       inLanguage: "en",
       publisher: {
         "@id": `${SITE_URL}/#organization`,
@@ -50,18 +50,18 @@ const organizationSchema = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+  title: "UniMe | University Student Platform in Sri Lanka",
   description:
-    "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+    "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
   applicationName: "UniMe",
   verification: {
     google: "0P556Yf8txtXavyBZIfdTusdD1SXsMW4bQE91Ejrj7w",
   },
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
-    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+    title: "UniMe | University Student Platform in Sri Lanka",
     description:
-      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+      "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
     siteName: "UniMe",
     type: "website",
     locale: "en_LK",
@@ -70,15 +70,15 @@ export const metadata: Metadata = {
         url: "/share.png",
         width: 1200,
         height: 630,
-        alt: "UniMe — Student platform for university life in Sri Lanka",
+        alt: "UniMe — University student platform in Sri Lanka",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+    title: "UniMe | University Student Platform in Sri Lanka",
     description:
-      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+      "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
     images: ["/share.png"],
   },
 };

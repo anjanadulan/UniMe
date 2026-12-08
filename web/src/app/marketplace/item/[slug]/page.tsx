@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink, ShieldCheck, Store } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink, Info, ShieldCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AccountShell from "@/components/AccountShell";
 import ProductCard, { ProductVisual } from "@/components/marketplace/ProductCard";
 import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
+import { PRODUCT_COMPATIBILITY_NOTES } from "@/lib/marketplace/guides";
 import {
+  formatAbsoluteCheckedDate,
   formatLkr,
-  formatRelativeChecked,
   getCatalogProductBySlug,
 } from "@/lib/marketplace/queries";
 import { SITE_URL, buildProductDescription, buildProductTitle } from "@/lib/seo";
@@ -28,13 +29,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       robots: { index: false, follow: false },
     };
   }
-  const title = buildProductTitle(product.name);
+  const title = buildProductTitle(product.name, product.slug);
   const description = buildProductDescription({
     name: product.name,
-    shortSpecs: product.shortSpecs,
-    offerCount: product.offers.length,
-    lowestPriceLkr: product.lowestPriceLkr,
-    formattedLowest: product.lowestPriceLkr !== null ? formatLkr(product.lowestPriceLkr) : null,
+    slug: product.slug,
+    categoryShortName: product.categoryShortName,
   });
   const itemPath = `/marketplace/item/${product.slug}`;
   const ogImage = product.imageUrl || "/share.png";
@@ -73,7 +72,11 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
   }
 
   const profile = authCtx?.profile;
-  const bestOfferId = product.offers.find((o) => o.inStock)?.id ?? product.offers[0]?.id;
+  const verifiedOffers = product.offers.filter((o) => o.verificationState === "verified");
+  const bestVerifiedOfferId =
+    verifiedOffers.find((o) => o.inStock)?.id ?? verifiedOffers[0]?.id ?? null;
+  const compatibility = PRODUCT_COMPATIBILITY_NOTES[product.slug] ?? null;
+
   const itemUrl = `${SITE_URL}/marketplace/item/${product.slug}`;
   const productNode: Record<string, unknown> = {
     "@type": "Product",
@@ -92,21 +95,27 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
       name: product.brand,
     };
   }
-  if (product.offers.length > 0 && product.lowestPriceLkr !== null) {
+
+  // Only emit structured offers from verified exact-listing observations.
+  if (verifiedOffers.length > 0 && product.verifiedLowestPriceLkr !== null) {
     productNode.offers = {
       "@type": "AggregateOffer",
       priceCurrency: "LKR",
-      lowPrice: product.lowestPriceLkr,
-      highPrice: product.highestPriceLkr ?? product.lowestPriceLkr,
-      offerCount: product.offers.length,
+      lowPrice: product.verifiedLowestPriceLkr,
+      highPrice: product.verifiedHighestPriceLkr ?? product.verifiedLowestPriceLkr,
+      offerCount: verifiedOffers.length,
       availability:
-        product.inStockCount > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      offers: product.offers.map((offer) => ({
+        product.verifiedInStockCount > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      offers: verifiedOffers.map((offer) => ({
         "@type": "Offer",
         url: offer.productUrl,
         priceCurrency: "LKR",
         price: offer.priceLkr,
-        availability: offer.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        availability: offer.inStock
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
         itemCondition: "https://schema.org/NewCondition",
         seller: {
           "@type": "Organization",
@@ -187,7 +196,11 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
             <ProductVisual product={product} large />
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              <Link href={`/marketplace/${product.categorySlug}`} className="mkt-badge" style={{ textDecoration: "none" }}>
+              <Link
+                href={`/marketplace/${product.categorySlug}`}
+                className="mkt-badge"
+                style={{ textDecoration: "none" }}
+              >
                 {product.categoryName}
               </Link>
               {product.brand && <span className="mkt-badge">{product.brand}</span>}
@@ -208,20 +221,27 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
               </div>
             )}
 
-            <div className="mkt-table-wrap">
+            <div
+              className="mkt-table-wrap"
+              role="region"
+              aria-label={`Store price comparison for ${product.name}`}
+              tabIndex={0}
+            >
               <table className="mkt-table">
                 <thead>
                   <tr>
                     <th>Store</th>
                     <th>Price (LKR)</th>
-                    <th>Availability</th>
+                    <th>Status</th>
                     <th>Checked</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   {product.offers.map((offer) => {
-                    const isBest = offer.id === bestOfferId && offer.inStock;
+                    const isVerified = offer.verificationState === "verified";
+                    const isStale = offer.verificationState === "stale";
+                    const isBest = isVerified && offer.id === bestVerifiedOfferId && offer.inStock;
                     return (
                       <tr key={offer.id}>
                         <td>
@@ -234,25 +254,39 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                         </td>
                         <td>
                           <div style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                            {formatLkr(offer.priceLkr)}
+                            {isVerified || isStale
+                              ? formatLkr(offer.priceLkr)
+                              : `~${formatLkr(offer.priceLkr)}`}
                           </div>
-                          {isBest && (
+                          {isBest ? (
                             <span className="mkt-badge mkt-badge--ok" style={{ marginTop: "4px" }}>
-                              Lowest price
+                              Lowest verified
                             </span>
-                          )}
+                          ) : !isVerified ? (
+                            <span className="mkt-badge" style={{ marginTop: "4px" }}>
+                              {isStale ? "Needs recheck" : "Unverified snapshot"}
+                            </span>
+                          ) : null}
                         </td>
                         <td>
-                          <span
-                            className={`mkt-badge ${
-                              offer.inStock ? "mkt-badge--ok" : "mkt-badge--warn"
-                            }`}
-                          >
-                            {offer.inStock ? "In stock" : "Out of stock"}
-                          </span>
+                          {isVerified ? (
+                            <span
+                              className={`mkt-badge ${
+                                offer.inStock ? "mkt-badge--ok" : "mkt-badge--warn"
+                              }`}
+                            >
+                              {offer.inStock ? "In stock · Verified" : "Out of stock · Verified"}
+                            </span>
+                          ) : isStale ? (
+                            <span className="mkt-badge mkt-badge--warn">Stale observation</span>
+                          ) : (
+                            <span className="mkt-badge mkt-badge--warn">Unverified search</span>
+                          )}
                         </td>
                         <td style={{ fontSize: "12.5px", color: "var(--muted)" }}>
-                          {formatRelativeChecked(offer.lastCheckedAt)}
+                          <time dateTime={offer.lastCheckedAt}>
+                            {formatAbsoluteCheckedDate(offer.lastCheckedAt)}
+                          </time>
                         </td>
                         <td>
                           <a
@@ -262,7 +296,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                             rel="noopener noreferrer"
                             style={{ gap: "6px", minHeight: "34px", fontSize: "13px" }}
                           >
-                            Visit store
+                            {offer.isExactListing ? "Visit store" : "Search retailer"}
                             <ExternalLink size={13} aria-hidden />
                           </a>
                         </td>
@@ -273,36 +307,79 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
               </table>
             </div>
 
-            <p style={{ margin: 0, fontSize: "12.5px", color: "var(--muted)" }}>
-              Prices are indicative LKR snapshots tracked from Sri Lankan stores. Always confirm
-              final stock and delivery fees on the store page before ordering.
+            <p style={{ margin: 0, fontSize: "12.5px", color: "var(--muted)", lineHeight: 1.55 }}>
+              {product.hasVerifiedOffers
+                ? "The table shows the last recorded price and stock for each exact product listing. Open the retailer listing to confirm the current price, stock and delivery fees."
+                : "Rows labeled Unverified search currently link to retailer search pages while exact SKU URLs are being verified, and are excluded from structured price markup. Open the retailer to confirm current price, stock and delivery fees."}{" "}
+              <Link
+                href="/marketplace/methodology"
+                style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                Read our price methodology
+              </Link>
+              .
             </p>
           </section>
 
           <aside style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <div className="mkt-panel">
-              <p className="mkt-eyebrow">Lowest tracked price</p>
-              <div className="mkt-price-main">
-                {product.lowestPriceLkr !== null ? formatLkr(product.lowestPriceLkr) : "N/A"}
-              </div>
-              <p style={{ margin: 0, fontSize: "13.5px", color: "var(--muted)" }}>
-                {product.inStockCount} of {product.offers.length} tracked stores currently show this
-                item in stock.
-                {product.savingsLkr >= 100
-                  ? ` Comparing stores saves up to ${formatLkr(product.savingsLkr)}.`
-                  : ""}
+              <p className="mkt-eyebrow">
+                {product.hasVerifiedOffers
+                  ? "Lowest verified listing"
+                  : "Indicative snapshot (unverified)"}
               </p>
+              <div className="mkt-price-main">
+                {product.hasVerifiedOffers && product.verifiedLowestPriceLkr !== null
+                  ? formatLkr(product.verifiedLowestPriceLkr)
+                  : product.lowestPriceLkr !== null
+                    ? `~${formatLkr(product.lowestPriceLkr)}`
+                    : "Unverified"}
+              </div>
+              <p style={{ margin: 0, fontSize: "13.5px", color: "var(--muted)", lineHeight: 1.5 }}>
+                {product.hasVerifiedOffers ? (
+                  <>
+                    {product.verifiedInStockCount} of {product.verifiedOfferCount} verified exact
+                    store {product.verifiedOfferCount === 1 ? "listing" : "listings"} in stock (
+                    {product.offers.length} total tracked{" "}
+                    {product.offers.length === 1 ? "store" : "stores"}).
+                    {product.verifiedSavingsLkr >= 100
+                      ? ` Verified store spread up to ${formatLkr(product.verifiedSavingsLkr)}.`
+                      : ""}
+                  </>
+                ) : (
+                  <>
+                    {product.offers.length} Sri Lankan{" "}
+                    {product.offers.length === 1 ? "store is" : "stores are"} listed via store
+                    search links. Exact product URLs and live prices are pending verification.
+                  </>
+                )}
+              </p>
+              <Link
+                href="/marketplace/methodology"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  color: "var(--action)",
+                  textDecoration: "none",
+                }}
+              >
+                <Info size={15} aria-hidden />
+                <span>How UniMe checks prices →</span>
+              </Link>
             </div>
 
             <div className="mkt-panel">
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <Store size={17} style={{ color: "var(--action)" }} aria-hidden />
-                <p className="mkt-eyebrow">Used on Campus · v1.1</p>
+                <p className="mkt-eyebrow">Used on Campus · Planned v1.1</p>
               </div>
               <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.5, color: "var(--muted)" }}>
-                In v1.1, verified students will be able to list used{" "}
-                <strong>{product.name}</strong> right here with campus handoff and WhatsApp contact
-                for signed-in members.
+                Campus Buy &amp; Sell is planned for v1.1 so verified students can list used{" "}
+                <strong>{product.name}</strong> with campus handoff and member-only WhatsApp
+                contact.
               </p>
               <Link
                 href="/marketplace/campus-p2p"
@@ -317,11 +394,91 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                 }}
               >
                 <ShieldCheck size={15} aria-hidden />
-                <span>See Campus P2P rules →</span>
+                <span>See Campus Buy &amp; Sell preview →</span>
               </Link>
             </div>
           </aside>
         </div>
+
+        {compatibility && (
+          <section className="mkt-panel" aria-labelledby="compatibility-heading">
+            <div className="mkt-section-head">
+              <div>
+                <p className="mkt-eyebrow">Compatibility &amp; Buyer Notes</p>
+                <h2
+                  id="compatibility-heading"
+                  className="mkt-section-title"
+                  style={{ marginTop: "4px" }}
+                >
+                  What to check before buying {product.name}
+                </h2>
+              </div>
+              <Link
+                href={`/marketplace/guides#${compatibility.guideAnchor}`}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                  color: "var(--action)",
+                  textDecoration: "none",
+                }}
+              >
+                <BookOpen size={15} aria-hidden />
+                <span>{compatibility.guideTitle} →</span>
+              </Link>
+            </div>
+
+            <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
+              {compatibility.summary}
+            </p>
+
+            <ul
+              style={{
+                margin: 0,
+                paddingLeft: "18px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+                fontSize: "14px",
+                lineHeight: 1.55,
+                color: "var(--ink)",
+                listStyle: "disc",
+              }}
+            >
+              {compatibility.keyChecks.map((check) => (
+                <li key={check}>{check}</li>
+              ))}
+            </ul>
+
+            {compatibility.recommendedPairings.length > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", paddingTop: "4px" }}>
+                <p className="mkt-eyebrow">Compatible parts &amp; alternatives on UniMe</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                  {compatibility.recommendedPairings.map((pairing) => (
+                    <Link
+                      key={pairing.slug}
+                      href={`/marketplace/item/${pairing.slug}`}
+                      className="mkt-badge"
+                      style={{
+                        textDecoration: "none",
+                        padding: "6px 12px",
+                        color: "var(--ink)",
+                      }}
+                      title={pairing.reason}
+                    >
+                      <strong>{pairing.label}</strong>
+                      <span style={{ color: "var(--muted)", fontWeight: 400 }}>
+                        · {pairing.reason}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
 
         {related.length > 0 && (
           <section style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -329,7 +486,12 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
               <h2 className="mkt-section-title">More in {product.categoryName}</h2>
               <Link
                 href={`/marketplace/${product.categorySlug}`}
-                style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--action)", textDecoration: "none" }}
+                style={{
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                  color: "var(--action)",
+                  textDecoration: "none",
+                }}
               >
                 View all in {product.categoryShortName} →
               </Link>

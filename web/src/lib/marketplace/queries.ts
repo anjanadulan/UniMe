@@ -6,6 +6,9 @@ import {
   catalogVendors,
   marketplaceCategories,
 } from "@/db/schema";
+import { PRODUCT_COMPATIBILITY_NOTES } from "./guides";
+
+export type OfferVerificationState = "verified" | "stale" | "unverified";
 
 export type MarketplaceCategoryDTO = {
   id: string;
@@ -40,6 +43,8 @@ export type MarketplaceOfferDTO = {
   inStock: boolean;
   fetchStatus: string;
   lastCheckedAt: string;
+  isExactListing: boolean;
+  verificationState: OfferVerificationState;
 };
 
 export type MarketplaceProductDTO = {
@@ -59,11 +64,78 @@ export type MarketplaceProductDTO = {
   highestPriceLkr: number | null;
   savingsLkr: number;
   inStockCount: number;
+  verifiedOfferCount: number;
+  verifiedInStockCount: number;
+  verifiedLowestPriceLkr: number | null;
+  verifiedHighestPriceLkr: number | null;
+  verifiedSavingsLkr: number;
+  hasVerifiedOffers: boolean;
   offers: MarketplaceOfferDTO[];
 };
 
+const STALE_OFFER_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * Returns true when a retailer URL points to a generic store search page
+ * instead of an exact canonical product/SKU listing.
+ */
+export function isSearchListingUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    const path = parsed.pathname.toLowerCase();
+    const params = parsed.searchParams;
+    if (
+      params.has("s") ||
+      params.has("q") ||
+      params.has("keyword") ||
+      params.has("search") ||
+      params.has("post_type")
+    ) {
+      return true;
+    }
+    if (
+      path === "/" ||
+      path.includes("/search") ||
+      path.endsWith("search.asp") ||
+      path.endsWith("search.php")
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+export function classifyOfferVerification(offer: {
+  productUrl: string;
+  fetchStatus: string;
+  lastCheckedAt: Date;
+}): { isExactListing: boolean; verificationState: OfferVerificationState } {
+  const isExactListing = !isSearchListingUrl(offer.productUrl);
+  if (!isExactListing || offer.fetchStatus === "error") {
+    return { isExactListing, verificationState: "unverified" };
+  }
+  const ageMs = Date.now() - offer.lastCheckedAt.getTime();
+  if (offer.fetchStatus === "stale" || (Number.isFinite(ageMs) && ageMs > STALE_OFFER_MAX_AGE_MS)) {
+    return { isExactListing, verificationState: "stale" };
+  }
+  return { isExactListing, verificationState: "verified" };
+}
+
 export function formatLkr(amount: number): string {
   return `Rs. ${amount.toLocaleString("en-LK")}`;
+}
+
+export function formatAbsoluteCheckedDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Unrecorded";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Colombo",
+  }).format(date);
 }
 
 export function formatRelativeChecked(iso: string): string {
@@ -118,6 +190,11 @@ export async function getMarketplaceCatalog(): Promise<{
   for (const offer of offerRows) {
     const vendor = vendorById.get(offer.vendorId);
     if (!vendor) continue;
+    const { isExactListing, verificationState } = classifyOfferVerification({
+      productUrl: offer.productUrl,
+      fetchStatus: offer.fetchStatus,
+      lastCheckedAt: offer.lastCheckedAt,
+    });
     const list = offersByProduct.get(offer.productId) ?? [];
     list.push({
       id: offer.id,
@@ -131,6 +208,8 @@ export async function getMarketplaceCatalog(): Promise<{
       inStock: offer.inStock,
       fetchStatus: offer.fetchStatus,
       lastCheckedAt: offer.lastCheckedAt.toISOString(),
+      isExactListing,
+      verificationState,
     });
     offersByProduct.set(offer.productId, list);
   }
@@ -143,16 +222,42 @@ export async function getMarketplaceCatalog(): Promise<{
     if (!cat) continue;
     countByCat.set(cat.id, (countByCat.get(cat.id) ?? 0) + 1);
 
+    const stateRank: Record<OfferVerificationState, number> = {
+      verified: 0,
+      stale: 1,
+      unverified: 2,
+    };
+
     const offers = (offersByProduct.get(prod.id) ?? []).sort((a, b) => {
+      if (stateRank[a.verificationState] !== stateRank[b.verificationState]) {
+        return stateRank[a.verificationState] - stateRank[b.verificationState];
+      }
       if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
       return a.priceLkr - b.priceLkr;
     });
 
+    const verifiedOffers = offers.filter((o) => o.verificationState === "verified");
+    const verifiedInStock = verifiedOffers.filter((o) => o.inStock);
+    const verifiedPool = verifiedInStock.length > 0 ? verifiedInStock : verifiedOffers;
+    const verifiedPrices = verifiedPool.map((o) => o.priceLkr);
+    const verifiedLowestPriceLkr =
+      verifiedPrices.length > 0 ? Math.min(...verifiedPrices) : null;
+    const verifiedHighestPriceLkr =
+      verifiedPrices.length > 0 ? Math.max(...verifiedPrices) : null;
+    const verifiedSavingsLkr =
+      verifiedLowestPriceLkr !== null && verifiedHighestPriceLkr !== null
+        ? verifiedHighestPriceLkr - verifiedLowestPriceLkr
+        : 0;
+
     const inStockOffers = offers.filter((o) => o.inStock);
-    const pricePool = inStockOffers.length > 0 ? inStockOffers : offers;
-    const prices = pricePool.map((o) => o.priceLkr);
-    const lowestPriceLkr = prices.length > 0 ? Math.min(...prices) : null;
-    const highestPriceLkr = prices.length > 0 ? Math.max(...prices) : null;
+    const fallbackPool = inStockOffers.length > 0 ? inStockOffers : offers;
+    const fallbackPrices = fallbackPool.map((o) => o.priceLkr);
+    const lowestPriceLkr =
+      verifiedLowestPriceLkr ??
+      (fallbackPrices.length > 0 ? Math.min(...fallbackPrices) : null);
+    const highestPriceLkr =
+      verifiedHighestPriceLkr ??
+      (fallbackPrices.length > 0 ? Math.max(...fallbackPrices) : null);
 
     products.push({
       id: prod.id,
@@ -170,10 +275,19 @@ export async function getMarketplaceCatalog(): Promise<{
       lowestPriceLkr,
       highestPriceLkr,
       savingsLkr:
-        lowestPriceLkr !== null && highestPriceLkr !== null
-          ? highestPriceLkr - lowestPriceLkr
-          : 0,
-      inStockCount: inStockOffers.length,
+        verifiedOffers.length > 0
+          ? verifiedSavingsLkr
+          : lowestPriceLkr !== null && highestPriceLkr !== null
+            ? highestPriceLkr - lowestPriceLkr
+            : 0,
+      inStockCount:
+        verifiedOffers.length > 0 ? verifiedInStock.length : inStockOffers.length,
+      verifiedOfferCount: verifiedOffers.length,
+      verifiedInStockCount: verifiedInStock.length,
+      verifiedLowestPriceLkr,
+      verifiedHighestPriceLkr,
+      verifiedSavingsLkr,
+      hasVerifiedOffers: verifiedOffers.length > 0,
       offers,
     });
   }
@@ -202,6 +316,11 @@ export async function getMarketplaceCatalog(): Promise<{
   return { categories, vendors, products, configured: true };
 }
 
+/**
+ * Selects 4 relevant related products for an item page using curated compatibility
+ * pairings first, then circular category neighbors + shared tags so every item in
+ * the catalog receives multiple contextual internal links (eliminating single-link orphans).
+ */
 export async function getCatalogProductBySlug(slug: string): Promise<{
   product: MarketplaceProductDTO | null;
   related: MarketplaceProductDTO[];
@@ -210,9 +329,56 @@ export async function getCatalogProductBySlug(slug: string): Promise<{
   const product = products.find((p) => p.slug === slug) ?? null;
   if (!product) return { product: null, related: [] };
 
-  const related = products
-    .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
-    .slice(0, 4);
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+  const picked: MarketplaceProductDTO[] = [];
+  const seen = new Set<string>([product.slug]);
 
-  return { product, related };
+  const note = PRODUCT_COMPATIBILITY_NOTES[product.slug];
+  if (note) {
+    for (const pairing of note.recommendedPairings) {
+      const target = bySlug.get(pairing.slug);
+      if (target && !seen.has(target.slug) && picked.length < 4) {
+        picked.push(target);
+        seen.add(target.slug);
+      }
+    }
+  }
+
+  const sameCategory = products
+    .filter((p) => p.categoryId === product.categoryId)
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+  const currentIdx = sameCategory.findIndex((p) => p.slug === product.slug);
+
+  if (currentIdx >= 0 && sameCategory.length > 1) {
+    // Pick deterministic forward & backward circular neighbors so every item in the category
+    // gets linked from multiple sibling items rather than always linking the same top 4.
+    const offsets = [1, 2, sameCategory.length - 1, 3, sameCategory.length - 2];
+    for (const offset of offsets) {
+      if (picked.length >= 4) break;
+      const candidate = sameCategory[(currentIdx + offset) % sameCategory.length];
+      if (candidate && !seen.has(candidate.slug)) {
+        picked.push(candidate);
+        seen.add(candidate.slug);
+      }
+    }
+  }
+
+  // Fallback fill by shared tag affinity if a category is small
+  if (picked.length < 4) {
+    const productTags = new Set(product.tags);
+    const others = products
+      .filter((p) => !seen.has(p.slug))
+      .sort((a, b) => {
+        const scoreA = a.tags.filter((t) => productTags.has(t)).length;
+        const scoreB = b.tags.filter((t) => productTags.has(t)).length;
+        return scoreB - scoreA || a.slug.localeCompare(b.slug);
+      });
+    for (const candidate of others) {
+      if (picked.length >= 4) break;
+      picked.push(candidate);
+      seen.add(candidate.slug);
+    }
+  }
+
+  return { product, related: picked };
 }

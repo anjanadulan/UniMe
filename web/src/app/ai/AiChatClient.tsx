@@ -292,6 +292,11 @@ export default function AiChatClient({
       const next = prev === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.tone = next;
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((m) => {
+          m.content = next === "dark" ? "#081311" : "#fafcfb";
+        });
       try {
         localStorage.setItem("unime-theme", next);
       } catch {
@@ -550,7 +555,8 @@ export default function AiChatClient({
                 <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 className="eb-find-input"
                 value={threadQuery}
                 onChange={(e) => setThreadQuery(e.target.value)}
@@ -960,6 +966,7 @@ export default function AiChatClient({
                     ref={composerRef}
                     className="eb-composer-field"
                     rows={1}
+                    enterKeyHint="send"
                     maxLength={MAX_PROMPT_CHARS}
                     value={draft}
                     onChange={(e) => {

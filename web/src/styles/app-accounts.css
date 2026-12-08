@@ -17,18 +17,23 @@
   transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .site-header__account:hover {
     background: var(--surface);
     border-color: var(--action);
   }
 }
 
+.site-header__account:active {
+  background: var(--surface);
+  transform: scale(0.97);
+}
+
 @media (max-width: 767px) {
   .site-header__account {
-    min-height: 36px;
-    padding-inline: 11px;
-    font-size: 12.5px;
+    min-height: 40px;
+    padding-inline: 12px;
+    font-size: 13px;
   }
 }
 
@@ -63,16 +68,32 @@
   transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .account-nav-link:hover {
     background: var(--surface);
     border-color: var(--action);
   }
 }
 
+.account-nav-link:active {
+  background: var(--surface);
+  transform: scale(0.97);
+}
+
 .account-main {
-  padding-top: calc(var(--nav) + var(--s-7));
-  padding-bottom: var(--s-9);
+  padding-top: calc(var(--nav) + env(safe-area-inset-top, 0px) + var(--s-7));
+  padding-bottom: calc(var(--s-9) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 640px) {
+  .account-header__right {
+    gap: 8px;
+  }
+
+  .account-main {
+    padding-top: calc(var(--nav) + env(safe-area-inset-top, 0px) + var(--s-5));
+    padding-bottom: calc(var(--s-7) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .account-stack {
@@ -361,6 +382,14 @@
   transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
 }
 
+@media (pointer: coarse) {
+  .account-field input:not([type="file"]):not([type="checkbox"]),
+  .account-field select,
+  .account-field textarea {
+    font-size: 16px;
+  }
+}
+
 .account-field textarea {
   min-height: 88px;
   resize: vertical;
@@ -538,23 +567,25 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
   color: #fca5a5;
 }
 
-.account-card--danger .account-btn-danger:hover,
-html[data-theme="dark"] .account-card--danger .account-btn-danger:hover,
-html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-danger:hover {
-  border-color: #dc2626;
-  background: #dc2626;
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .account-card--danger .account-btn-danger:hover,
+  html[data-theme="dark"] .account-card--danger .account-btn-danger:hover,
+  html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-danger:hover {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  .account-btn-danger-solid:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+  }
 }
 
 .account-btn-danger-solid {
   background: #dc2626;
   color: #ffffff;
   border: 1px solid #dc2626;
-}
-
-.account-btn-danger-solid:hover {
-  background: #b91c1c;
-  border-color: #b91c1c;
 }
 
 /* Public student profile card */
@@ -565,22 +596,32 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
   flex-wrap: wrap;
 }
 
+.public-card__header > div {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
 .public-card__campus {
   margin: 6px 0 0;
   font-size: 15px;
   font-weight: 500;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .public-card__meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: var(--s-3);
   margin: 0;
   padding: var(--s-4);
   border-radius: var(--r-md);
   background: var(--bg);
   border: 1px solid var(--line);
+}
+
+.public-card__meta > div {
+  min-width: 0;
 }
 
 .public-card__meta dt {
@@ -595,6 +636,7 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
   margin: 4px 0 0;
   font-size: 15px;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .public-card__bio {
@@ -822,6 +864,7 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
 .uniselect__list {
   max-height: 280px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--action) 35%, var(--line)) transparent;
@@ -939,6 +982,7 @@ html[data-theme="dark"][data-buttons="pill"] .account-card--danger .account-btn-
   max-width: min(320px, calc(100vw - 40px));
   max-height: 240px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 5px;
   list-style: none;

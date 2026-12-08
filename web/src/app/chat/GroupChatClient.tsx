@@ -212,6 +212,11 @@ export default function GroupChatClient({
       const next = prev === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.tone = next;
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((m) => {
+          m.content = next === "dark" ? "#081311" : "#fafcfb";
+        });
       try {
         localStorage.setItem("unime-theme", next);
       } catch {
@@ -1014,7 +1019,8 @@ export default function GroupChatClient({
                 <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 className="eb-find-input"
                 value={roomQuery}
                 onChange={(e) => setRoomQuery(e.target.value)}
@@ -1620,6 +1626,7 @@ export default function GroupChatClient({
                     ref={composerRef}
                     className="eb-composer-field"
                     rows={1}
+                    enterKeyHint="send"
                     maxLength={MAX_CHAT_MESSAGE_LENGTH}
                     value={draft}
                     onChange={(e) => {

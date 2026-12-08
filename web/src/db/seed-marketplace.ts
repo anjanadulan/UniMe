@@ -254,7 +254,7 @@ export const MARKETPLACE_PRODUCTS: ProductSeed[] = [
     isPopular: true,
     offers: [
       { vendorSlug: "duino-lk", priceLkr: 1350, inStock: true, productUrl: "https://www.duino.lk/?s=esp32+devkit" },
-      { vendorSlug: "tronic-lk", priceLkr: 1450, inStock: true, productUrl: "https://tronic.lk/search?q=esp32" },
+      { vendorSlug: "tronic-lk", priceLkr: 1630, inStock: true, productUrl: "https://tronic.lk/product/nodemcu-esp32-dev-board-microusb-30-pin-wifi-bluetooth-" },
       { vendorSlug: "alphatronic-lk", priceLkr: 1550, inStock: true, productUrl: "https://alphatronic.lk/?s=esp32" },
       { vendorSlug: "lankatronics", priceLkr: 1490, inStock: true, productUrl: "https://www.lankatronics.com/?s=esp32" },
     ],
@@ -268,7 +268,7 @@ export const MARKETPLACE_PRODUCTS: ProductSeed[] = [
     tags: ["arduino", "uno", "atmega328p", "beginner", "iot"],
     isPopular: true,
     offers: [
-      { vendorSlug: "tronic-lk", priceLkr: 1450, inStock: true, productUrl: "https://tronic.lk/search?q=arduino+uno" },
+      { vendorSlug: "tronic-lk", priceLkr: 1150, inStock: true, productUrl: "https://tronic.lk/product/arduino-uno-normal-development-board-with-usb-cable" },
       { vendorSlug: "duino-lk", priceLkr: 1500, inStock: true, productUrl: "https://www.duino.lk/?s=arduino+uno" },
       { vendorSlug: "alphatronic-lk", priceLkr: 1590, inStock: true, productUrl: "https://alphatronic.lk/?s=arduino+uno" },
     ],

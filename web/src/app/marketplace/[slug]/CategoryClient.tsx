@@ -150,6 +150,7 @@ export default function CategoryClient({
           />
           <input
             type="search"
+            enterKeyHint="search"
             className="mkt-input"
             style={{ paddingLeft: "36px" }}
             placeholder={`Search in ${category.shortName}...`}
@@ -207,7 +208,7 @@ export default function CategoryClient({
       ) : (
         <section className="mkt-grid" aria-label={category.name}>
           {filteredProducts.map((product, index) => (
-            <ProductCard key={product.id} product={product} priority={index < 4} />
+            <ProductCard key={product.id} product={product} priority={index === 0} />
           ))}
         </section>
       )}

@@ -85,9 +85,10 @@ export default function MarketplaceClient({
           />
           <input
             type="search"
+            enterKeyHint="search"
             className="mkt-input"
             style={{ paddingLeft: "40px" }}
-            placeholder="Quick search across all categories (ESP32, NVMe, Arduino, Casio...)"
+            placeholder="Search marketplace (ESP32, SSD, Arduino...)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search all marketplace items"
@@ -128,7 +129,7 @@ export default function MarketplaceClient({
           ) : (
             <div className="mkt-grid">
               {searchResults.map((product, index) => (
-                <ProductCard key={product.id} product={product} priority={index < 4} />
+                <ProductCard key={product.id} product={product} priority={index === 0} />
               ))}
             </div>
           )}
@@ -186,9 +187,52 @@ export default function MarketplaceClient({
 
             <div className="mkt-grid">
               {popularProducts.map((product, index) => (
-                <ProductCard key={product.id} product={product} priority={index < 4} />
+                <ProductCard key={product.id} product={product} priority={index === 0} />
               ))}
             </div>
+          </section>
+
+          <section className="mkt-panel" aria-label="Buying guides and price methodology">
+            <div className="mkt-section-head">
+              <div>
+                <p className="mkt-eyebrow">Guides &amp; Provenance</p>
+                <h2 className="mkt-section-title" style={{ marginTop: "4px" }}>
+                  Hardware guides and how we verify store prices
+                </h2>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                <Link href="/marketplace/guides" className="account-nav-link">
+                  Compatibility guides →
+                </Link>
+                <Link href="/marketplace/methodology" className="account-nav-link">
+                  Price methodology →
+                </Link>
+              </div>
+            </div>
+            <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.55, color: "var(--muted)" }}>
+              Compare{" "}
+              <Link
+                href="/marketplace/item/esp32-devkit-v1-30pin"
+                style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                ESP32 DevKit V1 30-Pin
+              </Link>
+              ,{" "}
+              <Link
+                href="/marketplace/item/arduino-uno-r3-ch340"
+                style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                Arduino Uno R3 CH340G
+              </Link>
+              , and{" "}
+              <Link
+                href="/marketplace/item/kingston-nv2-500gb-nvme"
+                style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                Kingston NV2 500GB NVMe SSD
+              </Link>{" "}
+              prices with transparent verification labels and check dates.
+            </p>
           </section>
         </>
       )}

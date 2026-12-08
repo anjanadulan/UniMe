@@ -7,9 +7,9 @@ import { SITE_URL } from "@/lib/seo";
 import "@/styles/marketplace.css";
 import MarketplaceClient from "./MarketplaceClient";
 
-const HUB_TITLE = "Tech Marketplace — Sri Lanka Electronics Prices | UniMe";
+const HUB_TITLE = "Compare Tech Prices in Sri Lanka | UniMe Marketplace";
 const HUB_DESCRIPTION =
-  "Compare Sri Lankan electronics, IoT components, laptop accessories, and lab gear prices across local stores on UniMe Tech Marketplace.";
+  "Compare prices from Sri Lankan stores for electronics and IoT components, laptop accessories, project kits and lab gear.";
 
 export const metadata: Metadata = {
   title: HUB_TITLE,

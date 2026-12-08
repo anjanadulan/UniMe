@@ -158,6 +158,12 @@ function HardwareArtwork({ variant }: { variant: VisualVariant }) {
   }
 }
 
+function buildResponsiveSrcSet(imageUrl: string): string | undefined {
+  if (!imageUrl.includes("-960.webp")) return undefined;
+  const smallUrl = imageUrl.replace("-960.webp", "-480.webp");
+  return `${smallUrl} 480w, ${imageUrl} 960w`;
+}
+
 export function ProductVisual({
   product,
   large = false,
@@ -172,6 +178,10 @@ export function ProductVisual({
   const tone = pickStageTone(product.categorySlug);
   const variant = pickVisualVariant(product);
   const isPriority = Boolean(priority || large);
+  const srcSet = product.imageUrl ? buildResponsiveSrcSet(product.imageUrl) : undefined;
+  const sizes = large
+    ? "(max-width: 900px) 100vw, 60vw"
+    : "(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 300px";
 
   return (
     <div
@@ -198,10 +208,12 @@ export function ProductVisual({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={product.imageUrl!}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes : undefined}
           alt={product.name}
           className="mkt-stage__img"
-          width={large ? 960 : 640}
-          height={large ? 540 : 420}
+          width={large ? 960 : 480}
+          height={large ? 540 : 315}
           loading={isPriority ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={isPriority ? "high" : undefined}
@@ -254,12 +266,20 @@ export default function ProductCard({
         <div className="mkt-pcard__footer">
           <div className="mkt-pcard__price-wrap">
             <span className="mkt-pcard__from">
-              {bestOffer ? `Lowest at ${bestOffer.vendorName}` : "Tracked price"}
+              {product.hasVerifiedOffers
+                ? bestOffer
+                  ? `Verified · ${bestOffer.vendorName}`
+                  : "Verified listing"
+                : bestOffer
+                  ? `Snapshot · ${bestOffer.vendorName}`
+                  : "Tracked price"}
             </span>
             <strong className="mkt-pcard__price">
-              {product.lowestPriceLkr !== null
-                ? formatLkr(product.lowestPriceLkr)
-                : "Price N/A"}
+              {product.hasVerifiedOffers && product.verifiedLowestPriceLkr !== null
+                ? formatLkr(product.verifiedLowestPriceLkr)
+                : product.lowestPriceLkr !== null
+                  ? `~${formatLkr(product.lowestPriceLkr)}`
+                  : "Price N/A"}
             </strong>
           </div>
 

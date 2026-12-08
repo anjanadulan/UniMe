@@ -13,16 +13,16 @@ const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
 const WHATSAPP_URL = "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R";
 
 export const metadata: Metadata = {
-  title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+  title: "UniMe | University Student Platform in Sri Lanka",
   description:
-    "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+    "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+    title: "UniMe | University Student Platform in Sri Lanka",
     description:
-      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+      "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
     url: "/",
     siteName: "UniMe",
     type: "website",
@@ -32,48 +32,48 @@ export const metadata: Metadata = {
         url: "/share.png",
         width: 1200,
         height: 630,
-        alt: "UniMe — Student platform for university life in Sri Lanka",
+        alt: "UniMe — University student platform in Sri Lanka",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "UniMe — Sri Lanka Student Platform, AI & IT Support",
+    title: "UniMe | University Student Platform in Sri Lanka",
     description:
-      "Early-access platform for Sri Lankan university students: compare local electronics prices, use UniMe AI for study help, and join verified campus chat.",
+      "Compare local tech prices, use UniMe AI for study help and join verified campus chat. UniMe is in early access for Sri Lankan university students.",
     images: ["/share.png"],
   },
 };
 
 const itServices = [
-  { id: "coding", num: "01", name: "Coding support", detail: "Debugging help and explanations so you understand your code." },
-  { id: "web-apps", num: "02", name: "Website and app development", detail: "Help building, improving or fixing a website or app." },
-  { id: "iot", num: "03", name: "IoT and electronics support", detail: "Help with circuits, hardware assembly and project troubleshooting." },
-  { id: "computer-setup", num: "04", name: "Computer setup", detail: "Software installation and configuration for your computer." },
-  { id: "it-tutoring", num: "05", name: "IT assignment tutoring", detail: "Explanations, guidance and feedback to help you learn." },
-  { id: "tech-marketplace", num: "06", name: "Tech marketplace", detail: "Buy and sell computers, accessories, components and project kits." },
+  { id: "coding", num: "01", name: "Coding support", detail: "Planned peer debugging help and explanations so you understand your code." },
+  { id: "web-apps", num: "02", name: "Website and app development", detail: "Planned student help for building, improving or fixing a website or app." },
+  { id: "iot", num: "03", name: "IoT and electronics support", detail: "Planned guidance on circuits, hardware assembly and project troubleshooting." },
+  { id: "computer-setup", num: "04", name: "Computer setup", detail: "Planned software installation and configuration help for student laptops." },
+  { id: "it-tutoring", num: "05", name: "IT assignment tutoring", detail: "Planned explanations, guidance and feedback to help you learn." },
+  { id: "tech-marketplace", num: "06", name: "Tech price comparison", detail: "Compare prices from Sri Lankan stores for electronics, computer accessories and project gear." },
 ];
 
 const faqItems = [
   {
     question: "What is UniMe and which Sri Lankan universities can participate?",
     answer:
-      "UniMe is a pre-launch student platform built for university communities in Sri Lanka. Students from any state or private university or higher-education institute can vote in the 3-minute survey to choose which services launch first.",
+      "UniMe is in early access for university students in Sri Lanka. Anyone can browse and compare tech prices. Sign in to access UniMe AI and campus chat. Campus Buy & Sell is planned.",
   },
   {
     question: "How is UniMe different from general classifieds or campus Facebook groups?",
     answer:
-      "General classifieds serve the wider public without campus context. UniMe starts with moderated student listings, private inquiries, and practical peer IT services tailored to coursework, hardware projects, and study gear.",
+      "General classifieds serve the wider public without campus context. UniMe offers public Sri Lankan tech price comparison now, signed-in AI study help and verified campus chat, and a planned verified Campus Buy & Sell release.",
   },
   {
-    question: "How do coding support and IT assignment tutoring protect academic integrity?",
+    question: "How do UniMe AI and planned IT tutoring protect academic integrity?",
     answer:
-      "Both offers focus on debugging walkthroughs, concept explanations, architecture guidance, and constructive feedback so students understand and complete their own work rather than outsourcing assignments.",
+      "Both focus on debugging walkthroughs, concept explanations, architecture guidance, and constructive feedback so students understand and complete their own work rather than outsourcing assignments.",
   },
   {
-    question: "How will pilot listings and student inquiries stay safe?",
+    question: "How will Campus Buy & Sell and student accounts stay safe?",
     answer:
-      "The initial campus pilot prioritizes moderation tools, private in-platform inquiries, and clear listing checks before expanding into later-stage boarding and student rentals.",
+      "Campus chat and the planned Campus Buy & Sell release verify student status via university email or Student ID checks, pairing moderation tools with private member contact before expanding into boarding and rentals.",
   },
 ];
 
@@ -88,7 +88,7 @@ const homeSchema = {
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web",
       description:
-        "Early-access campus platform for Sri Lankan university students featuring local electronics price comparison, UniMe AI study support, and verified campus chat.",
+        "UniMe is an early-access platform for Sri Lankan university students. Compare prices from local tech stores and sign in for UniMe AI study help and verified campus chat.",
       provider: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -96,7 +96,7 @@ const homeSchema = {
     {
       "@type": "ItemList",
       "@id": `${SITE_URL}/#proposed-services`,
-      name: "Proposed UniMe Campus Services",
+      name: "UniMe Live Features and Planned Campus Services",
       itemListElement: itServices.map((service, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
@@ -105,7 +105,10 @@ const homeSchema = {
           name: service.name,
           description: service.detail,
           areaServed: "Sri Lanka",
-          url: `${SITE_URL}/#${service.id}`,
+          url:
+            service.id === "tech-marketplace"
+              ? `${SITE_URL}/marketplace`
+              : `${SITE_URL}/#${service.id}`,
         },
       })),
     },
@@ -140,15 +143,15 @@ export default function Home() {
             <div className="hero-top">
               <div className="hero-copy-block">
                 <h1 id="hero-h">
-                  <span className="line-mask"><span className="line-inner">A platform for</span></span>{" "}
-                  <span className="line-mask"><span className="line-inner">university life.</span></span>
+                  <span className="line-mask"><span className="line-inner">A platform for university</span></span>{" "}
+                  <span className="line-mask"><span className="line-inner">students in Sri Lanka</span></span>
                 </h1>
-                <p className="hero__lead">Compare Sri Lankan electronics &amp; PC prices, get coding and coursework help with UniMe AI, and connect with verified students across Sri Lanka.</p>
+                <p className="hero__lead">Compare electronics, computer accessories and project gear from Sri Lankan stores. Sign in to use UniMe AI for study help and join verified campus chat. Campus Buy &amp; Sell is planned.</p>
                 <div className="btn-row">
                   <Link className="btn btn--primary" href="/marketplace">Explore Tech Marketplace</Link>
                   <Link className="btn btn--secondary" href="/login">Sign in with Google</Link>
                 </div>
-                <p className="development-note">Early access is open · Sign in free with university Google email or verify with your Student ID · Also live: <Link href="/ai">UniMe AI</Link> &amp; <Link href="/chat">Campus Chat</Link>.</p>
+                <p className="development-note">Early access is live · Browse tech prices publicly, or sign in for <Link href="/student-tools">UniMe AI &amp; verified campus chat</Link> (<Link href="/ai">AI</Link> · <Link href="/chat">Chat</Link>).</p>
               </div>
               <HeroVisual />
             </div>
@@ -221,12 +224,12 @@ export default function Home() {
           <div className="wrap">
             <div className="closing__cta close--type">
               <div className="section-head">
-                <h2 id="status-h">Early-access campus pilot</h2>
-                <p>Tech Marketplace price tracking, UniMe AI, Student ID verification, and Campus Chat are live now. Student-to-student P2P listings, peer IT services, and boarding follow next.</p>
+                <h2 id="status-h">Early-access release status</h2>
+                <p>Public Tech Marketplace price comparison, signed-in UniMe AI study help, Student ID verification, and verified Campus Chat are live now. Campus Buy &amp; Sell (v1.1), peer IT services, and boarding are planned next.</p>
               </div>
               <div className="status-questions">
-                <div><h3>How do I sign in &amp; get verified?</h3><p>Sign in with your Google account in seconds. Official Sri Lankan university emails verify automatically, or submit your Student ID in settings.</p></div>
-                <div><h3>What comes next?</h3><p>Verified student P2P buying &amp; selling (v1.1), peer IT services, and campus boarding.</p></div>
+                <div><h3>How do I sign in &amp; get verified?</h3><p>Sign in with your Google account in seconds. Official Sri Lankan university emails verify automatically, or submit your Student ID in settings. <Link href="/student-tools" style={{ textDecoration: "underline" }}>See eligibility &amp; tools</Link>.</p></div>
+                <div><h3>What comes next?</h3><p>Campus Buy &amp; Sell for verified students (v1.1), peer IT services, and campus boarding.</p></div>
               </div>
               <div className="closing__action">
                 <div className="closing__buttons btn-row">
@@ -247,8 +250,8 @@ export default function Home() {
               <div className="footer-directory">
                 <div className="footer-brand">
                   <a className="nav__logo" href="#top" aria-label="UniMe, back to top"><Brand /></a>
-                  <p>A platform for university life in Sri Lanka.</p>
-                  <span className="footer-status"><i aria-hidden="true" />Campus pilot · In development</span>
+                  <p>A platform for university students in Sri Lanka.</p>
+                  <span className="footer-status"><i aria-hidden="true" />Early access · Live in Sri Lanka</span>
                 </div>
 
                 <FooterDirectory surveyUrl={SURVEY_URL} whatsappUrl={WHATSAPP_URL} />
@@ -257,7 +260,7 @@ export default function Home() {
               <div className="footer__legal">
                 <span>© 2026 UniMe</span>
                 <div className="footer__legal-right">
-                  <span>Pre-launch pilot · Sri Lanka</span>
+                  <span>Early-access platform · Sri Lanka</span>
                   <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer">Take the survey ↗</a>
                 </div>
               </div>

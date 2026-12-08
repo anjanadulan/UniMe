@@ -6,7 +6,11 @@ import AccountShell from "@/components/AccountShell";
 import MarketplaceNav from "@/components/marketplace/MarketplaceNav";
 import { getOptionalAuthenticatedContext } from "@/lib/auth/session";
 import { getMarketplaceCatalog } from "@/lib/marketplace/queries";
-import { SITE_URL, buildCategoryTitle, clampText } from "@/lib/seo";
+import {
+  SITE_URL,
+  buildCategoryDescription,
+  buildCategoryTitle,
+} from "@/lib/seo";
 import "@/styles/marketplace.css";
 import CategoryClient from "./CategoryClient";
 
@@ -27,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
   const title = buildCategoryTitle(category);
-  const description = clampText(category.description, 155);
+  const description = buildCategoryDescription(category);
   const path = `/marketplace/${category.slug}`;
 
   return {
@@ -165,6 +169,22 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
           </div>
           <h1 className="mkt-hero__title">{category.name}</h1>
           <p className="mkt-hero__lead">{category.description}</p>
+          {category.kind !== "p2p" && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", fontSize: "13px" }}>
+              <Link
+                href="/marketplace/guides"
+                style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                Read compatibility &amp; buying guides →
+              </Link>
+              <Link
+                href="/marketplace/methodology"
+                style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                How UniMe verifies prices →
+              </Link>
+            </div>
+          )}
         </section>
 
         <MarketplaceNav

@@ -25,6 +25,21 @@ export async function GET() {
       changefreq: "daily",
       priority: "0.9",
     },
+    {
+      loc: `${SITE_URL}/marketplace/guides`,
+      changefreq: "weekly",
+      priority: "0.8",
+    },
+    {
+      loc: `${SITE_URL}/marketplace/methodology`,
+      changefreq: "monthly",
+      priority: "0.7",
+    },
+    {
+      loc: `${SITE_URL}/student-tools`,
+      changefreq: "weekly",
+      priority: "0.8",
+    },
   ];
 
   try {

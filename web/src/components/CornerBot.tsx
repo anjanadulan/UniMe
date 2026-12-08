@@ -1,7 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BotAvatar } from "bot-avatars";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+
+type BotAvatarComponent = ComponentType<{
+  type?: string;
+  face?: string;
+  state?: string;
+  size?: number;
+  color?: string;
+  shading?: string;
+  glasses?: string;
+  depth?: number;
+  roundness?: number;
+  shadow?: number;
+  highlight?: number;
+  rim?: number;
+  spread?: number;
+  whirl?: number;
+  theme?: string;
+}>;
 
 type PromptKind = "survey" | "whatsapp" | "share" | "status";
 
@@ -43,6 +60,8 @@ function writeFlag(key: string, val: boolean) {
 
 export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBotProps) {
   const [mounted, setMounted] = useState(false);
+  const [engaged, setEngaged] = useState(false);
+  const [BotAvatarComp, setBotAvatarComp] = useState<BotAvatarComponent | null>(null);
   const [isDark, setIsDark] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [sleeping, setSleeping] = useState(false);
@@ -201,8 +220,60 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
     [pickSmartPrompt]
   );
 
+  // Defer mounting and dynamic import of bot-avatars until the visitor scrolls
+  // past the hero (or interacts on desktop) so initial paint/LCP/TBT stay clean
+  // and the mascot never overlaps the mobile hero above the fold.
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    let activated = false;
+
+    const activate = () => {
+      if (activated) return;
+      if (mobileQuery.matches && window.scrollY < 320) return;
+      activated = true;
+      setEngaged(true);
+      cleanup();
+    };
+
+    const onScroll = () => {
+      if (window.scrollY >= (mobileQuery.matches ? 320 : 120)) {
+        activate();
+      }
+    };
+
+    const onDesktopInteract = () => {
+      if (!mobileQuery.matches) activate();
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointerdown", onDesktopInteract);
+      window.removeEventListener("keydown", onDesktopInteract);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointerdown", onDesktopInteract, { passive: true });
+    window.addEventListener("keydown", onDesktopInteract, { passive: true });
+
+    return cleanup;
+  }, []);
+
+  useEffect(() => {
+    if (!engaged) return;
+    let active = true;
+    void import("bot-avatars").then((mod) => {
+      if (active) {
+        setBotAvatarComp(() => mod.BotAvatar as unknown as BotAvatarComponent);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [engaged]);
+
   // Hydrate theme + persisted flags + watch theme toggle + detect external survey clicks
   useEffect(() => {
+    if (!engaged) return;
     setMounted(true);
 
     const syncTheme = () => {
@@ -259,7 +330,7 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
       if (workTimerRef.current) clearTimeout(workTimerRef.current);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
-  }, [scheduleCycle, surveyUrl, whatsappUrl]);
+  }, [engaged, scheduleCycle, surveyUrl, whatsappUrl]);
 
   const pulseWorking = (ms = 2200) => {
     setWorking(true);
@@ -343,7 +414,7 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
     }
   };
 
-  if (!mounted) return null;
+  if (!engaged || !mounted || !BotAvatarComp) return null;
 
   const currentPrompt = allPrompts.find((p) => p.id === promptId) ?? allPrompts[0];
   const ghostColor = isDark ? "#34d399" : "#10b981";
@@ -419,7 +490,7 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
             zZz
           </span>
         )}
-        <BotAvatar
+        <BotAvatarComp
           type="ghost"
           face="mouth"
           state={sleeping ? "sleeping" : working ? "working" : "default"}

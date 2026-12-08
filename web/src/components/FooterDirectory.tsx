@@ -30,21 +30,23 @@ export default function FooterDirectory({
       id: "services",
       title: "Services",
       links: [
+        { href: "/marketplace", label: "Tech price comparison", badge: "Live", badgeLive: true },
+        { href: "/student-tools", label: "UniMe AI & campus chat", badge: "Sign in", badgeLive: true },
         { href: "#coding", label: "Coding support" },
         { href: "#web-apps", label: "Web & apps" },
         { href: "#iot", label: "IoT & electronics" },
-        { href: "#computer-setup", label: "Computer setup" },
         { href: "#it-tutoring", label: "IT tutoring" },
-        { href: "#tech-marketplace", label: "Tech marketplace", badge: "Pilot" },
       ],
     },
     {
       id: "platform",
       title: "Platform",
       links: [
-        { href: "#launch-plan", label: "Launch plan" },
-        { href: "#status", label: "Development status" },
-        { href: "#status", label: "Boarding & rentals", badge: "Later" },
+        { href: "/marketplace/guides", label: "Hardware & upgrade guides" },
+        { href: "/marketplace/methodology", label: "Price methodology" },
+        { href: "#launch-plan", label: "Launch roadmap" },
+        { href: "#status", label: "Release status" },
+        { href: "/marketplace/campus-p2p", label: "Campus Buy & Sell", badge: "Planned" },
       ],
     },
     {

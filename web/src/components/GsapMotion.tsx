@@ -470,18 +470,38 @@ export default function GsapMotion() {
       };
     };
 
-    if (typeof window.requestIdleCallback === "function") {
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let triggered = false;
+    const startMotion = () => {
+      if (triggered || cancelled) return;
+      triggered = true;
+      window.removeEventListener("scroll", startMotion);
+      window.removeEventListener("pointerdown", startMotion);
+      window.removeEventListener("touchstart", startMotion);
+      void init();
+    };
+
+    if (!isFinePointer) {
+      // On mobile/touch devices, defer GSAP completely until the user scrolls or interacts
+      // so initial paint, LCP, and TBT are never impacted by animation scripts.
+      window.addEventListener("scroll", startMotion, { passive: true, once: true });
+      window.addEventListener("pointerdown", startMotion, { passive: true, once: true });
+      window.addEventListener("touchstart", startMotion, { passive: true, once: true });
+    } else if (typeof window.requestIdleCallback === "function") {
       idleHandle = window.requestIdleCallback(() => {
-        void init();
-      }, { timeout: 600 });
+        startMotion();
+      }, { timeout: 1800 });
     } else {
       timeoutHandle = globalThis.setTimeout(() => {
-        void init();
-      }, 120);
+        startMotion();
+      }, 600);
     }
 
     return () => {
       cancelled = true;
+      window.removeEventListener("scroll", startMotion);
+      window.removeEventListener("pointerdown", startMotion);
+      window.removeEventListener("touchstart", startMotion);
       if (idleHandle && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleHandle);
       }

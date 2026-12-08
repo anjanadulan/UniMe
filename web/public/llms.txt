@@ -1,6 +1,6 @@
 # UniMe
 
-> Early-access student platform for university communities in Sri Lanka, offering live tech price comparison across local Sri Lankan stores, UniMe AI study help, and verified campus chat.
+> UniMe is an early-access platform for Sri Lankan university students. Compare prices from local tech stores and sign in for UniMe AI study help and verified campus chat. Campus Buy & Sell is planned.
 
 ## Tech Marketplace
 
@@ -8,10 +8,13 @@
 - [Electronics and IoT Components](https://uni-me.aw1.workers.dev/marketplace/electronics-iot): Microcontrollers, sensors, motors, displays, and prototyping parts in Sri Lanka.
 - [Laptop and Desktop Accessories](https://uni-me.aw1.workers.dev/marketplace/laptop-accessories): SSDs, laptop RAM, keyboards, mice, USB-C hubs, and chargers.
 - [Project Kits and Lab Gear](https://uni-me.aw1.workers.dev/marketplace/project-kits-lab): Robotics kits, multimeters, soldering tools, and engineering calculators.
+- [Compatibility & Buying Guides](https://uni-me.aw1.workers.dev/marketplace/guides): Practical notes for ESP32, Arduino Uno R3, and student laptop RAM/SSD upgrades in Sri Lanka.
+- [Price Comparison Methodology](https://uni-me.aw1.workers.dev/marketplace/methodology): How UniMe verifies exact retailer listings, records check timestamps, and marks unverified store links.
 
 ## Platform & Participation
 
-- [UniMe Home](https://uni-me.aw1.workers.dev/): Early-access campus pilot overview, proposed IT support services, and student FAQ.
+- [UniMe Home](https://uni-me.aw1.workers.dev/): Early-access platform, public price comparison, sign-in tools, and student FAQ.
+- [Student AI & Campus Chat Eligibility](https://uni-me.aw1.workers.dev/student-tools): Who qualifies for UniMe AI and verified campus chat, plus how verification works.
 - [Campus Survey](https://forms.gle/uFRiuPY5a9wJiV566): Vote on which campus services launch next (~3 minutes).
 - [WhatsApp Channel](https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R): Follow Sri Lankan campus rollout updates.
 - [GitHub Repository](https://github.com/anjanadulan/UniMe): Public source code and development documentation.

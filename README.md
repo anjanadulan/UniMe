@@ -1,29 +1,28 @@
 # UniMe
 
-A student platform for university communities in Sri Lanka, starting with IT support and a student tech marketplace.
+UniMe is an early-access platform for Sri Lankan university students. Compare prices from local tech stores and sign in for UniMe AI study help and verified campus chat. Campus Buy & Sell is planned.
 
-UniMe is in early development. A student survey is helping identify common problems and choose which services to launch first.
-
-[Live site](https://uni-me.aw1.workers.dev) · [Take the student survey](https://forms.gle/3QY4jTiZkqCAArmc9) · [Web development guide](web/README.md) · [Download the A4 survey poster](output/pdf/uni-me-survey-wall-poster-A4.pdf)
+[Live site](https://uni-me.aw1.workers.dev/) · [Tech Marketplace](https://uni-me.aw1.workers.dev/marketplace) · [Take the student survey](https://forms.gle/uFRiuPY5a9wJiV566) · [Web development guide](web/README.md) · [Download the A4 survey poster](output/pdf/uni-me-survey-wall-poster-A4.pdf)
 
 ## Current status
 
-This repository contains a responsive Next.js development site and survey campaign materials. The site introduces the platform, describes proposed services, and explains development status.
+UniMe is in **early access** on Cloudflare Workers (`https://uni-me.aw1.workers.dev/`):
 
-Registration is not open, and no launch date has been announced. The current site is a static export (`output: "export"`); accounts, live marketplace listings, and service transactions are not implemented. There is no signup form, backend, or analytics tracking.
+- **Tech price comparison (Public):** Compare Sri Lankan LKR prices across local electronics and computer stores for IoT components, laptop accessories, and lab gear.
+- **UniMe AI study help (Signed-in students):** Coursework explanations, debugging walkthroughs, and academic support.
+- **Verified campus chat (Signed-in students):** Campus discussion rooms gated by university Google email auto-verification or Student ID review.
+- **Campus Buy & Sell (Planned · v1.1):** Student-to-student used hardware listings for verified members.
 
-## Proposed services
+## Planned campus services (roadmap)
 
 - **Coding support:** debugging help and explanations so students understand their code.
 - **Website and app development:** help building, improving, or fixing websites and apps.
 - **IoT and electronics support:** circuit troubleshooting, hardware assembly, and project guidance.
 - **Computer setup:** software installation and configuration.
 - **IT assignment tutoring:** explanations, guidance, and feedback that help students learn and complete their own work.
-- **Tech marketplace:** buying and selling computers, accessories, components, and project kits.
+- **Campus Buy & Sell (v1.1):** verified student-to-student listings for used laptops, components, and project kits.
 
-These are proposed offers, not currently available services. Survey responses will guide launch priorities. Students from any field of study can contribute their needs and ideas.
-
-The wider platform vision includes boarding, rentals, and other student services. The planned campus pilot focuses on listing tools, private inquiries, and moderation.
+Survey responses continue to guide launch priorities for peer IT services, Campus Buy & Sell, and later-stage boarding and rentals.
 
 ## Site highlights
 

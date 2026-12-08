@@ -13,6 +13,7 @@
     "db:seed:marketplace": "dotenv -e .env.local -- tsx src/db/seed-marketplace.ts",
     "marketplace:mirror-r2": "dotenv -e .env.local -- tsx scripts/mirror-catalog-images-to-r2.ts",
     "marketplace:sync-seed-images-r2": "dotenv -e .env.local -- tsx scripts/mirror-catalog-images-to-r2.ts --from-seed",
+    "marketplace:optimize-images-r2": "dotenv -e .env.local -- tsx scripts/optimize-catalog-images-webp.ts",
     "verify:review": "dotenv -e .env.local -- tsx scripts/review-verification.ts",
     "admin:role": "dotenv -e .env.local -- tsx scripts/set-role.ts",
     "dev:vinext": "vite dev --port 3001",

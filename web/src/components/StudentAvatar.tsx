@@ -1,6 +1,18 @@
 "use client";
 
-import { BotAvatar } from "bot-avatars";
+import { useEffect, useState, type ComponentType } from "react";
+
+type BotAvatarComponent = ComponentType<{
+  type?: string;
+  face?: string;
+  state?: string;
+  size?: number;
+  color?: string;
+  shading?: string;
+  glasses?: string;
+  roundness?: number;
+  theme?: string;
+}>;
 
 type StudentAvatarProps = {
   avatarUrl?: string | null;
@@ -34,6 +46,21 @@ export default function StudentAvatar({
   displayName,
   size = 72,
 }: StudentAvatarProps) {
+  const [BotAvatarComp, setBotAvatarComp] = useState<BotAvatarComponent | null>(null);
+
+  useEffect(() => {
+    if (avatarUrl) return;
+    let active = true;
+    void import("bot-avatars").then((mod) => {
+      if (active) {
+        setBotAvatarComp(() => mod.BotAvatar as unknown as BotAvatarComponent);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [avatarUrl]);
+
   if (avatarUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -49,23 +76,37 @@ export default function StudentAvatar({
     );
   }
 
+  const color = pickColorFromSeed(avatarSeed);
+  const initial = (displayName.trim()[0] ?? "U").toUpperCase();
+
   return (
     <div
       className="student-avatar__bot"
-      style={{ width: size, height: size }}
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: BotAvatarComp ? undefined : color,
+        color: "#ffffff",
+        fontWeight: 600,
+        fontSize: Math.max(12, Math.round(size * 0.4)),
+      }}
       aria-hidden="true"
     >
-      <BotAvatar
-        type="ghost"
-        face="mouth"
-        state="default"
-        size={size}
-        color={pickColorFromSeed(avatarSeed)}
-        shading="plastic"
-        glasses="round"
-        roundness={1}
-        theme="auto"
-      />
+      {BotAvatarComp ? (
+        <BotAvatarComp
+          type="ghost"
+          face="mouth"
+          state="default"
+          size={size}
+          color={color}
+          shading="plastic"
+          glasses="round"
+          roundness={1}
+          theme="auto"
+        />
+      ) : (
+        initial
+      )}
     </div>
   );
 }

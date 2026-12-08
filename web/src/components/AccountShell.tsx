@@ -25,6 +25,11 @@ export default function AccountShell({ children, rightSlot, profile }: AccountSh
       const next = prev === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.tone = next;
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((m) => {
+          m.content = next === "dark" ? "#081311" : "#fafcfb";
+        });
       try {
         localStorage.setItem("unime-theme", next);
       } catch {
