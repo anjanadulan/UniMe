@@ -7,6 +7,7 @@ import { useState } from "react";
 import { signOutAction } from "@/app/auth/actions";
 import StudentAvatar from "@/components/StudentAvatar";
 import type { UserProfile } from "@/db/schema";
+import { authClient } from "@/lib/auth/client";
 import "@/styles/profile-menu.css";
 
 export type ProfileMenuIdentity = Pick<UserProfile, "role" | "handle" | "displayName" | "avatarUrl" | "avatarSeed">;
@@ -16,8 +17,26 @@ export default function ProfileMenu({ profile, onNavigate }: {
   onNavigate?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const navigate = () => { setOpen(false); onNavigate?.(); };
   const isActiveAdmin = profile.role === "admin" && (!profile.accountStatus || profile.accountStatus === "active");
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    setOpen(false);
+    onNavigate?.();
+    try {
+      await authClient.signOut();
+    } catch {
+      try {
+        await signOutAction();
+      } catch {
+        /* redirect or fallback handled below */
+      }
+    }
+    window.location.assign("/");
+  };
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -52,9 +71,15 @@ export default function ProfileMenu({ profile, onNavigate }: {
               <Link href="/ai" onClick={navigate}><Sparkles />UniMe AI</Link>
             </div>
             <div className="profile-menu-section profile-menu-section--footer">
-              <form action={signOutAction}>
-                <button type="submit" className="profile-menu-signout"><LogOut />Sign out</button>
-              </form>
+              <button
+                type="button"
+                className="profile-menu-signout"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+              >
+                <LogOut />
+                {signingOut ? "Signing out…" : "Sign out"}
+              </button>
             </div>
           </Popover.Popup>
         </Popover.Positioner>

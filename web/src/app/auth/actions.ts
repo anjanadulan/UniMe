@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
@@ -10,5 +11,6 @@ export async function signOutAction() {
       headers: await headers(),
     });
   }
+  revalidatePath("/", "layout");
   redirect("/");
 }

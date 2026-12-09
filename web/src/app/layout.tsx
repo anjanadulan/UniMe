@@ -7,6 +7,9 @@ import "@/styles/layout.css";
 import "@/styles/motion.css";
 import "@/styles/unime.css";
 import "@/styles/app-accounts.css";
+import "@/styles/signin-nudge.css";
+import GhostSignInNudge from "@/components/GhostSignInNudge";
+import IntroReveal from "@/components/IntroReveal";
 import { SITE_URL } from "@/lib/seo";
 
 const CF_BEACON_TOKEN =
@@ -123,7 +126,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var d=document.documentElement;var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t;d.dataset.tone=t;}catch(e){}})();",
+              "(function(){try{var d=document.documentElement;var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t;d.dataset.tone=t;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var p=location.pathname;if(!rm&&(p==='/'||p==='/index.html')){d.dataset.intro='active';}}catch(e){}})();",
           }}
         />
         <script
@@ -132,7 +135,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
+        <IntroReveal />
         {children}
+        <GhostSignInNudge />
         {process.env.NODE_ENV === "production" && CF_BEACON_TOKEN ? (
           <script
             defer

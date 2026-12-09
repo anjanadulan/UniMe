@@ -1,0 +1,466 @@
+/* Centered Ghost Sign-In Modal with Glassmorphism & Blurred Backdrop (desktop + mobile) */
+
+/* Blur and disable the entire page behind the modal across every browser */
+html[data-signin-nudge="open"] body > :not(.signin-nudge__root) {
+  filter: blur(8px) saturate(115%);
+  pointer-events: none;
+  user-select: none;
+  transition: filter 240ms ease;
+}
+
+.signin-nudge__root {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+}
+
+.signin-nudge__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(236, 243, 240, 0.34),
+    rgba(15, 42, 37, 0.44) 100%
+  );
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  animation: signin-backdrop-in 220ms ease both;
+}
+
+html[data-theme="dark"] .signin-nudge__backdrop {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(16, 185, 129, 0.08),
+    rgba(4, 12, 10, 0.72) 100%
+  );
+}
+
+.signin-nudge__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding:
+    max(88px, calc(env(safe-area-inset-top, 0px) + 72px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@keyframes signin-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.signin-nudge {
+  position: relative;
+  width: min(376px, 100%);
+  margin: auto;
+  animation: signin-nudge-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes signin-nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.signin-nudge__card {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.8),
+    rgba(236, 244, 241, 0.66)
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 24px;
+  padding: 46px 22px 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 42, 37, 0.06),
+    0 28px 60px -16px rgba(15, 42, 37, 0.3),
+    0 6px 18px -6px rgba(15, 42, 37, 0.12);
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+
+html[data-theme="dark"] .signin-nudge__card {
+  background: linear-gradient(
+    155deg,
+    rgba(19, 44, 38, 0.76),
+    rgba(9, 22, 19, 0.68)
+  );
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border-color: rgba(237, 246, 242, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 28px 64px -12px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(52, 211, 153, 0.08);
+  color: #edf6f2;
+}
+
+/* Ghost mascot peeking over top-left edge */
+.signin-nudge__ghost-wrap {
+  position: absolute;
+  left: 20px;
+  top: -72px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.signin-nudge__ghost {
+  display: block;
+  width: 100px;
+  height: auto;
+  overflow: visible;
+  animation: signin-gfloat 3.4s ease-in-out infinite;
+}
+
+.signin-nudge__ghost-wave {
+  transform-origin: 104px 84px;
+  animation: signin-gwave 1.6s ease-in-out infinite;
+}
+
+.signin-nudge__ghost-eyes {
+  transform-origin: 60px 58px;
+  animation: signin-gblink 4.5s infinite;
+}
+
+.signin-nudge__ghost-shadow {
+  transform-origin: 60px 136px;
+  animation: signin-gshadow 3.4s ease-in-out infinite;
+}
+
+@keyframes signin-gfloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes signin-gwave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes signin-gblink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes signin-gshadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: scaleX(0.85);
+    opacity: 0.16;
+  }
+}
+
+/* Speech pill beside ghost */
+.signin-nudge__speech {
+  position: absolute;
+  left: 130px;
+  top: -38px;
+  background: #0f2a25;
+  color: #f4faf7;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 7px 13px;
+  border-radius: 14px 14px 14px 4px;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -6px rgba(15, 42, 37, 0.28);
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-theme="dark"] .signin-nudge__speech {
+  background: #edf6f2;
+  color: #0f2a25;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+.signin-nudge__close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 100ms ease;
+}
+
+html[data-theme="dark"] .signin-nudge__close {
+  color: #8ea9a0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .signin-nudge__close:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  html[data-theme="dark"] .signin-nudge__close:hover {
+    background: rgba(237, 246, 242, 0.08);
+    color: #edf6f2;
+  }
+}
+
+.signin-nudge__close:active {
+  transform: scale(0.92);
+}
+
+.signin-nudge__close:focus-visible,
+.signin-nudge__btn:focus-visible,
+.signin-nudge__later:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.signin-nudge__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .signin-nudge__title {
+  color: #edf6f2;
+}
+
+.signin-nudge__body {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .signin-nudge__body {
+  color: #9fb8af;
+}
+
+.signin-nudge__actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.signin-nudge__btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14.5px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 140ms ease, border-color 140ms ease,
+    color 140ms ease, transform 100ms ease;
+}
+
+.signin-nudge__btn--primary {
+  background: var(--action);
+  color: var(--action-ink);
+  border: 1.5px solid transparent;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .signin-nudge__btn--primary {
+  background: #34d399;
+  color: #05231b;
+}
+
+.signin-nudge__btn--secondary {
+  background: rgba(255, 255, 255, 0.48);
+  color: var(--ink);
+  border: 1.5px solid rgba(15, 42, 37, 0.18);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .signin-nudge__btn--secondary {
+  background: rgba(237, 246, 242, 0.07);
+  border-color: rgba(237, 246, 242, 0.28);
+  color: #edf6f2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .signin-nudge__btn--primary:hover {
+    background: var(--spark);
+  }
+
+  html[data-theme="dark"] .signin-nudge__btn--primary:hover {
+    background: #4ade9f;
+  }
+
+  .signin-nudge__btn--secondary:hover {
+    background: var(--surface);
+    border-color: var(--action);
+  }
+
+  html[data-theme="dark"] .signin-nudge__btn--secondary:hover {
+    background: rgba(237, 246, 242, 0.08);
+    border-color: rgba(237, 246, 242, 0.55);
+  }
+}
+
+.signin-nudge__btn:active {
+  transform: scale(0.97);
+}
+
+.signin-nudge__later {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1.2 var(--font-text);
+  text-align: center;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+html[data-theme="dark"] .signin-nudge__later {
+  color: #8ea9a0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .signin-nudge__later:hover {
+    color: var(--ink);
+  }
+
+  html[data-theme="dark"] .signin-nudge__later:hover {
+    color: #edf6f2;
+  }
+}
+
+/* Step CornerBot aside cleanly on "/" while the Sign-In card is visible */
+html[data-signin-nudge="open"] .corner-bot {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+/* Mobile centered modal sizing (<= 640px) */
+@media (max-width: 640px) {
+  .signin-nudge__stage {
+    padding:
+      max(76px, calc(env(safe-area-inset-top, 0px) + 64px))
+      max(14px, env(safe-area-inset-right, 0px))
+      max(20px, env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  .signin-nudge {
+    width: min(360px, 100%);
+  }
+
+  .signin-nudge__card {
+    padding: 40px 18px 14px;
+    border-radius: 24px;
+  }
+
+  .signin-nudge__ghost-wrap {
+    left: 18px;
+    top: -62px;
+  }
+
+  .signin-nudge__ghost {
+    width: 84px;
+  }
+
+  .signin-nudge__speech {
+    left: 110px;
+    top: -34px;
+    font-size: 12.5px;
+    padding: 6px 12px;
+  }
+
+  .signin-nudge__title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 350px) {
+  .signin-nudge__actions {
+    flex-direction: column;
+  }
+}
+
+@media (pointer: coarse) {
+  .signin-nudge__close {
+    width: 40px;
+    height: 40px;
+    right: 8px;
+    top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signin-nudge__backdrop,
+  .signin-nudge,
+  .signin-nudge__ghost,
+  .signin-nudge__ghost-wave,
+  .signin-nudge__ghost-eyes,
+  .signin-nudge__ghost-shadow {
+    animation: none !important;
+  }
+}
