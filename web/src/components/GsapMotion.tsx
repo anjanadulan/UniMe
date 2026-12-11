@@ -5,8 +5,22 @@ import type LenisType from "lenis";
 
 export default function GsapMotion() {
   useEffect(() => {
+    const heroNode = document.querySelector<HTMLElement>(".hero");
+    let heroObserver: IntersectionObserver | null = null;
+    if (heroNode && typeof IntersectionObserver !== "undefined") {
+      heroObserver = new IntersectionObserver(
+        ([entry]) => {
+          heroNode.classList.toggle("is-offscreen", !entry.isIntersecting);
+        },
+        { threshold: 0 }
+      );
+      heroObserver.observe(heroNode);
+    }
+
     if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      return;
+      return () => {
+        heroObserver?.disconnect();
+      };
     }
 
     let cancelled = false;
@@ -27,6 +41,7 @@ export default function GsapMotion() {
       if (cancelled) return;
 
       gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+      gsap.ticker.fps(60);
       const cleanups: Array<() => void> = [];
       const mm = gsap.matchMedia();
 
@@ -200,7 +215,7 @@ export default function GsapMotion() {
           heroParallaxTl
             .fromTo(".hero-copy-block", { y: 0, opacity: 1 }, { y: -48, opacity: 0.28, ease: "none" }, 0)
             .fromTo(".hero-stage-3d", { y: 0 }, { y: -28, ease: "none" }, 0)
-            .fromTo(".hero-blueprint", { y: 0 }, { y: 18, ease: "none" }, 0);
+            .fromTo([".hero-blueprint", ".hero-blueprint-pulses"], { y: 0 }, { y: 18, ease: "none" }, 0);
         }
 
         // 6. Interactive 3D cursor tilt via direct GPU transform (zero CSS var style recalcs)
@@ -212,24 +227,39 @@ export default function GsapMotion() {
           const setRotX = gsap.quickTo(rig, "rotationX", { duration: 0.5, ease: "power3.out" });
           const setRotY = gsap.quickTo(rig, "rotationY", { duration: 0.5, ease: "power3.out" });
 
+          let stageRect: DOMRect | null = null;
+          const invalidateStageRect = () => {
+            stageRect = null;
+          };
+          const onStageEnter = () => {
+            stageRect = stage.getBoundingClientRect();
+          };
+
           const onMove = (e: PointerEvent) => {
             if (e.pointerType === "touch") return;
-            const r = stage.getBoundingClientRect();
+            const r = stageRect ?? (stageRect = stage.getBoundingClientRect());
             const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
             const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
             setRotY(-16 + nx * 8);
             setRotX(13 - ny * 6);
           };
           const onLeave = () => {
+            stageRect = null;
             setRotX(13);
             setRotY(-16);
           };
 
+          heroSection.addEventListener("pointerenter", onStageEnter, { passive: true });
           heroSection.addEventListener("pointermove", onMove, { passive: true });
           heroSection.addEventListener("pointerleave", onLeave);
+          window.addEventListener("resize", invalidateStageRect, { passive: true });
+          window.addEventListener("scroll", invalidateStageRect, { passive: true });
           cleanups.push(() => {
+            heroSection.removeEventListener("pointerenter", onStageEnter);
             heroSection.removeEventListener("pointermove", onMove);
             heroSection.removeEventListener("pointerleave", onLeave);
+            window.removeEventListener("resize", invalidateStageRect);
+            window.removeEventListener("scroll", invalidateStageRect);
           });
         }
 
@@ -427,24 +457,36 @@ export default function GsapMotion() {
           primaryBtns.forEach((btn) => {
             const xTo = gsap.quickTo(btn, "x", { duration: 0.45, ease: "power3.out" });
             const yTo = gsap.quickTo(btn, "y", { duration: 0.45, ease: "power3.out" });
+            let btnRect: DOMRect | null = null;
+            const invalidateBtnRect = () => {
+              btnRect = null;
+            };
+            const onEnter = () => {
+              btnRect = btn.getBoundingClientRect();
+            };
 
             const onMove = (e: PointerEvent) => {
               if (e.pointerType === "touch") return;
-              const r = btn.getBoundingClientRect();
+              const r = btnRect ?? (btnRect = btn.getBoundingClientRect());
               const dx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 12;
               const dy = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 8;
               xTo(dx);
               yTo(dy);
             };
             const onLeave = () => {
+              btnRect = null;
               gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, 0.55)" });
             };
 
+            btn.addEventListener("pointerenter", onEnter, { passive: true });
             btn.addEventListener("pointermove", onMove, { passive: true });
             btn.addEventListener("pointerleave", onLeave);
+            window.addEventListener("resize", invalidateBtnRect, { passive: true });
             cleanups.push(() => {
+              btn.removeEventListener("pointerenter", onEnter);
               btn.removeEventListener("pointermove", onMove);
               btn.removeEventListener("pointerleave", onLeave);
+              window.removeEventListener("resize", invalidateBtnRect);
             });
           });
         }
@@ -499,6 +541,7 @@ export default function GsapMotion() {
 
     return () => {
       cancelled = true;
+      heroObserver?.disconnect();
       window.removeEventListener("scroll", startMotion);
       window.removeEventListener("pointerdown", startMotion);
       window.removeEventListener("touchstart", startMotion);

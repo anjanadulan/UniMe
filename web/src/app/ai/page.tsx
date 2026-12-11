@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AccountShell from "@/components/AccountShell";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
 import { loadUserEffectiveAiState } from "@/lib/ai/settings";
 import { canAccessCampusChat } from "@/lib/chat/access";
+import { isRequiredProfileComplete } from "@/lib/validators/profile";
 import "@/styles/fluid-ui.css";
 import "@/styles/chat-elderbough.css";
 import AiChatClient from "./AiChatClient";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter-ff",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "UniMe AI — Study & Campus Assistant",
@@ -28,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function AiAssistantPage() {
   const { user, profile } = await requireAuthenticatedContext();
 
-  if (!profile.onboardingCompletedAt) {
+  if (!profile.onboardingCompletedAt || !isRequiredProfileComplete(profile)) {
     redirect("/onboarding");
   }
 
@@ -57,7 +51,7 @@ export default async function AiAssistantPage() {
           >
             {isPending
               ? "Status: Verification pending · Your ID photo will be deleted automatically after review."
-              : "Verify instantly with your university Google email or upload your student ID card in profile settings."}
+              : "Verify instantly with a 6-digit OTP to your university student email, or upload your student ID card in profile settings."}
           </div>
 
           <div className="account-form__actions">
@@ -79,20 +73,18 @@ export default async function AiAssistantPage() {
   const aiState = await loadUserEffectiveAiState(user.id);
 
   return (
-    <div className={inter.variable}>
-      <AiChatClient
-        currentUser={{
-          userId: user.id,
-          displayName: profile.displayName,
-          handle: profile.handle,
-          avatarUrl: profile.avatarUrl,
-          avatarSeed: profile.avatarSeed,
-          role: profile.role,
-          accountStatus: profile.accountStatus,
-        }}
-        aiConfigured={Boolean(process.env.GEMINI_API_KEY) && aiState.settings.enabled}
-        dailyLimit={aiState.limit}
-      />
-    </div>
+    <AiChatClient
+      currentUser={{
+        userId: user.id,
+        displayName: profile.displayName,
+        handle: profile.handle,
+        avatarUrl: profile.avatarUrl,
+        avatarSeed: profile.avatarSeed,
+        role: profile.role,
+        accountStatus: profile.accountStatus,
+      }}
+      aiConfigured={Boolean(process.env.GEMINI_API_KEY) && aiState.settings.enabled}
+      dailyLimit={aiState.limit}
+    />
   );
 }

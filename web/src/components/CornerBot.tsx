@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { authClient } from "@/lib/auth/client";
 
 type BotAvatarComponent = ComponentType<{
   type?: string;
@@ -20,7 +23,7 @@ type BotAvatarComponent = ComponentType<{
   theme?: string;
 }>;
 
-type PromptKind = "survey" | "whatsapp" | "share" | "status";
+type PromptKind = "verify" | "pending" | "survey" | "whatsapp" | "share" | "status";
 
 type BotPrompt = {
   id: string;
@@ -37,9 +40,33 @@ type CornerBotProps = {
   siteUrl: string;
 };
 
+type VerificationStatus = "unverified" | "pending" | "verified" | "rejected";
+
+type NavBotPayload = {
+  verificationStatus?: VerificationStatus | null;
+  profileIncomplete?: boolean;
+};
+
 const STORAGE_SURVEY = "unime-bot-survey-done";
 const STORAGE_WA = "unime-bot-wa-done";
 const STORAGE_SLEEP = "unime-bot-sleeping";
+
+const EXCLUDED_PREFIXES = [
+  "/login",
+  "/onboarding",
+  "/settings",
+  "/ai",
+  "/chat",
+  "/admin",
+  "/auth",
+];
+
+function isExcludedPath(pathname: string | null): boolean {
+  if (!pathname) return true;
+  return EXCLUDED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
 
 function readFlag(key: string): boolean {
   try {
@@ -59,6 +86,21 @@ function writeFlag(key: string, val: boolean) {
 }
 
 export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBotProps) {
+  const pathname = usePathname();
+  const routeExcluded = isExcludedPath(pathname);
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const userId = session?.user?.id ?? null;
+
+  const [authState, setAuthState] = useState<{
+    signedIn: boolean;
+    profileIncomplete: boolean;
+    verificationStatus: VerificationStatus | null;
+  }>({
+    signedIn: false,
+    profileIncomplete: false,
+    verificationStatus: null,
+  });
+
   const [mounted, setMounted] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [BotAvatarComp, setBotAvatarComp] = useState<BotAvatarComponent | null>(null);
@@ -77,12 +119,52 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
   const surveyDoneRef = useRef(false);
   const waDoneRef = useRef(false);
   const promptIdRef = useRef("survey-ask");
+  const authStateRef = useRef(authState);
   const cycleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const workTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const allPrompts = useMemo<BotPrompt[]>(
-    () => [
+  const needsVerification =
+    authState.signedIn &&
+    !authState.profileIncomplete &&
+    (authState.verificationStatus === "unverified" ||
+      authState.verificationStatus === "rejected");
+
+  const verificationPending =
+    authState.signedIn &&
+    !authState.profileIncomplete &&
+    authState.verificationStatus === "pending";
+
+  const allPrompts = useMemo<BotPrompt[]>(() => {
+    const prompts: BotPrompt[] = [
+      {
+        id: "verify-incognito",
+        text: "Psst… still incognito? Verify your Student ID to unlock UniMe AI & Campus Chat!",
+        cta: "Verify in 30s →",
+        kind: "verify",
+        href: "/settings/profile#verification-h",
+      },
+      {
+        id: "verify-badge",
+        text: "Unlock your green student badge! Quick campus email OTP or Student ID check",
+        cta: "Get verified →",
+        kind: "verify",
+        href: "/settings/profile#verification-h",
+      },
+      {
+        id: "verify-lounge",
+        text: "UniMe AI & Campus Chat are waiting — flash your Student ID to get in!",
+        cta: "Verify now →",
+        kind: "verify",
+        href: "/settings/profile#verification-h",
+      },
+      {
+        id: "pending-review",
+        text: "Student ID under review — verified badge incoming!",
+        cta: "Check status →",
+        kind: "pending",
+        href: "/settings/profile#verification-h",
+      },
       {
         id: "survey-ask",
         text: "Did you finish the survey?",
@@ -121,16 +203,81 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
         cta: "Copy link",
         kind: "share",
       },
-      {
+    ];
+
+    if (pathname === "/") {
+      prompts.push({
         id: "status-check",
         text: "Wondering when pilot opens?",
         cta: "Read status ↓",
         kind: "status",
         href: "#status",
-      },
-    ],
-    [surveyUrl, whatsappUrl]
-  );
+      });
+    } else {
+      prompts.push({
+        id: "marketplace-hub",
+        text: "Comparing Sri Lankan tech prices?",
+        cta: "Browse marketplace →",
+        kind: "status",
+        href: "/marketplace",
+      });
+    }
+
+    return prompts;
+  }, [surveyUrl, whatsappUrl, pathname]);
+
+  useEffect(() => {
+    authStateRef.current = authState;
+  }, [authState]);
+
+  // Fetch /api/me/nav when signed in so the ghost reacts to incomplete / unverified state.
+  useEffect(() => {
+    if (sessionPending) return;
+    if (!userId) {
+      setAuthState({
+        signedIn: false,
+        profileIncomplete: false,
+        verificationStatus: null,
+      });
+      return;
+    }
+
+    let active = true;
+    let abort = new AbortController();
+
+    const loadStatus = () => {
+      abort.abort();
+      abort = new AbortController();
+      fetch("/api/me/nav", { cache: "no-store", signal: abort.signal })
+        .then((res) => (res.ok ? (res.json() as Promise<NavBotPayload | null>) : null))
+        .then((nav) => {
+          if (!active || abort.signal.aborted) return;
+          if (!nav) {
+            setAuthState({
+              signedIn: false,
+              profileIncomplete: false,
+              verificationStatus: null,
+            });
+            return;
+          }
+          setAuthState({
+            signedIn: true,
+            profileIncomplete: Boolean(nav.profileIncomplete),
+            verificationStatus: nav.verificationStatus ?? "unverified",
+          });
+        })
+        .catch(() => {});
+    };
+
+    loadStatus();
+    window.addEventListener("unime:profile-updated", loadStatus);
+
+    return () => {
+      active = false;
+      abort.abort();
+      window.removeEventListener("unime:profile-updated", loadStatus);
+    };
+  }, [sessionPending, userId, pathname]);
 
   useEffect(() => {
     sleepingRef.current = sleeping;
@@ -157,11 +304,28 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
 
   const pickSmartPrompt = useCallback(
     (preferSection = true): string => {
+      const current = promptIdRef.current;
+      const { signedIn, profileIncomplete, verificationStatus } = authStateRef.current;
+
+      if (
+        signedIn &&
+        !profileIncomplete &&
+        (verificationStatus === "unverified" || verificationStatus === "rejected")
+      ) {
+        const verifyPool = allPrompts.filter((p) => p.kind === "verify");
+        const freshVerify = verifyPool.filter((p) => p.id !== current);
+        const source = freshVerify.length > 0 ? freshVerify : verifyPool;
+        return source[Math.floor(Math.random() * source.length)].id;
+      }
+
       const sDone = surveyDoneRef.current;
       const wDone = waDoneRef.current;
-      const current = promptIdRef.current;
+      const allowPending =
+        signedIn && !profileIncomplete && verificationStatus === "pending";
 
       let pool = allPrompts.filter((p) => {
+        if (p.kind === "verify") return false;
+        if (p.kind === "pending" && !allowPending) return false;
         if (sDone && p.kind === "survey") return false;
         if (wDone && p.kind === "whatsapp") return false;
         return true;
@@ -175,11 +339,17 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
         const statusEl = document.getElementById("status");
         const y = window.scrollY + window.innerHeight * 0.45;
 
-        let preferredKinds: PromptKind[] = ["survey", "whatsapp"];
+        let preferredKinds: PromptKind[] = allowPending
+          ? ["pending", "survey", "whatsapp"]
+          : ["survey", "whatsapp"];
         if (statusEl && y >= statusEl.offsetTop) {
-          preferredKinds = ["whatsapp", "share", "survey"];
+          preferredKinds = allowPending
+            ? ["pending", "whatsapp", "share"]
+            : ["whatsapp", "share", "survey"];
         } else if (planEl && y >= planEl.offsetTop) {
-          preferredKinds = ["survey", "whatsapp", "status"];
+          preferredKinds = allowPending
+            ? ["pending", "survey", "whatsapp"]
+            : ["survey", "whatsapp", "status"];
         }
 
         const sectionPool = pool.filter((p) => preferredKinds.includes(p.kind) && p.id !== current);
@@ -220,10 +390,49 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
     [pickSmartPrompt]
   );
 
-  // Defer mounting and dynamic import of bot-avatars until the visitor scrolls
-  // past the hero (or interacts on desktop) so initial paint/LCP/TBT stay clean
-  // and the mascot never overlaps the mobile hero above the fold.
+  // Immediately pop verify bubble if a signed-in unverified user navigates or completes onboarding drawer.
   useEffect(() => {
+    if (!engaged || !mounted || sleeping) return;
+    if (needsVerification) {
+      setPromptId(pickSmartPrompt(false));
+      setBubbleVisible(true);
+      scheduleCycle(false, 6200);
+    } else if (verificationPending) {
+      setPromptId("pending-review");
+      setBubbleVisible(true);
+      scheduleCycle(false, 5200);
+    }
+  }, [
+    engaged,
+    mounted,
+    sleeping,
+    needsVerification,
+    verificationPending,
+    pickSmartPrompt,
+    scheduleCycle,
+  ]);
+
+  // For signed-in unverified students, auto-engage after 1400ms so verify thought bubble appears right away.
+  useEffect(() => {
+    if (routeExcluded || engaged || authState.profileIncomplete) return;
+    if (!needsVerification && !verificationPending) return;
+
+    const timer = setTimeout(() => {
+      setEngaged(true);
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [
+    routeExcluded,
+    engaged,
+    authState.profileIncomplete,
+    needsVerification,
+    verificationPending,
+  ]);
+
+  // Defer mounting and dynamic import of bot-avatars until the visitor scrolls
+  // past the hero (or interacts on desktop) so initial paint/LCP/TBT stay clean.
+  useEffect(() => {
+    if (routeExcluded || engaged) return;
     const mobileQuery = window.matchMedia("(max-width: 767px)");
     let activated = false;
 
@@ -256,7 +465,7 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
     window.addEventListener("keydown", onDesktopInteract, { passive: true });
 
     return cleanup;
-  }, []);
+  }, [routeExcluded, engaged]);
 
   useEffect(() => {
     if (!engaged) return;
@@ -304,7 +513,7 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
     sleepingRef.current = savedSleep;
 
     if (!savedSleep) {
-      scheduleCycle(true, 1800);
+      scheduleCycle(true, 1200);
     }
 
     const onDocClick = (e: MouseEvent) => {
@@ -414,10 +623,22 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
     }
   };
 
-  if (!engaged || !mounted || !BotAvatarComp) return null;
+  if (
+    routeExcluded ||
+    authState.profileIncomplete ||
+    !engaged ||
+    !mounted ||
+    !BotAvatarComp
+  ) {
+    return null;
+  }
 
   const currentPrompt = allPrompts.find((p) => p.id === promptId) ?? allPrompts[0];
   const ghostColor = isDark ? "#34d399" : "#10b981";
+  const isInternalRoute =
+    Boolean(currentPrompt.href) &&
+    !currentPrompt.external &&
+    currentPrompt.href!.startsWith("/");
 
   return (
     <aside
@@ -432,8 +653,21 @@ export default function CornerBot({ surveyUrl, whatsappUrl, siteUrl }: CornerBot
         data-visible={!sleeping && bubbleVisible ? "true" : "false"}
         aria-hidden={sleeping || !bubbleVisible}
       >
-        <div className="corner-bot__bubble-wrap">
-          {currentPrompt.href ? (
+        <div
+          className="corner-bot__bubble-wrap"
+          data-priority={currentPrompt.kind === "verify" ? "verify" : undefined}
+        >
+          {currentPrompt.href && isInternalRoute ? (
+            <Link
+              className="corner-bot__bubble"
+              href={currentPrompt.href}
+              tabIndex={!sleeping && bubbleVisible ? 0 : -1}
+              onClick={() => handleActionClick(currentPrompt)}
+            >
+              <span className="corner-bot__text">{currentPrompt.text}</span>
+              <span className="corner-bot__cta">{currentPrompt.cta}</span>
+            </Link>
+          ) : currentPrompt.href ? (
             <a
               className="corner-bot__bubble"
               href={currentPrompt.href}

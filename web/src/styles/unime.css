@@ -392,7 +392,6 @@ main > .hero > .wrap > .hero-text {
 
 .line-inner {
   display: inline-block;
-  will-change: transform;
 }
 
 /* 3D Isometric Vector Stack + Subtle Blueprint Grid */
@@ -410,7 +409,8 @@ main > .hero > .wrap > .hero-text {
   user-select: none;
 }
 
-.hero-blueprint {
+.hero-blueprint,
+.hero-blueprint-pulses {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -418,6 +418,10 @@ main > .hero > .wrap > .hero-text {
   color: var(--ink);
   pointer-events: none;
   z-index: 0;
+}
+
+.hero-blueprint-pulses {
+  contain: strict;
 }
 
 .bp-meta {
@@ -602,17 +606,29 @@ main > .hero > .wrap > .hero-text {
 
 /* IoT card vector accents */
 .iso-led {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--spark);
-  box-shadow: 0 0 0 0 color-mix(in oklab, var(--spark) 55%, transparent);
+}
+
+.iso-led::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--spark);
+  opacity: 0.55;
+  pointer-events: none;
   animation: iso-pulse 2.4s ease-out infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes iso-pulse {
-  70% { box-shadow: 0 0 0 7px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0% { transform: scale(1); opacity: 0.55; }
+  70% { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
 }
 
 .iso-bars {
@@ -787,13 +803,24 @@ main > .hero > .wrap > .hero-text {
 @media (prefers-reduced-motion: reduce) {
   .bp-pulse,
   .iso-led,
+  .iso-led::after,
   .iso-cursor,
   .iso-card__float {
     animation: none !important;
   }
+  .iso-led::after {
+    opacity: 0;
+  }
   .iso-rig {
     transform: rotateX(10deg) rotateY(-12deg);
   }
+}
+
+.hero.is-offscreen .bp-pulse,
+.hero.is-offscreen .iso-led::after,
+.hero.is-offscreen .iso-cursor,
+.hero.is-offscreen .iso-card__float {
+  animation-play-state: paused !important;
 }
 
 /* Instant CSS hero entrance (runs at 0ms before JS hydration — prevents FOUC) */
@@ -1247,7 +1274,6 @@ html footer.footer--statement#status {
 
 footer.closing {
   transform-origin: center top;
-  will-change: transform;
 }
 
 .status-band {
@@ -1491,7 +1517,6 @@ footer.closing .footer__legal::before {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  will-change: transform;
 }
 
 footer.closing .closing__cta {
@@ -2272,6 +2297,26 @@ html[data-theme="dark"] .corner-bot__sleep {
   }
 }
 
+/* Hide corner-bot cleanly when profile completion drawer is active */
+html[data-profile-drawer="open"] .corner-bot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.corner-bot__bubble-wrap[data-priority="verify"] {
+  border-color: color-mix(in oklab, var(--spark) 58%, transparent);
+  box-shadow:
+    0 16px 34px -12px rgba(9, 30, 26, 0.32),
+    0 0 0 2px color-mix(in oklab, var(--spark) 16%, transparent);
+}
+
+html[data-theme="dark"] .corner-bot__bubble-wrap[data-priority="verify"] {
+  border-color: rgba(52, 211, 153, 0.62);
+  box-shadow:
+    0 16px 34px -8px rgba(0, 0, 0, 0.72),
+    0 0 0 2px rgba(52, 211, 153, 0.16);
+}
+
 @media (pointer: coarse) {
   .corner-bot__sleep {
     width: 36px;
@@ -2366,7 +2411,6 @@ html[data-intro="active"] .corner-bot {
 
 html[data-intro="active"] main {
   opacity: 0;
-  filter: blur(12px);
   transform: translateY(12px);
 }
 
@@ -2399,12 +2443,10 @@ html[data-intro="reveal"] .corner-bot {
 
 html[data-intro="reveal"] main {
   opacity: 1;
-  filter: blur(0);
   transform: translateY(0);
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
-    filter 680ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1) 40ms;
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) 20ms,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 20ms;
 }
 
 .intro-splash__backdrop {
@@ -2412,7 +2454,7 @@ html[data-intro="reveal"] main {
   inset: 0;
   background: var(--bg);
   opacity: 1;
-  transition: opacity 280ms ease;
+  transition: opacity 240ms ease;
 }
 
 .intro-splash__glow {
@@ -2428,8 +2470,8 @@ html[data-intro="reveal"] main {
   );
   opacity: 0;
   transform: scale(0.8);
-  animation: intro-glow 820ms var(--ease-reveal) forwards;
-  transition: opacity 380ms ease, transform 460ms var(--ease-reveal);
+  animation: intro-glow 420ms var(--ease-reveal) forwards;
+  transition: opacity 280ms ease, transform 340ms var(--ease-reveal);
 }
 
 .intro-splash__lockup {
@@ -2442,8 +2484,8 @@ html[data-intro="reveal"] main {
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform, opacity;
   transition:
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease;
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
 }
 
 .intro-splash__mark {
@@ -2455,22 +2497,22 @@ html[data-intro="reveal"] main {
 
 .intro-splash__fill {
   opacity: 0;
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .intro-splash__frame {
   stroke-dasharray: 146;
   stroke-dashoffset: 146;
-  animation: intro-stroke-draw 680ms cubic-bezier(0.32, 0, 0.2, 1) forwards;
-  transition: opacity 300ms ease;
+  animation: intro-stroke-draw 380ms cubic-bezier(0.32, 0, 0.2, 1) forwards;
+  transition: opacity 220ms ease;
 }
 
 .intro-splash__u {
   stroke: #34d399;
   stroke-dasharray: 54;
   stroke-dashoffset: 54;
-  animation: intro-u-draw 560ms cubic-bezier(0.32, 0, 0.2, 1) 140ms forwards;
-  transition: stroke 360ms ease;
+  animation: intro-u-draw 300ms cubic-bezier(0.32, 0, 0.2, 1) 70ms forwards;
+  transition: stroke 260ms ease;
 }
 
 .intro-splash__word-svg {
@@ -2496,14 +2538,14 @@ html[data-intro="reveal"] main {
   stroke-linejoin: round;
   stroke-dasharray: 320;
   stroke-dashoffset: 320;
-  animation: intro-word-trace 780ms cubic-bezier(0.32, 0, 0.2, 1) 80ms forwards;
-  transition: opacity 340ms ease;
+  animation: intro-word-trace 420ms cubic-bezier(0.32, 0, 0.2, 1) 40ms forwards;
+  transition: opacity 240ms ease;
 }
 
 .intro-splash__word-fill {
   fill: var(--ink);
   opacity: 0;
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Fill phase (00:01): crisp simultaneous solid fill of icon + UniMe wordmark */

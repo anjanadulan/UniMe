@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import { ensureUserProfileAndAutoVerify } from "@/lib/auth/verification";
+import { isRequiredProfileComplete } from "@/lib/validators/profile";
 
 function sanitizeNextPath(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(`${origin}/login?error=account_unavailable`);
     }
 
-    if (!profile.onboardingCompletedAt) {
+    if (!profile.onboardingCompletedAt || !isRequiredProfileComplete(profile)) {
       return NextResponse.redirect(`${origin}/onboarding`);
     }
 

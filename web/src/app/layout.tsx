@@ -8,10 +8,15 @@ import "@/styles/motion.css";
 import "@/styles/unime.css";
 import "@/styles/app-accounts.css";
 import "@/styles/signin-nudge.css";
+import CornerBot from "@/components/CornerBot";
 import GhostSignInNudge from "@/components/GhostSignInNudge";
 import IntroReveal from "@/components/IntroReveal";
+import ProfileCompletionDrawer from "@/components/ProfileCompletionDrawer";
 import SnowOverlay from "@/components/SnowOverlay";
 import { SITE_URL } from "@/lib/seo";
+
+const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
+const WHATSAPP_URL = "https://whatsapp.com/channel/0029Vb9lcpwEKyZLkdhN9J3R";
 
 const CF_BEACON_TOKEN =
   process.env.NEXT_PUBLIC_CF_BEACON_TOKEN || "8b39e26515694a27adc3f3ab4fa0f714";
@@ -127,7 +132,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var d=document.documentElement;var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t;d.dataset.tone=t;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var p=location.pathname;if(!rm&&(p==='/'||p==='/index.html')){d.dataset.intro='active';}}catch(e){}})();",
+              "(function(){try{var d=document.documentElement;var s=localStorage.getItem('unime-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.theme=t;d.dataset.tone=t;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var p=location.pathname;var seen=false;try{seen=sessionStorage.getItem('unime-intro-seen')==='1';}catch(e){}if(!rm&&!seen&&(p==='/'||p==='/index.html')){try{sessionStorage.setItem('unime-intro-seen','1');}catch(e){}d.dataset.intro='active';}}catch(e){}})();",
           }}
         />
         <script
@@ -140,6 +145,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <SnowOverlay />
         <GhostSignInNudge />
+        <ProfileCompletionDrawer />
+        <CornerBot surveyUrl={SURVEY_URL} whatsappUrl={WHATSAPP_URL} siteUrl={SITE_URL} />
         {process.env.NODE_ENV === "production" && CF_BEACON_TOKEN ? (
           <script
             defer

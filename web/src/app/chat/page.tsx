@@ -7,6 +7,7 @@ import { requireAuthenticatedContext } from "@/lib/auth/session";
 import { canAccessCampusChat } from "@/lib/chat/access";
 import { listActiveRooms, listRoomMessages } from "@/lib/chat/queries";
 import { DEFAULT_CHAT_ROOM_SLUG } from "@/lib/validators/chat";
+import { isRequiredProfileComplete } from "@/lib/validators/profile";
 import "@/styles/chat-elderbough.css";
 import GroupChatClient from "./GroupChatClient";
 
@@ -30,7 +31,7 @@ export default async function GroupChatPage({
     searchParams,
   ]);
 
-  if (!profile.onboardingCompletedAt) {
+  if (!profile.onboardingCompletedAt || !isRequiredProfileComplete(profile)) {
     redirect("/onboarding");
   }
 

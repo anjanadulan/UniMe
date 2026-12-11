@@ -3,6 +3,8 @@ node_modules/
 out/
 .env*
 !.env.example
+.dev.vars
+.dev.vars.*
 *.tsbuildinfo
 next-env.d.ts
 .taste-skill/chrome*/

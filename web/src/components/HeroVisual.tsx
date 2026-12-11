@@ -27,13 +27,10 @@ export default function HeroVisual() {
 
           {/* Animated circuit / campus signal traces */}
           <path className="bp-trace bp-trace--1 bp-draw" pathLength={1} d="M 74 282 L 154 282 L 194 242 L 298 242" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path className="bp-pulse bp-pulse--1" d="M 74 282 L 154 282 L 194 242 L 298 242" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
           <path className="bp-trace bp-trace--2 bp-draw" pathLength={1} d="M 468 148 L 392 148 L 352 188 L 260 188" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path className="bp-pulse bp-pulse--2" d="M 468 148 L 392 148 L 352 188 L 260 188" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
           <path className="bp-trace bp-trace--3 bp-draw" pathLength={1} d="M 270 72 L 270 132 L 328 166" stroke="currentColor" strokeOpacity="0.26" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path className="bp-pulse bp-pulse--3" d="M 270 72 L 270 132 L 328 166" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
           {/* Blueprint junction nodes */}
           <circle className="bp-node" cx="74" cy="282" r="3" fill="var(--p-bg)" stroke="var(--action)" strokeWidth="1.5" />
@@ -52,6 +49,13 @@ export default function HeroVisual() {
         </g>
         <text x="34" y="25" className="bp-meta" data-decode="UNIME // CAMPUS PILOT">UNIME // CAMPUS PILOT</text>
         <text x="506" y="400" textAnchor="end" className="bp-meta" data-decode="LK · 01">LK · 01</text>
+      </svg>
+
+      {/* Lightweight signal pulse overlay isolated from masked blueprint grid */}
+      <svg className="hero-blueprint-pulses" viewBox="0 0 540 420" fill="none" aria-hidden="true">
+        <path className="bp-pulse bp-pulse--1" d="M 74 282 L 154 282 L 194 242 L 298 242" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="bp-pulse bp-pulse--2" d="M 468 148 L 392 148 L 352 188 L 260 188" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="bp-pulse bp-pulse--3" d="M 270 72 L 270 132 L 328 166" stroke="var(--spark)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
 
       {/* 3D Isometric floating vector stack */}

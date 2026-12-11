@@ -6,7 +6,6 @@ import Brand from "@/components/Brand";
 import HeroVisual from "@/components/HeroVisual";
 import FooterDirectory from "@/components/FooterDirectory";
 import ShareButton from "@/components/ShareButton";
-import CornerBot from "@/components/CornerBot";
 import { SITE_URL } from "@/lib/seo";
 
 const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
@@ -271,8 +270,6 @@ export default function Home() {
           </div>
         </div>
       </footer>
-
-      <CornerBot surveyUrl={SURVEY_URL} whatsappUrl={WHATSAPP_URL} siteUrl={SITE_URL} />
     </>
   );
 }

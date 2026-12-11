@@ -18,17 +18,33 @@ export default function NavbarAccountLink({
 
   useEffect(() => {
     if (!userId) return;
-    const abort = new AbortController();
-    fetch("/api/me/nav", { cache: "no-store", signal: abort.signal })
-      .then(
-        (response) =>
-          (response.ok ? response.json() : null) as Promise<ProfileMenuIdentity | null>
-      )
-      .then((profile) => {
-        if (profile && !abort.signal.aborted) setIdentity({ userId, profile });
-      })
-      .catch(() => {});
-    return () => abort.abort();
+    let active = true;
+    let abort = new AbortController();
+
+    const loadIdentity = () => {
+      abort.abort();
+      abort = new AbortController();
+      fetch("/api/me/nav", { cache: "no-store", signal: abort.signal })
+        .then(
+          (response) =>
+            (response.ok ? response.json() : null) as Promise<ProfileMenuIdentity | null>
+        )
+        .then((profile) => {
+          if (profile && active && !abort.signal.aborted) {
+            setIdentity({ userId, profile });
+          }
+        })
+        .catch(() => {});
+    };
+
+    loadIdentity();
+    window.addEventListener("unime:profile-updated", loadIdentity);
+
+    return () => {
+      active = false;
+      abort.abort();
+      window.removeEventListener("unime:profile-updated", loadIdentity);
+    };
   }, [userId]);
 
   if (userId && identity?.userId === userId) {

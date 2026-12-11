@@ -98,6 +98,7 @@ export const accountStatusEnum = pgEnum("account_status", [
 
 export const verificationMethodEnum = pgEnum("verification_method", [
   "google_uni_domain",
+  "uni_email_otp",
   "student_id_card",
   "moderator_vouch",
 ]);

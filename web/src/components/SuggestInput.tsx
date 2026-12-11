@@ -6,22 +6,35 @@ import type { SuggestionItem } from "@/lib/data/academics";
 type SuggestInputProps = {
   name: string;
   defaultValue?: string;
+  value?: string;
+  onValueChange?: (next: string) => void;
   placeholder?: string;
   maxLength?: number;
   suggestions: SuggestionItem[];
   maxResults?: number;
+  required?: boolean;
+  ariaInvalid?: boolean;
 };
 
 export default function SuggestInput({
   name,
   defaultValue = "",
+  value: controlledValue,
+  onValueChange,
   placeholder,
   maxLength,
   suggestions,
   maxResults = 6,
+  required = false,
+  ariaInvalid = false,
 }: SuggestInputProps) {
   const listId = useId();
-  const [value, setValue] = useState(defaultValue);
+  const [internalValue, setInternalValue] = useState(defaultValue);
+  const value = controlledValue !== undefined ? controlledValue : internalValue;
+  const setValue = (next: string) => {
+    if (controlledValue === undefined) setInternalValue(next);
+    onValueChange?.(next);
+  };
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -91,6 +104,8 @@ export default function SuggestInput({
         maxLength={maxLength}
         value={value}
         placeholder={placeholder}
+        required={required}
+        aria-invalid={ariaInvalid || undefined}
         autoComplete="off"
         role="combobox"
         aria-autocomplete="list"

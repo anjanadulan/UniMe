@@ -106,9 +106,8 @@ export const onboardingSchema = z
     degreeProgram: z
       .string()
       .trim()
-      .max(100, "Degree program must be at most 100 characters.")
-      .optional()
-      .default(""),
+      .min(2, "Enter your degree program.")
+      .max(100, "Degree program must be at most 100 characters."),
     intakeYear: z
       .string()
       .trim()
@@ -211,3 +210,195 @@ export const studentIdSubmissionSchema = z
       });
     }
   });
+
+
+export const requestUniEmailOtpSchema = z.object({
+  universityId: z
+    .string()
+    .trim()
+    .uuid("Select a listed university with campus email support."),
+  studentRegNo: z
+    .string()
+    .trim()
+    .min(3, "Enter your student registration / index number.")
+    .max(40, "Registration number is too long."),
+  uniEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid university student email address.")
+    .max(160, "Email address is too long."),
+});
+
+export const verifyUniEmailOtpSchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s-]+/g, ""))
+    .refine((v) => /^\d{6}$/.test(v), {
+      message: "Enter the 6-digit verification code sent to your campus email.",
+    }),
+});
+
+/**
+ * Checks whether an email's domain matches any allowed domain (exact or subdomain)
+ * for the selected university.
+ */
+export function emailMatchesAllowedDomains(
+  email: string,
+  allowedEmailDomains: string[]
+): boolean {
+  const trimmed = email.trim().toLowerCase();
+  const atIndex = trimmed.lastIndexOf("@");
+  if (atIndex === -1 || atIndex === trimmed.length - 1) return false;
+  const domain = trimmed.slice(atIndex + 1);
+
+  return allowedEmailDomains.some((rawAllowed) => {
+    const allowed = rawAllowed.trim().toLowerCase();
+    if (!allowed) return false;
+    return domain === allowed || domain.endsWith(`.${allowed}`);
+  });
+}
+
+/**
+ * Cross-checks an entered student registration/index number against a campus email local part.
+ * - If the email local part looks index-based (contains 4+ digits, e.g. `it22123456@my.sliit.lk`,
+ *   `220123x@uom.lk`, `2022cs001@stu.ucsc.cmb.ac.lk`, `e21001@eng.pdn.ac.lk`), verifies the
+ *   index number aligns with the email local part.
+ * - If the email local part is name-based (e.g. `anjana.dulan@iit.ac.lk`), allows it cleanly.
+ */
+export function checkIndexMatchesUniEmail(
+  studentRegNo: string,
+  uniEmail: string
+): { ok: true } | { ok: false; reason: string } {
+  const atIndex = uniEmail.lastIndexOf("@");
+  if (atIndex <= 0) {
+    return { ok: false, reason: "Invalid student email address." };
+  }
+
+  const cleanLocal = uniEmail
+    .slice(0, atIndex)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  const cleanReg = studentRegNo
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+
+  if (cleanReg.length < 3) {
+    return { ok: false, reason: "Enter a valid student registration / index number." };
+  }
+
+  const localDigits = cleanLocal.replace(/[^0-9]/g, "");
+  if (localDigits.length < 4) {
+    return { ok: true };
+  }
+
+  const regDigits = cleanReg.replace(/[^0-9]/g, "");
+  const alnumMatch =
+    cleanLocal.includes(cleanReg) || cleanReg.includes(cleanLocal);
+  const digitMatch =
+    regDigits.length >= 4 &&
+    (localDigits.includes(regDigits) || regDigits.includes(localDigits));
+
+  if (alnumMatch || digitMatch) {
+    return { ok: true };
+  }
+
+  return {
+    ok: false,
+    reason:
+      "The student email address does not match the registration / index number you entered. Use your own campus email and matching index number.",
+  };
+}
+
+export type RequiredProfileSnapshot = {
+  handle: string | null | undefined;
+  displayName: string | null | undefined;
+  universityId: string | null | undefined;
+  customUniversityName: string | null | undefined;
+  degreeProgram: string | null | undefined;
+};
+
+export type RequiredProfileFieldKey =
+  | "handle"
+  | "displayName"
+  | "universityId"
+  | "customUniversityName"
+  | "degreeProgram";
+
+export function getMissingRequiredProfileFields(
+  profile: RequiredProfileSnapshot
+): RequiredProfileFieldKey[] {
+  const missing: RequiredProfileFieldKey[] = [];
+  const handleCheck = handleSchema.safeParse(profile.handle ?? "");
+  if (!handleCheck.success) missing.push("handle");
+
+  const displayName = (profile.displayName ?? "").trim();
+  if (displayName.length < 2 || displayName.length > 60) {
+    missing.push("displayName");
+  }
+
+  const hasUniversityId = Boolean(profile.universityId?.trim());
+  const customUni = (profile.customUniversityName ?? "").trim();
+  if (!hasUniversityId && customUni.length < 3) {
+    missing.push("universityId");
+  }
+
+  const degree = (profile.degreeProgram ?? "").trim();
+  if (degree.length < 2 || degree.length > 100) {
+    missing.push("degreeProgram");
+  }
+
+  return missing;
+}
+
+export function isRequiredProfileComplete(profile: RequiredProfileSnapshot): boolean {
+  return getMissingRequiredProfileFields(profile).length === 0;
+}
+
+export function validateRequiredProfileFields(input: {
+  handle: string;
+  displayName: string;
+  universityId: string;
+  customUniversityName: string;
+  degreeProgram: string;
+}): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+
+  const parsedHandle = handleSchema.safeParse(input.handle);
+  if (!parsedHandle.success) {
+    fieldErrors.handle =
+      parsedHandle.error.issues[0]?.message ?? "Enter a valid username (3–24 chars).";
+  }
+
+  const cleanName = input.displayName.trim();
+  if (cleanName.length < 2) {
+    fieldErrors.displayName = "Display name must be at least 2 characters.";
+  } else if (cleanName.length > 60) {
+    fieldErrors.displayName = "Display name must be at most 60 characters.";
+  }
+
+  const cleanUni = input.universityId.trim();
+  const cleanCustomUni = input.customUniversityName.trim();
+  if (!cleanUni) {
+    fieldErrors.universityId = "Select your university or institute.";
+  } else if (cleanUni === "__other__") {
+    if (cleanCustomUni.length < 3) {
+      fieldErrors.customUniversityName = "Enter your institute name (min 3 characters).";
+    } else if (cleanCustomUni.length > 120) {
+      fieldErrors.customUniversityName = "University name must be at most 120 characters.";
+    }
+  } else if (!z.string().uuid().safeParse(cleanUni).success) {
+    fieldErrors.universityId = "Invalid university selection.";
+  }
+
+  const cleanDegree = input.degreeProgram.trim();
+  if (cleanDegree.length < 2) {
+    fieldErrors.degreeProgram = "Enter your degree program.";
+  } else if (cleanDegree.length > 100) {
+    fieldErrors.degreeProgram = "Degree program must be at most 100 characters.";
+  }
+
+  return fieldErrors;
+}

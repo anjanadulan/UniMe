@@ -21,10 +21,10 @@ export default function IntroReveal() {
       setDone(true);
     };
 
-    // Phase 2 (0.82s): Solid fill bloom + confident center hold (matching animate-ui 00:01)
-    timers.push(setTimeout(() => setPhase("fill"), 820));
+    // Phase 2 (0.46s): Solid fill bloom + confident center hold
+    timers.push(setTimeout(() => setPhase("fill"), 460));
 
-    // Phase 3 (1.36s): Measure exact navbar SVG rect and glide cleanly up-left over empty stage
+    // Phase 3 (0.72s): Measure exact navbar SVG rect and glide cleanly up-left over empty stage
     timers.push(
       setTimeout(() => {
         const lockup = lockupRef.current;
@@ -49,22 +49,22 @@ export default function IntroReveal() {
         }
 
         setPhase("morph");
-      }, 1360)
+      }, 720)
     );
 
-    // Phase 4 (1.98s): Logo landed — hand off to navbar, fade in nav links, unblur & start hero!
+    // Phase 4 (1.08s): Logo landed — hand off to navbar, fade in nav links & reveal hero
     timers.push(
       setTimeout(() => {
         html.dataset.intro = "reveal";
         setPhase("reveal");
-      }, 1980)
+      }, 1080)
     );
 
-    // Phase 5 (2.72s): Hero blur-in finished — clear attribute & unmount splash cleanly
-    timers.push(setTimeout(finishAll, 2720));
+    // Phase 5 (1.56s): Hero reveal finished — clear attribute & unmount splash cleanly
+    timers.push(setTimeout(finishAll, 1560));
 
     // Hard failsafe
-    timers.push(setTimeout(finishAll, 3600));
+    timers.push(setTimeout(finishAll, 2200));
 
     return () => {
       timers.forEach((t) => clearTimeout(t));
