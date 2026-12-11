@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import AccountShell from "@/components/AccountShell";
+import "@/styles/fluid-ui.css";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
 import { isRequiredProfileComplete } from "@/lib/validators/profile";
 import OnboardingForm from "./OnboardingForm";
@@ -16,12 +16,8 @@ export default async function OnboardingPage() {
   const { profile, activeUniversities } = await requireAuthenticatedContext();
 
   if (profile.onboardingCompletedAt && isRequiredProfileComplete(profile)) {
-    redirect("/settings/profile");
+    redirect("/");
   }
 
-  return (
-    <AccountShell profile={profile}>
-      <OnboardingForm profile={profile} universities={activeUniversities} />
-    </AccountShell>
-  );
+  return <OnboardingForm profile={profile} universities={activeUniversities} />;
 }

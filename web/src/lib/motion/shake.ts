@@ -46,7 +46,7 @@ export function shakeElements(
         { x: 0, duration: 0.06 },
       ],
       ease: "power2.out",
-      clearProps: "transform",
+      clearProps: "transform,translate,rotate,scale",
     }
   );
 }

@@ -43,7 +43,14 @@ export function AdminDialog({ label, title, children, drawer = false }: {
   return (
     <>
       <button type="button" className="admin-button" onClick={() => { clear(); dialog.current?.showModal(); setIsOpen(true); }}>{label}</button>
-      <dialog ref={dialog} className={`admin-dialog${drawer ? " admin-dialog--drawer" : ""}`} aria-labelledby={id}
+      <dialog
+        ref={dialog}
+        className={`admin-dialog lg-glass${drawer ? " admin-dialog--drawer" : ""}`}
+        data-glass=""
+        data-lg-refraction="18"
+        data-lg-bezel="20"
+        data-lg-blur="3"
+        aria-labelledby={id}
         onClose={() => setIsOpen(false)}
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="admin-dialog-inner">

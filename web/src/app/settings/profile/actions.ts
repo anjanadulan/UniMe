@@ -210,7 +210,8 @@ export async function completeOnboardingAction(
 
   revalidatePath(`/u/${data.handle}`);
   revalidatePath("/settings/profile");
-  redirect("/settings/profile?welcome=1");
+  revalidatePath("/");
+  redirect("/?welcome=1");
 }
 
 export async function saveQuickOnboardingAction(
@@ -224,9 +225,9 @@ export async function saveQuickOnboardingAction(
     displayName: String(formData.get("displayName") ?? ""),
     universityId: String(formData.get("universityId") ?? ""),
     customUniversityName: String(formData.get("customUniversityName") ?? ""),
-    faculty: "",
+    faculty: String(formData.get("faculty") ?? ""),
     degreeProgram: String(formData.get("degreeProgram") ?? ""),
-    intakeYear: "",
+    intakeYear: String(formData.get("intakeYear") ?? ""),
     bio: "",
     skillsRaw: "",
     canOfferServices: false,
@@ -308,7 +309,9 @@ export async function saveQuickOnboardingAction(
       displayName: data.displayName,
       universityId: resolvedUniversityId,
       customUniversityName: resolvedCustomName,
+      faculty: data.faculty || null,
       degreeProgram: data.degreeProgram,
+      intakeYear: data.intakeYear,
       onboardingCompletedAt: current.onboardingCompletedAt ?? new Date(),
       updatedAt: new Date(),
     })

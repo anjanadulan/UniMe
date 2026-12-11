@@ -1,0 +1,175 @@
+/*!
+ * LiquidLens — liquid-lens.css (tokens + material layers)
+ * Based on https://github.com/DevBehindYou/LiquidLens (MIT License, Copyright (c) 2026 Ashutosh Sharma)
+ * Adapted for UniMe's light/dark themes and Geist typography.
+ *
+ * MATERIAL ANATOMY (bottom -> top):
+ *   backdrop-filter : blur + saturate + url(#lg...)  <- JS engine = edge refraction
+ *   background      : hsla tint                      <- environment color
+ *   ::after         : moving specular highlight      <- pointer / tilt reactive
+ *   ::before        : specular rim + chromatic edge
+ *   box-shadow      : inner light + adaptive drop shadow
+ *   > *             : content lifted above glass layers
+ */
+
+:root {
+  /* ---- Tunable material parameters (mirrored & updated live by liquid-lens.ts) ---- */
+  --lg-blur: 3px;            /* glass surface blur (keep 0-4px so edge refraction stays crisp) */
+  --lg-backdrop-blur: 3.5px; /* soft background blur behind popups, drawers & modals */
+  --lg-sat: 1.75;            /* backdrop saturation multiplier */
+  --lg-spec: 0.85;           /* specular rim + highlight intensity (0..1.5) */
+  --lg-tint-h: 162;          /* UniMe emerald-sage hue (0..360) */
+  --lg-tint-s: 34%;          /* tint saturation */
+  --lg-tint-l: 97%;          /* light mode glass surface lightness */
+  --lg-tint-a: 0.66;         /* light mode surface opacity (readable over crisp refraction) */
+
+  /* ---- Dynamic light position (written by pointer / tilt listener at runtime) ---- */
+  --lg-lx: 32%;
+  --lg-ly: 12%;
+  --lg-edge: 140deg;
+
+  /* ---- Shape ---- */
+  --lg-radius: 24px;
+  --lg-radius-sm: 14px;
+  --lg-radius-lg: 32px;
+  --lg-radius-pill: 999px;
+
+  /* ---- Depth (adaptive shadow + inner glass lip) ---- */
+  --lg-shadow-drop: 0 18px 46px -14px rgba(11, 31, 26, 0.24), 0 4px 12px -4px rgba(11, 31, 26, 0.12);
+  --lg-shadow-inner: 0 1px 1px rgba(255, 255, 255, 0.72) inset, 0 -1px 1px rgba(15, 42, 37, 0.08) inset;
+
+  /* ---- Chromatic edge dispersion ---- */
+  --lg-chroma-cool: rgba(52, 211, 153, 0.2);
+  --lg-chroma-warm: rgba(120, 190, 255, 0.18);
+
+  /* ---- Typography (inherits UniMe design tokens) ---- */
+  --lg-font: var(--font-text, Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --lg-fg: var(--ink, #0f2a25);
+
+  /* ---- Motion ---- */
+  --lg-ease: cubic-bezier(0.2, 1, 0.3, 1);
+  --lg-dur: 0.32s;
+}
+
+[data-theme="dark"],
+[data-lg-env="dark"] {
+  --lg-tint-h: 166;
+  --lg-tint-s: 44%;
+  --lg-tint-l: 10%;
+  --lg-tint-a: 0.64;
+  --lg-shadow-drop: 0 24px 60px -12px rgba(0, 0, 0, 0.72), 0 4px 14px -4px rgba(0, 0, 0, 0.48);
+  --lg-shadow-inner: 0 1px 1px rgba(255, 255, 255, 0.24) inset, 0 -1px 1px rgba(0, 0, 0, 0.32) inset;
+  --lg-chroma-cool: rgba(52, 211, 153, 0.24);
+  --lg-chroma-warm: rgba(120, 180, 255, 0.16);
+}
+
+/* ============ THE MATERIAL ============ */
+.lg-glass {
+  position: relative;
+  border-radius: var(--lg-radius);
+  color: var(--lg-fg);
+  font-family: var(--lg-font);
+  background: hsla(var(--lg-tint-h), var(--lg-tint-s), var(--lg-tint-l), var(--lg-tint-a));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow: var(--lg-shadow-inner), var(--lg-shadow-drop);
+  isolation: isolate;
+  transition: transform var(--lg-dur) var(--lg-ease), box-shadow var(--lg-dur) ease,
+    background 0.25s ease;
+}
+
+/* Specular rim + subtle chromatic dispersion along the bezel */
+.lg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  z-index: 2;
+  background: linear-gradient(
+    var(--lg-edge),
+    rgba(255, 255, 255, calc(0.85 * var(--lg-spec))) 0%,
+    rgba(255, 255, 255, 0.08) 24%,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(255, 255, 255, 0.08) 76%,
+    rgba(255, 255, 255, calc(0.5 * var(--lg-spec))) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.26),
+    inset 1px 1px 6px var(--lg-chroma-cool),
+    inset -1px -1px 6px var(--lg-chroma-warm);
+}
+
+/* Moving specular sheen — tracks pointer / device tilt */
+.lg-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    70% 55% at var(--lg-lx) var(--lg-ly),
+    rgba(255, 255, 255, calc(0.36 * var(--lg-spec))) 0%,
+    rgba(255, 255, 255, 0.05) 36%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  mix-blend-mode: screen;
+  transition: background 0.12s linear;
+}
+
+/* Zero-specificity lift so component `position: absolute` children (close buttons, mascots) still win */
+:where(.lg-glass > *) {
+  position: relative;
+  z-index: 3;
+}
+
+/* Clear glass variant (lower blur, subtler tint) */
+.lg-clear {
+  background: hsla(var(--lg-tint-h), 30%, var(--lg-tint-l), calc(var(--lg-tint-a) * 0.45));
+  -webkit-backdrop-filter: blur(1px) saturate(1.4);
+  backdrop-filter: blur(1px) saturate(1.4);
+}
+
+/* Semantic tint helpers */
+.lg-tint-emerald { --lg-tint-h: 162; }
+.lg-tint-blue    { --lg-tint-h: 212; }
+.lg-tint-red     { --lg-tint-h: 2; }
+.lg-tint-amber   { --lg-tint-h: 38; }
+
+/* Shape helpers */
+.lg-pill   { --lg-radius: var(--lg-radius-pill); }
+.lg-sm     { --lg-radius: var(--lg-radius-sm); }
+.lg-lg     { --lg-radius: var(--lg-radius-lg); }
+
+/* Accessibility: reduced transparency, high contrast, reduced motion */
+@media (prefers-reduced-transparency: reduce) {
+  .lg-glass {
+    background: var(--surface, #ffffff);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  .lg-glass::before,
+  .lg-glass::after {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lg-glass {
+    box-shadow: var(--lg-shadow-inner), var(--lg-shadow-drop),
+      inset 0 0 0 1px color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-glass,
+  .lg-glass::after {
+    transition: none;
+  }
+}

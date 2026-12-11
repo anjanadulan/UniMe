@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import AccountShell from "@/components/AccountShell";
 import { isAuthConfigured } from "@/lib/auth/auth";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = {
   title: "Sign in — UniMe",
-  description: "Sign in to your UniMe student account with Google.",
+  description: "Sign in or create your UniMe student account.",
   robots: { index: false, follow: false },
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; mode?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -20,20 +18,19 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     params.next && params.next.startsWith("/") && !params.next.startsWith("//")
       ? params.next
       : "/settings/profile";
+  const initialMode =
+    params.mode === "signup"
+      ? "signup"
+      : params.mode === "email"
+        ? "signin"
+        : null;
 
   return (
-    <AccountShell
-      rightSlot={
-        <Link className="account-nav-link" href="/">
-          Back to home
-        </Link>
-      }
-    >
-      <LoginForm
-        configured={isAuthConfigured()}
-        nextPath={nextPath}
-        initialError={params.error}
-      />
-    </AccountShell>
+    <LoginForm
+      configured={isAuthConfigured()}
+      nextPath={nextPath}
+      initialError={params.error}
+      initialEmailMode={initialMode}
+    />
   );
 }

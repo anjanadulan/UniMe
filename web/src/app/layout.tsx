@@ -6,13 +6,16 @@ import "@/styles/system.css";
 import "@/styles/layout.css";
 import "@/styles/motion.css";
 import "@/styles/unime.css";
+import "@/styles/liquid-lens.css";
 import "@/styles/app-accounts.css";
 import "@/styles/signin-nudge.css";
 import CornerBot from "@/components/CornerBot";
 import GhostSignInNudge from "@/components/GhostSignInNudge";
 import IntroReveal from "@/components/IntroReveal";
+import LiquidLensProvider from "@/components/LiquidLensProvider";
 import ProfileCompletionDrawer from "@/components/ProfileCompletionDrawer";
 import SnowOverlay from "@/components/SnowOverlay";
+import WelcomeModal from "@/components/WelcomeModal";
 import { SITE_URL } from "@/lib/seo";
 
 const SURVEY_URL = "https://forms.gle/uFRiuPY5a9wJiV566";
@@ -141,11 +144,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
+        <LiquidLensProvider />
         <IntroReveal />
         {children}
         <SnowOverlay />
         <GhostSignInNudge />
         <ProfileCompletionDrawer />
+        <WelcomeModal />
         <CornerBot surveyUrl={SURVEY_URL} whatsappUrl={WHATSAPP_URL} siteUrl={SITE_URL} />
         {process.env.NODE_ENV === "production" && CF_BEACON_TOKEN ? (
           <script

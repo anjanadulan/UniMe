@@ -239,10 +239,19 @@ export default function ProfileCompletionDrawer() {
     shakeElements(targets);
   }, [state, getFieldElement]);
 
-  // Close drawer smoothly once saved and notify navbar/ghost.
+  // Close drawer smoothly once saved, notify navbar/ghost, and trigger Welcome modal.
   useEffect(() => {
     if (!state.ok) return;
     window.dispatchEvent(new Event("unime:profile-updated"));
+
+    const triggerWelcome = () => {
+      setOpen(false);
+      window.dispatchEvent(
+        new CustomEvent("unime:welcome", {
+          detail: { displayName: displayName.trim() || "Student" },
+        })
+      );
+    };
 
     if (
       panelRef.current &&
@@ -253,12 +262,12 @@ export default function ProfileCompletionDrawer() {
         opacity: 0,
         duration: 0.22,
         ease: "power2.in",
-        onComplete: () => setOpen(false),
+        onComplete: triggerWelcome,
       });
     } else {
-      setOpen(false);
+      triggerWelcome();
     }
-  }, [state]);
+  }, [state, displayName]);
 
   const attemptDismiss = useCallback(() => {
     const errs = validateRequiredProfileFields({
@@ -361,41 +370,51 @@ export default function ProfileCompletionDrawer() {
       />
       <aside
         ref={panelRef}
-        className="profile-drawer__panel"
+        className="profile-drawer__panel lg-glass"
+        data-glass=""
+        data-lg-refraction="22"
+        data-lg-bezel="24"
+        data-lg-blur="3"
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-drawer-title"
       >
-        <div className="profile-drawer__header">
-          <div>
-            <p className="eyebrow" style={{ marginBottom: "6px" }}>
-              Finish your profile
-            </p>
-            <h2 id="profile-drawer-title" className="profile-drawer__title">
-              One quick step before exploring
-            </h2>
+        <div className="profile-drawer__top">
+          <div className="profile-drawer__header">
+            <div>
+              <p className="eyebrow">Finish your profile</p>
+              <h2 id="profile-drawer-title" className="profile-drawer__title">
+                One quick step before exploring
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="profile-drawer__close"
+              aria-label="Required fields must be filled first"
+              onClick={attemptDismiss}
+            >
+              ×
+            </button>
           </div>
-          <button
-            type="button"
-            className="profile-drawer__close"
-            aria-label="Required fields must be filled first"
-            onClick={attemptDismiss}
-          >
-            ×
-          </button>
+
+          <p className="profile-drawer__lead">
+            Fill in your student basics now. Student ID verification can be done later in settings.
+          </p>
+
+          {bannerError && (
+            <div className="account-alert account-alert--error" role="alert">
+              {bannerError}
+            </div>
+          )}
         </div>
 
-        <p className="profile-drawer__lead">
-          Fill in your student basics now. Student ID verification can be done later in settings.
-        </p>
-
-        {bannerError && (
-          <div className="account-alert account-alert--error" role="alert">
-            {bannerError}
-          </div>
-        )}
-
-        <form action={formAction} onSubmit={handleFormSubmit} noValidate className="account-form">
+        <form
+          action={formAction}
+          onSubmit={handleFormSubmit}
+          noValidate
+          className="account-form profile-drawer__form"
+        >
+          <div className="profile-drawer__fields">
           <label
             ref={handleFieldRef}
             className="account-field"
@@ -553,6 +572,7 @@ export default function ProfileCompletionDrawer() {
               <small className="account-field__error">{fieldErrors.degreeProgram}</small>
             )}
           </label>
+          </div>
 
           <div className="profile-drawer__footer">
             <button

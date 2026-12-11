@@ -93,7 +93,15 @@ export default function AdminShell({ profile, pending, children }: {
     <div className={`admin-shell${compact ? " admin-shell--compact" : ""}`}>
       <a className="admin-skip" href="#admin-content">Skip to content</a>
       <aside className="admin-sidebar">{navigation(undefined, compact)}</aside>
-      <dialog className="admin-sidebar-drawer" ref={drawer} aria-label="Dashboard navigation" onClick={(event) => {
+      <dialog
+        className="admin-sidebar-drawer lg-glass"
+        data-glass=""
+        data-lg-refraction="16"
+        data-lg-bezel="18"
+        data-lg-blur="3"
+        ref={drawer}
+        aria-label="Dashboard navigation"
+        onClick={(event) => {
         if (event.target === event.currentTarget) drawer.current?.close();
       }}>
         <div className="admin-drawer-inner">
@@ -105,7 +113,13 @@ export default function AdminShell({ profile, pending, children }: {
         </div>
       </dialog>
       <div className="admin-workspace">
-        <header className="admin-topbar">
+        <header
+          className="admin-topbar lg-glass"
+          data-glass=""
+          data-lg-refraction="12"
+          data-lg-bezel="14"
+          data-lg-blur="3"
+        >
           <button type="button" className="admin-icon admin-mobile-nav" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}><Menu size={20} /></button>
           <button type="button" className="admin-icon admin-desktop-nav" aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} aria-pressed={compact} onClick={() => setCompact(!compact)}>
             {compact ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}

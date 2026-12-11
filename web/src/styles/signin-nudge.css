@@ -1,11 +1,9 @@
-/* Centered Ghost Sign-In Modal with Glassmorphism & Blurred Backdrop (desktop + mobile) */
+/* Centered Ghost Sign-In Modal powered by LiquidLens glass refraction (desktop + mobile) */
 
-/* Blur and disable the entire page behind the modal across every browser */
-html[data-signin-nudge="open"] body > :not(.signin-nudge__root) {
-  filter: blur(8px) saturate(115%);
+/* Lock interaction behind modal without washing out LiquidLens refraction */
+html[data-signin-nudge="open"] body > :not(.signin-nudge__root):not(#lg-filter-root) {
   pointer-events: none;
   user-select: none;
-  transition: filter 240ms ease;
 }
 
 .signin-nudge__root {
@@ -20,19 +18,19 @@ html[data-signin-nudge="open"] body > :not(.signin-nudge__root) {
   z-index: 0;
   background: radial-gradient(
     circle at 50% 42%,
-    rgba(236, 243, 240, 0.34),
-    rgba(15, 42, 37, 0.44) 100%
+    rgba(236, 243, 240, 0.2),
+    rgba(15, 42, 37, 0.36) 100%
   );
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--lg-backdrop-blur, 3.5px));
+  backdrop-filter: blur(var(--lg-backdrop-blur, 3.5px));
   animation: signin-backdrop-in 220ms ease both;
 }
 
 html[data-theme="dark"] .signin-nudge__backdrop {
   background: radial-gradient(
     circle at 50% 42%,
-    rgba(16, 185, 129, 0.08),
-    rgba(4, 12, 10, 0.72) 100%
+    rgba(16, 185, 129, 0.06),
+    rgba(4, 12, 10, 0.56) 100%
   );
 }
 
@@ -80,39 +78,19 @@ html[data-theme="dark"] .signin-nudge__backdrop {
 
 .signin-nudge__card {
   position: relative;
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.8),
-    rgba(236, 244, 241, 0.66)
-  );
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  --lg-radius: 24px;
   border-radius: 24px;
   padding: 46px 22px 18px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(15, 42, 37, 0.06),
-    0 28px 60px -16px rgba(15, 42, 37, 0.3),
-    0 6px 18px -6px rgba(15, 42, 37, 0.12);
   color: var(--ink);
   font-family: var(--font-text);
 }
 
-html[data-theme="dark"] .signin-nudge__card {
-  background: linear-gradient(
-    155deg,
-    rgba(19, 44, 38, 0.76),
-    rgba(9, 22, 19, 0.68)
-  );
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
-  border-color: rgba(237, 246, 242, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 28px 64px -12px rgba(0, 0, 0, 0.62),
-    0 0 0 1px rgba(52, 211, 153, 0.08);
+.signin-nudge__card.lg-glass {
+  background: hsla(var(--lg-tint-h), var(--lg-tint-s), var(--lg-tint-l), 0.5);
+}
+
+html[data-theme="dark"] .signin-nudge__card.lg-glass {
+  background: hsla(var(--lg-tint-h), var(--lg-tint-s), var(--lg-tint-l), 0.46);
   color: #edf6f2;
 }
 

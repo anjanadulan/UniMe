@@ -7,6 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card-bg);
   --color-muted: var(--ff-muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -69,11 +70,27 @@
     background-position: 100% 0;
     }
   }
+  @keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+    }
+  }
+  @keyframes spinner-breathe {
+  0%, 100% {
+    stroke-dasharray: 0.01 49.99;
+    stroke-dashoffset: -25;
+    }
+  50% {
+    stroke-dasharray: 26 24;
+    stroke-dashoffset: -12;
+    }
+  }
 }
 
 :root {
   --background: var(--bg, #fafcfb);
   --foreground: var(--ink, #0f2a25);
+  --card-bg: color-mix(in oklab, var(--bg, #fafcfb) 76%, transparent);
   --ff-muted: var(--surface, #ecf3f0);
   --muted-foreground: var(--muted, #4b655c);
   --border: var(--line, rgba(15, 42, 37, 0.11));
@@ -121,6 +138,7 @@
 html[data-theme="dark"] {
   --background: var(--bg, #081311);
   --foreground: var(--ink, #edf6f2);
+  --card-bg: color-mix(in oklab, var(--surface, #0f211d) 72%, transparent);
   --ff-muted: var(--surface, #0f211d);
   --muted-foreground: var(--muted, #8ea9a0);
   --border: var(--line, rgba(237, 246, 242, 0.11));

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Graduation cap (top-left) -->
+  <g transform="translate(26 24) rotate(-10)">
+    <polygon points="24,6 48,16 24,26 0,16" />
+    <path d="M9,20 v10 c0,4 7,7 15,7 s15,-3 15,-7 v-10" />
+    <path d="M44,18 v13" />
+    <circle cx="44" cy="33" r="2.2" />
+  </g>
+
+  <!-- Open book (top-center) -->
+  <g transform="translate(124 18) rotate(7)">
+    <path d="M4,10 c8,-3 16,-2 22,3 c6,-5 14,-6 22,-3 v28 c-8,-3 -16,-2 -22,3 c-6,-5 -14,-6 -22,-3 z" />
+    <path d="M26,13 v28" />
+    <path d="M9,18 h11 M9,24 h11 M32,18 h11 M32,24 h9" />
+  </g>
+
+  <!-- Atom / science orbit (top-right) -->
+  <g transform="translate(238 22) rotate(12)">
+    <ellipse cx="22" cy="22" rx="20" ry="8" />
+    <ellipse cx="22" cy="22" rx="20" ry="8" transform="rotate(60 22 22)" />
+    <ellipse cx="22" cy="22" rx="20" ry="8" transform="rotate(120 22 22)" />
+    <circle cx="22" cy="22" r="2.6" fill="#000" />
+  </g>
+
+  <!-- Pencil (mid-left) -->
+  <g transform="translate(20 112) rotate(-32)">
+    <path d="M8,6 h34 l8,6 l-8,6 h-34 z" />
+    <path d="M14,6 v12 M38,6 v12" />
+    <path d="M46,9.5 v5" />
+  </g>
+
+  <!-- Laptop with code brackets (center) -->
+  <g transform="translate(110 108) rotate(-6)">
+    <rect x="6" y="4" width="44" height="28" rx="3.5" />
+    <path d="M1,36 h54 l-4,5 h-46 z" />
+    <path d="M21,14 l-5,4 l5,4 M35,14 l5,4 l-5,4 M29,12 l-2,12" />
+  </g>
+
+  <!-- Lightbulb / idea (mid-right) -->
+  <g transform="translate(238 110) rotate(10)">
+    <path d="M18,30 c-6,-3 -9,-8 -9,-14 a13,13 0 1 1 26,0 c0,6 -3,11 -9,14 v4 h-8 z" />
+    <path d="M15,38 h14 M17,42 h10" />
+    <path d="M22,-1 v-4 M4,16 h-4 M40,16 h4 M9,5 l-3,-3 M35,5 l3,-3" />
+  </g>
+
+  <!-- Ruler / set square (lower-left) -->
+  <g transform="translate(28 198) rotate(16)">
+    <polygon points="4,4 4,44 44,44" />
+    <polygon points="12,20 12,36 28,36" />
+    <path d="M4,14 h4 M4,22 h3 M4,30 h4 M4,38 h3" />
+  </g>
+
+  <!-- Erlenmeyer flask (lower-center) -->
+  <g transform="translate(132 198) rotate(-8)">
+    <path d="M15,4 h12 M17,4 v12 l-12,21 a4,4 0 0 0 3.5,6 h25 a4,4 0 0 0 3.5,-6 l-12,-21 v-12" />
+    <path d="M10,31 c5,-2 11,2 16,0 c3,-1 5,-1 7,0" />
+    <circle cx="18" cy="37" r="1.5" />
+    <circle cx="25" cy="35" r="1.8" />
+  </g>
+
+  <!-- Coffee mug (lower-right) -->
+  <g transform="translate(236 204) rotate(-12)">
+    <path d="M6,14 h26 v18 a8,8 0 0 1 -8,8 h-10 a8,8 0 0 1 -8,-8 z" />
+    <path d="M32,18 h5 a5,5 0 0 1 0,10 h-5" />
+    <path d="M13,9 c0,-3 3,-3 3,-6 M22,9 c0,-3 3,-3 3,-6" />
+  </g>
+
+  <!-- Circuit chip / hardware (bottom-left) -->
+  <g transform="translate(46 274) rotate(-8)">
+    <rect x="8" y="8" width="20" height="20" rx="3" />
+    <rect x="13" y="13" width="10" height="10" rx="1.5" />
+    <path d="M13,3 v5 M23,3 v5 M13,28 v5 M23,28 v5 M3,13 h5 M3,23 h5 M28,13 h5 M28,23 h5" />
+  </g>
+
+  <!-- Backpack / campus bag (bottom-right) -->
+  <g transform="translate(192 268) rotate(8)">
+    <path d="M12,10 a8,8 0 0 1 16,0" />
+    <rect x="6" y="10" width="28" height="30" rx="8" />
+    <rect x="11" y="23" width="18" height="11" rx="3" />
+    <path d="M14,27 h12" />
+  </g>
+
+  <!-- Small academic doodles, symbols & sparkles -->
+  <path d="M96,68 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 z" />
+  <path d="M206,80 l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2 z" />
+  <path d="M94,174 l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2 z" />
+  <path d="M294,172 l2,4 l4,2 l-4,2 l-2,4 l-2,-4 l-4,-2 l4,-2 z" />
+  <path d="M148,284 l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2 z" />
+  <path d="M292,286 l2,4 l4,2 l-4,2 l-2,4 l-2,-4 l-4,-2 l4,-2 z" />
+
+  <!-- Pi symbol -->
+  <path d="M196,154 h14 M200,154 v12 M207,154 v11 c0,2 2,2 3,1" />
+  <!-- Sigma symbol -->
+  <path d="M94,254 h-12 l7,7 l-7,7 h12" />
+  <!-- Small circles & squiggles -->
+  <circle cx="192" cy="48" r="2.2" />
+  <circle cx="76" cy="148" r="2" />
+  <circle cx="298" cy="84" r="2.2" />
+  <circle cx="16" cy="264" r="2" />
+  <circle cx="278" cy="256" r="2" />
+  <path d="M10,72 c4,-3 7,3 11,0" />
+  <path d="M286,44 c4,-3 7,3 11,0" />
+  <path d="M174,176 c4,-3 7,3 11,0" />
+</svg>

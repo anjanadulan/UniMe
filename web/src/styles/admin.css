@@ -262,9 +262,8 @@ body:has(.admin-shell) {
   padding-bottom: var(--s-2, 8px);
   padding-left: max(clamp(16px, 2.5vw, 32px), env(safe-area-inset-left, 0px));
   padding-right: max(clamp(16px, 2.5vw, 32px), env(safe-area-inset-right, 0px));
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  --lg-radius: 0px;
+  background: hsla(var(--lg-tint-h), var(--lg-tint-s), var(--lg-tint-l), 0.76);
   border-bottom: 1px solid var(--line);
 }
 
@@ -915,18 +914,19 @@ a.admin-kpi:active {
 /* ---- Dialogs, Drawers & Notifications (Overscroll Contained + Safe Areas) ---- */
 .admin-sidebar-drawer,
 .admin-dialog {
+  --lg-radius: 18px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  background: var(--bg);
+  background: hsla(var(--lg-tint-h), var(--lg-tint-s), var(--lg-tint-l), 0.78);
   color: var(--ink);
   box-shadow: var(--admin-shadow-popover);
   overscroll-behavior: contain;
 }
 .admin-sidebar-drawer::backdrop,
 .admin-dialog::backdrop {
-  background: rgba(8, 19, 17, 0.52);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(8, 19, 17, 0.42);
+  -webkit-backdrop-filter: blur(var(--lg-backdrop-blur, 3.5px));
+  backdrop-filter: blur(var(--lg-backdrop-blur, 3.5px));
 }
 
 .admin-notice,

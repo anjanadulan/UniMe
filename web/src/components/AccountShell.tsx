@@ -11,9 +11,15 @@ type AccountShellProps = {
   children: React.ReactNode;
   rightSlot?: React.ReactNode;
   profile?: ProfileMenuIdentity & { accountStatus: UserProfile["accountStatus"] };
+  pageClassName?: string;
 };
 
-export default function AccountShell({ children, rightSlot, profile }: AccountShellProps) {
+export default function AccountShell({
+  children,
+  rightSlot,
+  profile,
+  pageClassName,
+}: AccountShellProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -41,7 +47,7 @@ export default function AccountShell({ children, rightSlot, profile }: AccountSh
   };
 
   return (
-    <div className="account-page">
+    <div className={`account-page${pageClassName ? ` ${pageClassName}` : ""}`}>
       <header className="site-header">
         <div className="wrap site-header__bar">
           <Link className="nav__logo" href="/" aria-label="UniMe home">

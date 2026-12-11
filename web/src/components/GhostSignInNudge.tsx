@@ -221,6 +221,10 @@ export default function GhostSignInNudge() {
       : "/";
   const loginHref =
     safeNext === "/" ? "/login" : `/login?next=${encodeURIComponent(safeNext)}`;
+  const signupHref =
+    safeNext === "/"
+      ? "/login?mode=signup"
+      : `/login?mode=signup&next=${encodeURIComponent(safeNext)}`;
 
   const isMarketplace = pathname?.startsWith("/marketplace");
   const bodyCopy = isMarketplace
@@ -246,7 +250,13 @@ export default function GhostSignInNudge() {
           aria-modal="true"
           aria-labelledby="signin-nudge-title"
         >
-          <div className="signin-nudge__card">
+          <div
+            className="signin-nudge__card lg-glass"
+            data-glass=""
+            data-lg-refraction="24"
+            data-lg-bezel="24"
+            data-lg-blur="3"
+          >
             <div className="signin-nudge__ghost-wrap" aria-hidden="true">
               <GhostMascot />
             </div>
@@ -278,7 +288,7 @@ export default function GhostSignInNudge() {
                 Sign in
               </Link>
               <Link
-                href={loginHref}
+                href={signupHref}
                 className="signin-nudge__btn signin-nudge__btn--secondary"
                 onClick={() => setVisible(false)}
               >

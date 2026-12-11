@@ -1280,7 +1280,11 @@ export default function ProfileSettingsClient({
               }}
             >
               <div
-                className="verify-otp-card verify-otp-card--modal"
+                className="verify-otp-card verify-otp-card--modal lg-glass"
+                data-glass=""
+                data-lg-refraction="22"
+                data-lg-bezel="22"
+                data-lg-blur="3"
                 data-success={otpSuccessAnim ? "true" : undefined}
                 role="dialog"
                 aria-modal="true"
