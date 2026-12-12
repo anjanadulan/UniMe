@@ -12,11 +12,19 @@ import {
   normalizeChatInput,
   validateAndPrepareChatMessage,
 } from "@/lib/chat/moderation";
+import {
+  acceptRoomPage,
+  createRoomFeed,
+  isRoomPage,
+  mergeIntoFeed,
+  pollQuery,
+} from "@/lib/chat/feed";
 import type { ChatMessageDTO, ChatRoomDTO } from "@/lib/chat/queries";
 import {
   DEFAULT_CHAT_ROOM_SLUG,
   slugifyRoomName,
 } from "@/lib/validators/chat";
+import { placeholders } from "@/lib/placeholders";
 
 type GroupChatClientProps = {
   initialRooms: ChatRoomDTO[];
@@ -123,8 +131,11 @@ export default function GroupChatClient({
   initialServerTime,
 }: GroupChatClientProps) {
   const [rooms, setRooms] = useState<ChatRoomDTO[]>(initialRooms);
-  const [activeRoomSlug, setActiveRoomSlug] = useState<string>(initialRoomSlug);
-  const [switchingRoom, setSwitchingRoom] = useState(false);
+  const [activeRoom, setActiveRoom] = useState(
+    () => initialRooms.find((room) => room.slug === initialRoomSlug) ?? initialRooms[0]
+  );
+  const [roomStatus, setRoomStatus] = useState<"ready" | "loading" | "failed">("ready");
+  const roomReady = roomStatus === "ready";
 
   const [messages, setMessages] = useState<ChatMessageDTO[]>(initialMessages);
   const [hasMoreOlder, setHasMoreOlder] = useState(initialHasMoreOlder);
@@ -133,8 +144,14 @@ export default function GroupChatClient({
   );
   const [loadingOlder, setLoadingOlder] = useState(false);
 
-  const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
+  const [composers, setComposers] = useState<
+    Record<string, { draft: string; sending: boolean }>
+  >({});
+  const { draft = "", sending = false } = composers[activeRoom.id] ?? {};
+  const setComposer = (draft: string, sending = false) => {
+    // The closure is bound to the room where this edit/send began.
+    setComposers((prev) => ({ ...prev, [activeRoom.id]: { draft, sending } }));
+  };
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [replyTarget, setReplyTarget] = useState<ChatMessageDTO | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -166,10 +183,14 @@ export default function GroupChatClient({
   );
   const [archivingRoom, setArchivingRoom] = useState(false);
 
-  const activeRoomSlugRef = useRef<string>(initialRoomSlug);
-  const latestCursorRef = useRef<string | null>(initialLatestCursor);
-  const lastServerTimeRef = useRef<string>(initialServerTime);
-  const pollingRef = useRef(false);
+  const feedRef = useRef(
+    createRoomFeed(activeRoom, {
+      messages: initialMessages,
+      latestCursor: initialLatestCursor,
+      serverTime: initialServerTime,
+    })
+  );
+  const roomsRequestRef = useRef(0);
   const listRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const emojiPopoverRef = useRef<HTMLDivElement | null>(null);
@@ -181,14 +202,6 @@ export default function GroupChatClient({
   const isModerator =
     currentUser.role === "admin" || currentUser.role === "moderator";
   const canPost = currentUser.accountStatus === "active";
-
-  const activeRoom = useMemo(
-    () =>
-      rooms.find((r) => r.slug === activeRoomSlug) ??
-      rooms.find((r) => r.slug === DEFAULT_CHAT_ROOM_SLUG) ??
-      rooms[0],
-    [rooms, activeRoomSlug]
-  );
 
   const filteredRooms = useMemo(() => {
     const q = roomQuery.trim().toLowerCase();
@@ -317,55 +330,22 @@ export default function GroupChatClient({
     }
   }, []);
 
-  const mergeIncoming = useCallback(
-    (incoming: ChatMessageDTO[], deletedIds: string[]) => {
-      let addedFromOthers = 0;
-
-      setMessages((prev) => {
-        const deletedSet = new Set(deletedIds);
-        const byId = new Map<string, ChatMessageDTO>();
-
-        for (const msg of prev) {
-          if (deletedSet.has(msg.id) && !msg.deleted) {
-            byId.set(msg.id, { ...msg, deleted: true, body: "" });
-          } else if (
-            msg.replyTo &&
-            deletedSet.has(msg.replyTo.id) &&
-            !msg.replyTo.deleted
-          ) {
-            byId.set(msg.id, {
-              ...msg,
-              replyTo: {
-                ...msg.replyTo,
-                deleted: true,
-                bodySnippet: "Message deleted",
-              },
-            });
-          } else {
-            byId.set(msg.id, msg);
-          }
-        }
-
-        for (const msg of incoming) {
-          if (!byId.has(msg.id) && msg.author.userId !== currentUser.userId) {
-            addedFromOthers += 1;
-          }
-          byId.set(msg.id, msg);
-        }
-
-        return Array.from(byId.values()).sort((a, b) => {
-          const timeDiff =
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-          if (timeDiff !== 0) return timeDiff;
-          return a.id.localeCompare(b.id);
+  const publishMessages = useCallback(
+    (feed: ReturnType<typeof createRoomFeed>, added: ChatMessageDTO[]) => {
+      if (feed !== feedRef.current) return;
+      setMessages(feed.messages);
+      setReplyTarget((target) =>
+        target && feed.deletedIds.has(target.id) ? null : target
+      );
+      if (!added.length) return;
+      if (nearBottomRef.current) {
+        requestAnimationFrame(() => {
+          if (feed === feedRef.current) scrollToBottom("smooth");
         });
-      });
-
-      if (incoming.length > 0) {
-        if (nearBottomRef.current) {
-          requestAnimationFrame(() => scrollToBottom("smooth"));
-        } else if (addedFromOthers > 0) {
-          setUnseenCount((prev) => prev + addedFromOthers);
+      } else {
+        const count = added.filter((m) => m.author.userId !== currentUser.userId).length;
+        if (count) {
+          setUnseenCount((prev) => prev + count);
           setShowJump(true);
         }
       }
@@ -374,10 +354,19 @@ export default function GroupChatClient({
   );
 
   const switchRoom = useCallback(
-    async (slug: string, updateUrl = true) => {
-      activeRoomSlugRef.current = slug;
-      setActiveRoomSlug(slug);
-      setSwitchingRoom(true);
+    async (room: ChatRoomDTO) => {
+      const feed = createRoomFeed(room);
+      feedRef.current = feed;
+      setActiveRoom(room);
+      setRoomStatus("loading");
+      setMessages([]);
+      setHasMoreOlder(false);
+      setNextBeforeCursor(null);
+      setLoadingOlder(false);
+      setDeletingId(null);
+      setCopiedMsgId(null);
+      setSharedCopied(false);
+      setEmojiOpen(false);
       setMobileRailOpen(false);
       setRoomMenuOpen(false);
       setErrorMsg(null);
@@ -385,56 +374,38 @@ export default function GroupChatClient({
       setConfirmArchiveSlug(null);
       setUnseenCount(0);
       setShowJump(false);
-      latestCursorRef.current = null;
 
-      if (updateUrl && typeof window !== "undefined") {
-        const nextUrl =
-          slug === DEFAULT_CHAT_ROOM_SLUG
-            ? "/chat"
-            : `/chat?room=${encodeURIComponent(slug)}`;
-        window.history.replaceState(null, "", nextUrl);
-      }
+      const nextUrl = room.slug === DEFAULT_CHAT_ROOM_SLUG
+        ? "/chat"
+        : `/chat?room=${encodeURIComponent(room.slug)}`;
+      window.history.replaceState(null, "", nextUrl);
 
       try {
-        const params = new URLSearchParams({ room: slug, limit: "50" });
-        const res = await fetch(`/api/chat/messages?${params.toString()}`, {
-          cache: "no-store",
-        });
-        const data = (await res.json()) as {
-          ok: boolean;
-          messages?: ChatMessageDTO[];
-          hasMoreOlder?: boolean;
-          nextBeforeCursor?: string | null;
-          latestCursor?: string | null;
-          serverTime?: string;
-          error?: string;
-        };
-
-        if (activeRoomSlugRef.current !== slug) return;
-
-        if (!res.ok || !data.ok) {
-          setErrorMsg(data.error ?? "Could not load chat room.");
-          setMessages([]);
+        const params = new URLSearchParams({ room: room.slug, limit: "50" });
+        const res = await fetch(`/api/chat/messages?${params}`, { cache: "no-store" });
+        const data = (await res.json()) as { ok: boolean; error?: string };
+        if (feedRef.current !== feed) return;
+        if (!res.ok || !isRoomPage(data, room)) {
+          setErrorMsg(data?.error ?? "Could not load chat room.");
+          setRoomStatus("failed");
           return;
         }
 
-        setMessages(data.messages ?? []);
-        setHasMoreOlder(Boolean(data.hasMoreOlder));
-        setNextBeforeCursor(data.nextBeforeCursor ?? null);
-        latestCursorRef.current = data.latestCursor ?? null;
-        if (data.serverTime) {
-          lastServerTimeRef.current = data.serverTime;
-        }
+        acceptRoomPage(feed, data);
+        setMessages(feed.messages);
+        setHasMoreOlder(data.hasMoreOlder);
+        setNextBeforeCursor(data.nextBeforeCursor);
+        setRoomStatus("ready");
         setConnectionState("live");
         nearBottomRef.current = true;
-        requestAnimationFrame(() => scrollToBottom("auto"));
+        requestAnimationFrame(() => {
+          if (feedRef.current === feed) scrollToBottom("auto");
+        });
       } catch {
-        if (activeRoomSlugRef.current === slug) {
+        if (feedRef.current === feed) {
+          feed.cursors = null;
           setErrorMsg("Network error while switching rooms.");
-        }
-      } finally {
-        if (activeRoomSlugRef.current === slug) {
-          setSwitchingRoom(false);
+          setRoomStatus("failed");
         }
       }
     },
@@ -442,6 +413,8 @@ export default function GroupChatClient({
   );
 
   const refreshRooms = useCallback(async () => {
+    const feed = feedRef.current;
+    const request = ++roomsRequestRef.current;
     try {
       const res = await fetch("/api/chat/rooms", { cache: "no-store" });
       if (!res.ok) return;
@@ -449,19 +422,17 @@ export default function GroupChatClient({
         ok: boolean;
         rooms?: ChatRoomDTO[];
       };
-      if (!data.ok || !data.rooms || data.rooms.length === 0) return;
+      if (feed !== feedRef.current || request !== roomsRequestRef.current) return;
+      if (!data.ok || !data.rooms?.length) return;
 
       setRooms(data.rooms);
-      const stillExists = data.rooms.some(
-        (r) => r.slug === activeRoomSlugRef.current
-      );
-      if (!stillExists) {
+      const current = data.rooms.find((r) => r.id === feed.room.id);
+      if (current) {
+        setActiveRoom(current);
+      } else {
         const fallback =
-          data.rooms.find((r) => r.slug === DEFAULT_CHAT_ROOM_SLUG) ??
-          data.rooms[0];
-        if (fallback) {
-          void switchRoom(fallback.slug);
-        }
+          data.rooms.find((r) => r.slug === DEFAULT_CHAT_ROOM_SLUG) ?? data.rooms[0];
+        void switchRoom(fallback);
       }
     } catch {
       /* ignore transient refresh errors */
@@ -469,67 +440,33 @@ export default function GroupChatClient({
   }, [switchRoom]);
 
   const pollNow = useCallback(async () => {
-    if (pollingRef.current) return;
-    const roomSlug = activeRoomSlugRef.current;
-    pollingRef.current = true;
-
+    const feed = feedRef.current;
+    const params = pollQuery(feed);
+    if (!params) return;
+    feed.polling = true;
     try {
-      const params = new URLSearchParams({ room: roomSlug });
-      if (latestCursorRef.current) {
-        params.set("after", latestCursorRef.current);
-        params.set("deletedAfter", lastServerTimeRef.current);
-      }
-
-      const res = await fetch(`/api/chat/messages?${params.toString()}`, {
-        cache: "no-store",
-      });
-
-      if (activeRoomSlugRef.current !== roomSlug) return;
-
+      const res = await fetch(`/api/chat/messages?${params}`, { cache: "no-store" });
+      if (feed !== feedRef.current) return;
       if (res.status === 404) {
         void refreshRooms();
         return;
       }
-
-      if (!res.ok) {
+      const data = await res.json();
+      if (feed !== feedRef.current) return;
+      if (!res.ok || !isRoomPage(data, feed.room)) {
         setConnectionState("reconnecting");
         return;
       }
 
-      const data = (await res.json()) as {
-        ok: boolean;
-        messages?: ChatMessageDTO[];
-        latestCursor?: string | null;
-        deletedIds?: string[];
-        serverTime?: string;
-      };
-
-      if (activeRoomSlugRef.current !== roomSlug) return;
-
-      if (!data.ok) {
-        setConnectionState("reconnecting");
-        return;
-      }
-
+      const added = acceptRoomPage(feed, data);
+      if (data.messages.length || data.deletedIds.length) publishMessages(feed, added);
       setConnectionState("live");
-      if (data.serverTime) {
-        lastServerTimeRef.current = data.serverTime;
-      }
-      if (data.latestCursor) {
-        latestCursorRef.current = data.latestCursor;
-      }
-
-      const incoming = data.messages ?? [];
-      const deletedIds = data.deletedIds ?? [];
-      if (incoming.length > 0 || deletedIds.length > 0) {
-        mergeIncoming(incoming, deletedIds);
-      }
     } catch {
-      setConnectionState("reconnecting");
+      if (feed === feedRef.current) setConnectionState("reconnecting");
     } finally {
-      pollingRef.current = false;
+      feed.polling = false;
     }
-  }, [mergeIncoming, refreshRooms]);
+  }, [publishMessages, refreshRooms]);
 
   useEffect(() => {
     let msgTimer: ReturnType<typeof setInterval> | null = null;
@@ -599,8 +536,9 @@ export default function GroupChatClient({
   }, [pollNow, refreshRooms]);
 
   const handleLoadOlder = async () => {
+    const feed = feedRef.current;
+    if (!roomReady || !feed.cursors || feed.room.id !== activeRoom.id) return;
     if (!nextBeforeCursor || loadingOlder) return;
-    const roomSlug = activeRoomSlugRef.current;
     setLoadingOlder(true);
     setErrorMsg(null);
 
@@ -610,7 +548,7 @@ export default function GroupChatClient({
 
     try {
       const params = new URLSearchParams({
-        room: roomSlug,
+        room: feed.room.slug,
         before: nextBeforeCursor,
         limit: "50",
       });
@@ -618,43 +556,29 @@ export default function GroupChatClient({
       const res = await fetch(`/api/chat/messages?${params.toString()}`, {
         cache: "no-store",
       });
-      const data = (await res.json()) as {
-        ok: boolean;
-        messages?: ChatMessageDTO[];
-        hasMoreOlder?: boolean;
-        nextBeforeCursor?: string | null;
-        error?: string;
-      };
-
-      if (activeRoomSlugRef.current !== roomSlug) return;
-
-      if (!res.ok || !data.ok) {
-        setErrorMsg(data.error ?? "Could not load older messages.");
+      const data = (await res.json()) as { ok: boolean; error?: string };
+      if (feed !== feedRef.current) return;
+      if (!res.ok || !isRoomPage(data, feed.room)) {
+        setErrorMsg(data?.error ?? "Could not load older messages.");
         return;
       }
 
-      const older = data.messages ?? [];
-      setHasMoreOlder(Boolean(data.hasMoreOlder));
-      setNextBeforeCursor(data.nextBeforeCursor ?? null);
-
-      if (older.length > 0) {
-        setMessages((prev) => {
-          const existingIds = new Set(prev.map((m) => m.id));
-          const uniqueOlder = older.filter((m) => !existingIds.has(m.id));
-          return [...uniqueOlder, ...prev];
-        });
-
+      setHasMoreOlder(data.hasMoreOlder);
+      setNextBeforeCursor(data.nextBeforeCursor);
+      if (data.messages.length) {
+        mergeIntoFeed(feed, data.messages, []);
+        setMessages(feed.messages);
         requestAnimationFrame(() => {
-          if (el) {
+          if (el && feed === feedRef.current) {
             const delta = el.scrollHeight - prevScrollHeight;
             el.scrollTop = prevScrollTop + delta;
           }
         });
       }
     } catch {
-      setErrorMsg("Network error while loading older messages.");
+      if (feed === feedRef.current) setErrorMsg("Network error while loading older messages.");
     } finally {
-      setLoadingOlder(false);
+      if (feed === feedRef.current) setLoadingOlder(false);
     }
   };
 
@@ -668,9 +592,11 @@ export default function GroupChatClient({
   }, [draft]);
 
   const insertEmoji = (emoji: string) => {
+    const feed = feedRef.current;
+    if (!roomReady || sending || !feed.cursors || feed.room.id !== activeRoom.id) return;
     const textarea = composerRef.current;
     if (!textarea) {
-      setDraft((prev) => (prev + emoji).slice(0, MAX_CHAT_MESSAGE_LENGTH));
+      setComposer((draft + emoji).slice(0, MAX_CHAT_MESSAGE_LENGTH));
       return;
     }
 
@@ -679,9 +605,10 @@ export default function GroupChatClient({
     const next = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
     if (next.length > MAX_CHAT_MESSAGE_LENGTH) return;
 
-    setDraft(next);
+    setComposer(next);
     setErrorMsg(null);
     requestAnimationFrame(() => {
+      if (feed !== feedRef.current) return;
       textarea.focus();
       const caret = start + emoji.length;
       textarea.setSelectionRange(caret, caret);
@@ -689,8 +616,10 @@ export default function GroupChatClient({
   };
 
   const handleCopyMessage = async (msg: ChatMessageDTO) => {
+    const feed = feedRef.current;
     try {
       await navigator.clipboard.writeText(msg.body);
+      if (feed !== feedRef.current) return;
       setCopiedMsgId(msg.id);
       setTimeout(() => {
         setCopiedMsgId((cur) => (cur === msg.id ? null : cur));
@@ -701,21 +630,28 @@ export default function GroupChatClient({
   };
 
   const handleShareRoom = async () => {
+    const feed = feedRef.current;
     try {
       const shareUrl =
         activeRoom.slug === DEFAULT_CHAT_ROOM_SLUG
           ? `${window.location.origin}/chat`
           : `${window.location.origin}/chat?room=${encodeURIComponent(activeRoom.slug)}`;
       await navigator.clipboard.writeText(shareUrl);
+      if (feed !== feedRef.current) return;
       setSharedCopied(true);
-      setTimeout(() => setSharedCopied(false), 1800);
+      setTimeout(() => {
+        if (feed === feedRef.current) setSharedCopied(false);
+      }, 1800);
     } catch {
       /* clipboard unavailable */
     }
   };
 
   const handleSend = async () => {
-    if (!canPost || sending || switchingRoom) return;
+    const feed = feedRef.current;
+    if (!canPost || sending || !roomReady || !feed.cursors) return;
+    if (feed.room.id !== activeRoom.id) return;
+    if (replyTarget && replyTarget.roomId !== activeRoom.id) return;
 
     const checked = validateAndPrepareChatMessage(draft);
     if (!checked.ok) {
@@ -723,8 +659,7 @@ export default function GroupChatClient({
       return;
     }
 
-    const roomSlug = activeRoomSlugRef.current;
-    setSending(true);
+    setComposer(draft, true);
     setErrorMsg(null);
 
     try {
@@ -732,7 +667,7 @@ export default function GroupChatClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          room: roomSlug,
+          room: feed.room.slug,
           body: checked.body,
           replyToId: replyTarget?.id ?? null,
         }),
@@ -741,41 +676,37 @@ export default function GroupChatClient({
       const data = (await res.json()) as {
         ok: boolean;
         message?: ChatMessageDTO;
-        serverTime?: string;
         error?: string;
       };
 
-      if (!res.ok || !data.ok || !data.message) {
-        setErrorMsg(data.error ?? "Failed to send message.");
+      if (!res.ok || !data.ok || data.message?.roomId !== feed.room.id) {
+        setComposer(draft);
+        if (feed === feedRef.current) setErrorMsg(data.error ?? "Failed to send message.");
         return;
       }
 
-      if (activeRoomSlugRef.current !== roomSlug) return;
-
-      const created = data.message;
-      setDraft("");
+      // Confirm only this room's draft. A POST does not acknowledge a GET.
+      setComposer("");
+      if (feed !== feedRef.current) return;
       setReplyTarget(null);
       setEmojiOpen(false);
-      if (data.serverTime) {
-        lastServerTimeRef.current = data.serverTime;
-      }
-      latestCursorRef.current = `${created.createdAt}_${created.id}`;
-
       nearBottomRef.current = true;
-      mergeIncoming([created], []);
+      const added = mergeIntoFeed(feed, [data.message], []);
+      publishMessages(feed, added);
       requestAnimationFrame(() => {
-        scrollToBottom("smooth");
-        composerRef.current?.focus();
+        if (feed === feedRef.current) composerRef.current?.focus();
       });
     } catch {
-      setErrorMsg("Network error. Check your connection and try again.");
-    } finally {
-      setSending(false);
+      setComposer(draft);
+      if (feed === feedRef.current) {
+        setErrorMsg("Network error. Check your connection and try again.");
+      }
     }
   };
 
   const handleDelete = async (messageId: string) => {
-    if (deletingId) return;
+    const feed = feedRef.current;
+    if (deletingId || !roomReady || !feed.cursors || feed.room.id !== activeRoom.id) return;
     setDeletingId(messageId);
     setErrorMsg(null);
 
@@ -785,19 +716,18 @@ export default function GroupChatClient({
       });
       const data = (await res.json()) as { ok: boolean; error?: string };
 
+      if (feed !== feedRef.current) return;
       if (!res.ok || !data.ok) {
         setErrorMsg(data.error ?? "Could not delete message.");
         return;
       }
 
-      mergeIncoming([], [messageId]);
-      if (replyTarget?.id === messageId) {
-        setReplyTarget(null);
-      }
+      mergeIntoFeed(feed, [], [messageId]);
+      publishMessages(feed, []);
     } catch {
-      setErrorMsg("Network error while deleting message.");
+      if (feed === feedRef.current) setErrorMsg("Network error while deleting message.");
     } finally {
-      setDeletingId(null);
+      if (feed === feedRef.current) setDeletingId(null);
     }
   };
 
@@ -805,6 +735,7 @@ export default function GroupChatClient({
     event.preventDefault();
     if (!isAdmin || creatingRoom) return;
 
+    const feed = feedRef.current;
     setCreatingRoom(true);
     setCreateRoomError(null);
 
@@ -839,7 +770,7 @@ export default function GroupChatClient({
       setRoomSlugInput("");
       setRoomDescInput("");
       setCreateOpen(false);
-      await switchRoom(createdRoom.slug);
+      if (feed === feedRef.current) await switchRoom(createdRoom);
     } catch {
       setCreateRoomError("Network error while creating room.");
     } finally {
@@ -849,6 +780,7 @@ export default function GroupChatClient({
 
   const handleArchiveRoom = async (slug: string) => {
     if (!isAdmin || archivingRoom || slug === DEFAULT_CHAT_ROOM_SLUG) return;
+    const feed = feedRef.current;
     setArchivingRoom(true);
     setErrorMsg(null);
 
@@ -858,6 +790,10 @@ export default function GroupChatClient({
       });
       const data = (await res.json()) as { ok: boolean; error?: string };
 
+      if (feed !== feedRef.current) {
+        void refreshRooms();
+        return;
+      }
       if (!res.ok || !data.ok) {
         setErrorMsg(data.error ?? "Could not archive room.");
         return;
@@ -866,9 +802,11 @@ export default function GroupChatClient({
       setRooms((prev) => prev.filter((r) => r.slug !== slug));
       setConfirmArchiveSlug(null);
       setRoomMenuOpen(false);
-      await switchRoom(DEFAULT_CHAT_ROOM_SLUG);
+      const fallback = rooms.find((room) => room.slug === DEFAULT_CHAT_ROOM_SLUG);
+      if (fallback) await switchRoom(fallback);
+      else void refreshRooms();
     } catch {
-      setErrorMsg("Network error while archiving room.");
+      if (feed === feedRef.current) setErrorMsg("Network error while archiving room.");
     } finally {
       setArchivingRoom(false);
     }
@@ -887,7 +825,7 @@ export default function GroupChatClient({
   const canSubmit =
     canPost &&
     !sending &&
-    !switchingRoom &&
+    roomReady &&
     draft.trim().length > 0 &&
     !liveCharWarning;
   const previewSlug =
@@ -1024,7 +962,7 @@ export default function GroupChatClient({
                 className="eb-find-input"
                 value={roomQuery}
                 onChange={(e) => setRoomQuery(e.target.value)}
-                placeholder="Find a room…"
+                placeholder={placeholders.roomSearch}
                 aria-label="Find a room"
               />
               {roomQuery && (
@@ -1050,7 +988,7 @@ export default function GroupChatClient({
                 <p className="eb-rooms-empty">No rooms match “{roomQuery}”</p>
               ) : (
                 filteredRooms.map((r) => {
-                  const isActive = r.slug === activeRoom.slug;
+                  const isActive = r.id === activeRoom.id;
                   return (
                     <button
                       key={r.id}
@@ -1060,8 +998,8 @@ export default function GroupChatClient({
                       className="eb-room-link"
                       data-active={isActive ? "true" : "false"}
                       onClick={() => {
-                        if (!isActive) {
-                          void switchRoom(r.slug);
+                        if (!isActive || roomStatus === "failed") {
+                          void switchRoom(r);
                         } else {
                           setMobileRailOpen(false);
                         }
@@ -1271,7 +1209,18 @@ export default function GroupChatClient({
             aria-relevant="additions"
           >
             <div className="eb-col">
-              {switchingRoom ? (
+              {roomStatus === "failed" ? (
+                <div className="eb-empty">
+                  <p className="eb-empty__sub" role="alert">{errorMsg}</p>
+                  <button
+                    type="button"
+                    className="eb-load-older-btn"
+                    onClick={() => void switchRoom(activeRoom)}
+                  >
+                    Retry loading #{activeRoom.slug}
+                  </button>
+                </div>
+              ) : !roomReady ? (
                 <div className="eb-empty">
                   <p className="eb-empty__sub">Loading #{activeRoom.slug}…</p>
                 </div>
@@ -1616,7 +1565,7 @@ export default function GroupChatClient({
                     </div>
                   )}
 
-                  {(errorMsg || liveCharWarning) && (
+                  {roomReady && (errorMsg || liveCharWarning) && (
                     <div className="eb-inline-alert" role="alert">
                       {errorMsg ?? liveCharWarning}
                     </div>
@@ -1630,13 +1579,13 @@ export default function GroupChatClient({
                     maxLength={MAX_CHAT_MESSAGE_LENGTH}
                     value={draft}
                     onChange={(e) => {
-                      setDraft(e.target.value);
+                      setComposer(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
                     onKeyDown={handleComposerKeyDown}
                     placeholder={`Message #${activeRoom.slug} in English…`}
                     aria-label="Chat message"
-                    disabled={sending || switchingRoom}
+                    disabled={sending || !roomReady}
                   />
 
                   <div className="eb-composer-bar">
@@ -1645,6 +1594,7 @@ export default function GroupChatClient({
                         type="button"
                         className="eb-round-btn"
                         aria-label="Insert emoji"
+                        disabled={sending || !roomReady}
                         aria-expanded={emojiOpen}
                         onClick={() => setEmojiOpen((prev) => !prev)}
                         title="Insert emoji"
@@ -1791,7 +1741,7 @@ export default function GroupChatClient({
                   maxLength={40}
                   value={roomNameInput}
                   onChange={(e) => setRoomNameInput(e.target.value)}
-                  placeholder="e.g. Coding Help 💻"
+                  placeholder={placeholders.roomName}
                   autoFocus
                   disabled={creatingRoom}
                 />
@@ -1807,7 +1757,7 @@ export default function GroupChatClient({
                   maxLength={40}
                   value={roomSlugInput}
                   onChange={(e) => setRoomSlugInput(e.target.value)}
-                  placeholder="Leave blank to auto-generate"
+                  placeholder={placeholders.roomSlug}
                   disabled={creatingRoom}
                 />
               </label>
@@ -1819,7 +1769,7 @@ export default function GroupChatClient({
                   maxLength={160}
                   value={roomDescInput}
                   onChange={(e) => setRoomDescInput(e.target.value)}
-                  placeholder="What is this room for?"
+                  placeholder={placeholders.roomDescription}
                   disabled={creatingRoom}
                 />
               </label>

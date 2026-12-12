@@ -26,7 +26,7 @@ export default async function ProfileSettingsPage({
   }
 
   return (
-    <AccountShell profile={profile}>
+    <AccountShell profile={profile} pageClassName="auth-doodle-page profile-glass-page">
       <ProfileSettingsClient
         email={user.email ?? ""}
         profile={profile}

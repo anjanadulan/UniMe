@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import LiquidLensSync from "@/components/LiquidLensSync";
 import StudentAvatar from "@/components/StudentAvatar";
 import UniSelect, { type SelectOption } from "@/components/UniSelect";
 import SuggestInput from "@/components/SuggestInput";
@@ -23,6 +24,8 @@ import {
   type ActionState,
   type UniEmailOtpState,
 } from "./actions";
+import { placeholders } from "@/lib/placeholders";
+import { ID_PHOTO_TYPES, MAX_ID_BYTES } from "@/lib/verification/proof-file";
 
 type ProfileSettingsClientProps = {
   email: string;
@@ -34,8 +37,6 @@ type ProfileSettingsClientProps = {
 
 const INITIAL_STATE: ActionState = { ok: false };
 const INITIAL_OTP_STATE: UniEmailOtpState = { ok: false, step: "form" };
-const MAX_ID_BYTES = 5 * 1024 * 1024;
-const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export default function ProfileSettingsClient({
   email,
@@ -496,35 +497,45 @@ export default function ProfileSettingsClient({
   const [verifyCustomUni, setVerifyCustomUni] = useState(
     profile.customUniversityName ?? ""
   );
-  const [proofObjectKey, setProofObjectKey] = useState("");
   const [uploadStatus, setUploadStatus] = useState<{
     uploading: boolean;
     error?: string;
     fileName?: string;
+    objectPath?: string;
   }>({ uploading: false });
+  const uploadAttempt = useRef(0);
+  const proofObjectKey = uploadStatus.objectPath ?? "";
+  const photoError = uploadStatus.error ?? (
+    !proofObjectKey && !uploadStatus.uploading ? verifyState.fieldErrors?.proofObjectKey : undefined
+  );
+
+  useEffect(() => {
+    if (verifyState.ok || verifyState.fieldErrors?.proofObjectKey) {
+      uploadAttempt.current++;
+      setUploadStatus({ uploading: false });
+    }
+  }, [verifyState]);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const attempt = ++uploadAttempt.current;
+    const file = event.currentTarget.files?.[0];
+    // The native picker is not submitted. Clear it so even the same file can
+    // be retried, and drop the old key before validation or asynchronous work.
+    event.currentTarget.value = "";
+    setUploadStatus({ uploading: Boolean(file) });
     if (!file) return;
 
-    if (!ALLOWED_MIME.has(file.type)) {
-      setUploadStatus({
-        uploading: false,
-        error: "Use a JPEG, PNG, or WebP image.",
-      });
+    if (!ID_PHOTO_TYPES.has(file.type)) {
+      setUploadStatus({ uploading: false, error: "Use a JPEG, PNG, or WebP image." });
       return;
     }
-    if (file.size > MAX_ID_BYTES) {
-      setUploadStatus({
-        uploading: false,
-        error: "Image must be 5 MB or smaller.",
-      });
+    if (!file.size || file.size > MAX_ID_BYTES) {
+      setUploadStatus({ uploading: false, error: "Use a non-empty image of 5 MB or less." });
       return;
     }
 
-    setUploadStatus({ uploading: true });
     try {
       const body = new FormData();
       body.set("file", file);
@@ -539,21 +550,16 @@ export default function ProfileSettingsClient({
         error?: string;
       };
 
+      if (attempt !== uploadAttempt.current) return;
       if (!response.ok || !result.ok || !result.objectPath) {
-        setUploadStatus({
-          uploading: false,
-          error: result.error ?? "Upload failed.",
-        });
+        setUploadStatus({ uploading: false, error: result.error ?? "Upload failed." });
         return;
       }
-
-      setProofObjectKey(result.objectPath);
-      setUploadStatus({ uploading: false, fileName: file.name });
-    } catch (err) {
-      setUploadStatus({
-        uploading: false,
-        error: err instanceof Error ? err.message : "Upload failed.",
-      });
+      setUploadStatus({ uploading: false, fileName: file.name, objectPath: result.objectPath });
+    } catch {
+      if (attempt === uploadAttempt.current) {
+        setUploadStatus({ uploading: false, error: "Upload failed. Please try again." });
+      }
     }
   };
 
@@ -565,7 +571,8 @@ export default function ProfileSettingsClient({
         : "Unverified";
 
   return (
-    <div className="account-stack">
+    <div className="account-stack profile-glass-frame">
+      <LiquidLensSync />
       {welcome && (
         <div className="account-alert account-alert--ok" role="status">
           Welcome to UniMe! Your student profile is live
@@ -574,7 +581,14 @@ export default function ProfileSettingsClient({
       )}
 
       {/* Summary header */}
-      <section className="account-card account-summary">
+      <section
+        className="account-card account-summary profile-glass-card lg-glass"
+        data-glass=""
+        data-lg-refraction="28"
+        data-lg-bezel="26"
+        data-lg-blur="6"
+        data-lg-saturation="1.9"
+      >
         <div className="account-summary__identity">
           <StudentAvatar
             avatarUrl={profile.avatarUrl}
@@ -603,7 +617,15 @@ export default function ProfileSettingsClient({
       </section>
 
       {/* Verification section */}
-      <section className="account-card verify-card" aria-labelledby="verification-h">
+      <section
+        className="account-card verify-card profile-glass-card lg-glass"
+        aria-labelledby="verification-h"
+        data-glass=""
+        data-lg-refraction="28"
+        data-lg-bezel="26"
+        data-lg-blur="6"
+        data-lg-saturation="1.9"
+      >
         <div className="verify-card__head">
           <div>
             <p className="eyebrow">Campus trust</p>
@@ -632,7 +654,7 @@ export default function ProfileSettingsClient({
           </div>
         ) : profile.verificationStatus === "pending" ? (
           <div className="account-alert account-alert--warn">
-            Your student ID photo is in the moderator queue. Once reviewed, your uploaded photo is permanently deleted and your Verified Student badge will activate.
+            Your student ID photo is waiting for review. We remove the photo after review and activate your badge if approved.
           </div>
         ) : (
           <>
@@ -705,7 +727,7 @@ export default function ProfileSettingsClient({
                           value={otpUni}
                           onChange={setOtpUni}
                           options={otpUniOptions}
-                          placeholder="Select your university"
+                          placeholder={placeholders.university}
                           searchable
                           required
                           invalid={Boolean(otpRequestState.fieldErrors?.universityId)}
@@ -745,7 +767,7 @@ export default function ProfileSettingsClient({
                           onChange={(e) => setOtpRegNo(e.target.value)}
                           autoCapitalize="characters"
                           autoCorrect="off"
-                          placeholder="e.g. COHNDSE261F-022"
+                          placeholder={placeholders.studentRegNo}
                         />
                         {otpRequestState.fieldErrors?.studentRegNo ? (
                           <small className="account-field__error">
@@ -771,11 +793,7 @@ export default function ProfileSettingsClient({
                         maxLength={160}
                         value={otpEmail}
                         onChange={(e) => setOtpEmail(e.target.value)}
-                        placeholder={
-                          selectedOtpUni?.allowedEmailDomains[0]
-                            ? `your_index@${selectedOtpUni.allowedEmailDomains[0]}`
-                            : "your_index@university.ac.lk"
-                        }
+                        placeholder={placeholders.universityEmail(selectedOtpUni?.allowedEmailDomains[0])}
                       />
                       {otpRequestState.fieldErrors?.uniEmail ? (
                         <small className="account-field__error">
@@ -841,7 +859,7 @@ export default function ProfileSettingsClient({
                     value={verifyUni}
                     onChange={setVerifyUni}
                     options={universityOptions}
-                    placeholder="Select university"
+                    placeholder={placeholders.university}
                     searchable
                     required
                     invalid={Boolean(verifyState.fieldErrors?.universityId)}
@@ -866,7 +884,7 @@ export default function ProfileSettingsClient({
                     maxLength={40}
                     autoCapitalize="characters"
                     autoCorrect="off"
-                    placeholder="e.g. 220123X or IT22123456"
+                    placeholder={placeholders.studentRegNo}
                   />
                   {verifyState.fieldErrors?.studentRegNo ? (
                     <small className="account-field__error">
@@ -894,7 +912,7 @@ export default function ProfileSettingsClient({
                     maxLength={120}
                     value={verifyCustomUni}
                     onChange={(e) => setVerifyCustomUni(e.target.value)}
-                    placeholder="Your institute name"
+                    placeholder={placeholders.universityName}
                   />
                   {verifyState.fieldErrors?.customUniversityName && (
                     <small className="account-field__error">
@@ -906,14 +924,15 @@ export default function ProfileSettingsClient({
 
               <label
                 className="account-field"
-                data-invalid={Boolean(uploadStatus.error || verifyState.fieldErrors?.proofObjectKey) ? "true" : undefined}
+                data-invalid={photoError ? "true" : undefined}
               >
                 <span>Student ID photo (JPEG, PNG, or WebP · max 5 MB) *</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleFileChange}
-                  disabled={uploadStatus.uploading}
+                  disabled={uploadStatus.uploading || verifyPending}
+                  aria-invalid={Boolean(photoError) || undefined}
                 />
                 <small className="account-field__hint">
                   Privacy tip: you can cover your NIC number before taking the photo — only your name, photo, university, and student ID need to be visible.
@@ -921,12 +940,12 @@ export default function ProfileSettingsClient({
                 {uploadStatus.uploading && (
                   <small className="account-field__hint">Uploading privately…</small>
                 )}
-                {uploadStatus.error && (
-                  <small className="account-field__error">{uploadStatus.error}</small>
+                {photoError && (
+                  <small className="account-field__error" role="alert">{photoError}</small>
                 )}
                 {uploadStatus.fileName && (
                   <small className="account-field__ok">
-                    Uploaded securely: {uploadStatus.fileName}
+                    Uploaded privately: {uploadStatus.fileName}. Submit within one hour.
                   </small>
                 )}
               </label>
@@ -948,7 +967,15 @@ export default function ProfileSettingsClient({
       </section>
 
       {/* Profile Editor */}
-      <section className="account-card" aria-labelledby="profile-editor-h">
+      <section
+        className="account-card profile-glass-card lg-glass"
+        aria-labelledby="profile-editor-h"
+        data-glass=""
+        data-lg-refraction="28"
+        data-lg-bezel="26"
+        data-lg-blur="6"
+        data-lg-saturation="1.9"
+      >
         <p className="eyebrow">Profile settings</p>
         <h2 id="profile-editor-h" className="account-section-title">
           Edit campus profile
@@ -983,7 +1010,7 @@ export default function ProfileSettingsClient({
                   maxLength={24}
                   autoCapitalize="none"
                   autoCorrect="off"
-                  placeholder="your_username"
+                  placeholder={placeholders.handle}
                   aria-invalid={Boolean(mergedProfileErrors.handle) || undefined}
                   value={handle}
                   onChange={(e) => {
@@ -1009,6 +1036,7 @@ export default function ProfileSettingsClient({
               <input
                 type="text"
                 name="displayName"
+                placeholder={placeholders.displayName}
                 required
                 minLength={2}
                 maxLength={60}
@@ -1045,7 +1073,7 @@ export default function ProfileSettingsClient({
                 setProfileGuardError(null);
               }}
               options={universityOptions}
-              placeholder="Select university"
+              placeholder={placeholders.university}
               searchable
               required
               invalid={Boolean(mergedProfileErrors.universityId)}
@@ -1067,6 +1095,7 @@ export default function ProfileSettingsClient({
               <input
                 type="text"
                 name="customUniversityName"
+                placeholder={placeholders.universityName}
                 required
                 minLength={3}
                 maxLength={120}
@@ -1096,7 +1125,7 @@ export default function ProfileSettingsClient({
                 name="faculty"
                 maxLength={80}
                 defaultValue={profile.faculty ?? ""}
-                placeholder="e.g. Computing"
+                placeholder={placeholders.faculty}
                 suggestions={FACULTY_SUGGESTIONS}
               />
               {profileState.fieldErrors?.faculty && (
@@ -1122,7 +1151,7 @@ export default function ProfileSettingsClient({
                 }}
                 required
                 ariaInvalid={Boolean(mergedProfileErrors.degreeProgram)}
-                placeholder="e.g. BSc (Hons) in IT"
+                placeholder={placeholders.degreeProgram}
                 suggestions={DEGREE_SUGGESTIONS}
               />
               {mergedProfileErrors.degreeProgram && (
@@ -1139,6 +1168,7 @@ export default function ProfileSettingsClient({
               <input
                 type="number"
                 name="intakeYear"
+                placeholder={placeholders.intakeYear}
                 min={2015}
                 max={2040}
                 defaultValue={profile.intakeYear ?? ""}
@@ -1158,6 +1188,7 @@ export default function ProfileSettingsClient({
             <span>Bio</span>
             <textarea
               name="bio"
+              placeholder={placeholders.bio}
               rows={3}
               maxLength={280}
               defaultValue={profile.bio ?? ""}
@@ -1174,6 +1205,7 @@ export default function ProfileSettingsClient({
             <input
               type="text"
               name="skills"
+              placeholder={placeholders.skills}
               defaultValue={profile.skills.join(", ")}
             />
           </label>
@@ -1197,7 +1229,7 @@ export default function ProfileSettingsClient({
                 type="tel"
                 name="whatsappNumber"
                 defaultValue={profile.whatsappNumber ?? ""}
-                placeholder="+94771234567"
+                placeholder={placeholders.whatsappNumber}
               />
               {profileState.fieldErrors?.whatsappRaw ? (
                 <small className="account-field__error">
@@ -1231,13 +1263,25 @@ export default function ProfileSettingsClient({
       </section>
 
       {/* Danger zone */}
-      {profile.role !== "admin" && <section className="account-card account-card--danger" aria-labelledby="danger-h">
+      {profile.role !== "admin" && (
+        <section
+          className="account-card account-card--danger profile-glass-card lg-glass"
+          aria-labelledby="danger-h"
+          data-glass=""
+          data-lg-refraction="28"
+          data-lg-bezel="26"
+          data-lg-blur="6"
+          data-lg-saturation="1.9"
+        >
         <p className="eyebrow eyebrow--danger">Danger zone</p>
         <h2 id="danger-h" className="account-section-title">
-          Delete account
+          Close account
         </h2>
         <p className="account-lead">
-          Deleting your account removes your public profile, scrubs your personal info, and deletes any pending ID uploads. This cannot be undone.
+          Closing your account signs you out on all devices, disables access, removes
+          your public profile and queues your ID photos for deletion. You cannot reopen
+          it in settings. This does not erase your sign-in details, verification history,
+          messages or moderation records. <Link href="/privacy">Privacy details</Link>
         </p>
 
         {!confirmDelete ? (
@@ -1246,12 +1290,12 @@ export default function ProfileSettingsClient({
             className="btn btn--secondary account-btn-danger"
             onClick={() => setConfirmDelete(true)}
           >
-            Delete my account
+            Close my account
           </button>
         ) : (
           <form action={deleteAccountAction} className="account-form__actions">
             <button type="submit" className="btn account-btn-danger-solid">
-              Yes, permanently delete account
+              Yes, close my account
             </button>
             <button
               type="button"
@@ -1262,7 +1306,8 @@ export default function ProfileSettingsClient({
             </button>
           </form>
         )}
-      </section>}
+        </section>
+      )}
 
       {isClient &&
         showOtpCodeStep &&
@@ -1392,7 +1437,7 @@ export default function ProfileSettingsClient({
                           inputMode="numeric"
                           autoComplete={index === 0 ? "one-time-code" : "off"}
                           maxLength={6}
-                          placeholder="·"
+                          placeholder={placeholders.otpDigit}
                           value={digit}
                           onChange={(e) => handleOtpDigitChange(index, e.target.value)}
                           onKeyDown={(e) => handleOtpSlotKeyDown(index, e)}

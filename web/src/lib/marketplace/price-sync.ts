@@ -3,62 +3,93 @@ export type StorePriceFetchResult =
   | { ok: false; error: string };
 
 function parsePriceNumber(raw: unknown): number | null {
-  if (typeof raw === "number" && Number.isFinite(raw)) {
-    const rounded = Math.round(raw);
-    return rounded >= 50 && rounded <= 5_000_000 ? rounded : null;
-  }
   if (typeof raw === "string") {
-    const cleaned = raw.replace(/[^0-9.]/g, "");
-    if (!cleaned) return null;
-    const parsed = Number.parseFloat(cleaned);
-    if (!Number.isFinite(parsed)) return null;
-    const rounded = Math.round(parsed);
-    return rounded >= 50 && rounded <= 5_000_000 ? rounded : null;
+    // Do not strip arbitrary symbols: "$100" and "100 USD" are not LKR amounts.
+    const match = raw.trim().match(/^(?:(?:LKR|Rs\.?)\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/i);
+    if (!match) return null;
+    raw = Number(match[1].replace(/,/g, "") + "." + (match[2] ?? "0"));
+  }
+  if (typeof raw !== "number" || !Number.isFinite(raw)) return null;
+  const rounded = Math.round(raw);
+  return rounded >= 50 && rounded <= 5_000_000 ? rounded : null;
+}
+
+function parseAvailability(raw: unknown): boolean | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim().toLowerCase()
+    .replace(/^https?:\/\/(?:www\.)?schema\.org\//, "")
+    .replace(/[\s_-]+/g, "")
+    .replace(/\/$/, "");
+  if (value === "instock") return true;
+  if (["outofstock", "soldout", "discontinued", "unavailable", "preorder", "backorder"].includes(value)) {
+    return false;
   }
   return null;
 }
 
-function parseAvailability(raw: unknown): boolean {
-  if (typeof raw !== "string") return true;
-  const lower = raw.toLowerCase();
-  if (lower.includes("outofstock") || lower.includes("soldout") || lower.includes("discontinued")) {
-    return false;
-  }
-  return true;
+function parseOffer(amount: unknown, currency: unknown, availability: unknown) {
+  if (typeof currency !== "string" || currency.trim().toUpperCase() !== "LKR") return null;
+  const priceLkr = parsePriceNumber(amount);
+  const inStock = parseAvailability(availability);
+  // An observation must be complete: the DB's stock flag is non-nullable.
+  return priceLkr === null || inStock === null ? null : { priceLkr, inStock };
 }
 
-function extractOfferFromJsonLd(node: unknown): { priceLkr: number; inStock: boolean } | null {
+function extractOfferFromJsonLd(node: unknown): ReturnType<typeof parseOffer> {
   if (!node || typeof node !== "object") return null;
   if (Array.isArray(node)) {
-    for (const item of node) {
-      const found = extractOfferFromJsonLd(item);
-      if (found) return found;
+    for (const entry of node) {
+      const offer = extractOfferFromJsonLd(entry);
+      if (offer) return offer;
     }
     return null;
   }
 
   const obj = node as Record<string, unknown>;
-  const typeVal = obj["@type"];
-  const types = Array.isArray(typeVal) ? typeVal : [typeVal];
+  const types = Array.isArray(obj["@type"]) ? obj["@type"] : [obj["@type"]];
+  if (types.some((type) => typeof type === "string" && /^(?:https?:\/\/schema\.org\/)?(?:Aggregate)?Offer$/i.test(type))) {
+    const offer = parseOffer(obj.price ?? obj.lowPrice, obj.priceCurrency, obj.availability);
+    if (offer) return offer;
+  }
+  return extractOfferFromJsonLd(obj.offers) ?? extractOfferFromJsonLd(obj["@graph"]);
+}
 
-  if (types.some((t) => typeof t === "string" && t.toLowerCase().includes("offer"))) {
-    const price = parsePriceNumber(obj.price ?? obj.lowPrice);
-    if (price !== null) {
-      return { priceLkr: price, inStock: parseAvailability(obj.availability) };
+export function parseStorePrice(html: string): StorePriceFetchResult {
+  const ldRegex = /<script[^>]+type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  for (const match of html.matchAll(ldRegex)) {
+    try {
+      const offer = extractOfferFromJsonLd(JSON.parse(match[1].trim()));
+      if (offer) return { ok: true, ...offer, source: "jsonld" };
+    } catch {
+      // Ignore malformed blocks and look for another complete observation.
     }
   }
 
-  if (obj.offers) {
-    const found = extractOfferFromJsonLd(obj.offers);
-    if (found) return found;
+  // Attribute order varies. Never pair an og: amount with product: currency.
+  const fields = new Map<string, string | null>();
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const attributes = new Map<string, string>();
+    for (const [, name, , value] of tag.matchAll(/\s(property|name|content)\s*=\s*(["'])(.*?)\2/gi)) {
+      attributes.set(name.toLowerCase(), value.trim());
+    }
+    const key = (attributes.get("property") ?? attributes.get("name"))?.toLowerCase();
+    const value = attributes.get("content");
+    if (!key || !value) continue;
+    // Ambiguous duplicate fields cannot be attributed to one offer.
+    fields.set(key, fields.has(key) && fields.get(key) !== value ? null : value);
   }
-
-  if (obj["@graph"]) {
-    const found = extractOfferFromJsonLd(obj["@graph"]);
-    if (found) return found;
+  for (const prefix of ["product:", "og:"]) {
+    const offer = parseOffer(
+      fields.get(prefix + "price:amount"),
+      fields.get(prefix + "price:currency"),
+      fields.get(prefix + "availability")
+    );
+    if (offer) return { ok: true, ...offer, source: "meta" };
   }
-
-  return null;
+  return {
+    ok: false,
+    error: "Could not confirm an explicit LKR price and stock status. Check the direct listing or update it manually.",
+  };
 }
 
 /**
@@ -93,46 +124,7 @@ export async function fetchStorePriceFromUrl(url: string): Promise<StorePriceFet
       return { ok: false, error: `Store returned HTTP ${res.status}.` };
     }
 
-    const html = await res.text();
-
-    // 1. Try JSON-LD <script type="application/ld+json">
-    const ldRegex = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-    let match: RegExpExecArray | null;
-    while ((match = ldRegex.exec(html)) !== null) {
-      try {
-        const parsed = JSON.parse(match[1].trim());
-        const offer = extractOfferFromJsonLd(parsed);
-        if (offer) {
-          return { ok: true, priceLkr: offer.priceLkr, inStock: offer.inStock, source: "jsonld" };
-        }
-      } catch {
-        /* ignore malformed JSON-LD block */
-      }
-    }
-
-    // 2. Fallback: meta product:price:amount / og:price:amount
-    const metaPriceMatch = html.match(
-      /<meta[^>]+(?:property|name)=["'](?:product|og):price:amount["'][^>]+content=["']([^"']+)["']/i
-    );
-    if (metaPriceMatch) {
-      const price = parsePriceNumber(metaPriceMatch[1]);
-      if (price !== null) {
-        const metaAvailMatch = html.match(
-          /<meta[^>]+(?:property|name)=["'](?:product|og):availability["'][^>]+content=["']([^"']+)["']/i
-        );
-        return {
-          ok: true,
-          priceLkr: price,
-          inStock: parseAvailability(metaAvailMatch?.[1]),
-          source: "meta",
-        };
-      }
-    }
-
-    return {
-      ok: false,
-      error: "No structured product price found on that page (link a direct product page, not a search page).",
-    };
+    return parseStorePrice(await res.text());
   } catch (err) {
     const msg = err instanceof Error && err.name === "AbortError" ? "Request timed out." : "Could not reach store.";
     return { ok: false, error: msg };

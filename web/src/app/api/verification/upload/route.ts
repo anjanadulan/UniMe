@@ -1,14 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { isProofStorageConfigured, putPrivateProof } from "@/lib/storage/proofs";
+import { isProofStorageConfigured } from "@/lib/storage/proofs";
+import { MAX_ID_BYTES, proofExtension } from "@/lib/verification/proof-file";
+import { storeProofUpload, tryCleanupProofUploads } from "@/lib/verification/uploads";
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
-
-const MAX_ID_BYTES = 5 * 1024 * 1024;
-const EXT_BY_MIME: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 
 export async function POST(request: NextRequest) {
   if (!isAuthConfigured()) {
@@ -54,7 +49,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const ext = EXT_BY_MIME[file.type];
+  const ext = await proofExtension(file);
   if (!ext) {
     return NextResponse.json(
       { ok: false, error: "Use a JPEG, PNG, or WebP image." },
@@ -72,14 +67,22 @@ export async function POST(request: NextRequest) {
   const objectPath = `student-id-proofs/${session.user.id}/${randomUUID()}.${ext}`;
 
   try {
-    await putPrivateProof(objectPath, file, file.type);
+    const stored = await storeProofUpload(session.user.id, objectPath, file);
+    // Also make progress while the scheduler is offline, without scanning R2.
+    await tryCleanupProofUploads();
+    if (!stored) {
+      return NextResponse.json(
+        { ok: false, error: "Upload no longer available. Reload and check your verification status." },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,
       objectPath,
     });
-  } catch (err) {
-    console.error("Failed to upload student ID proof to Cloudflare R2:", err);
+  } catch {
+    console.error("Failed to store private student ID upload.");
     return NextResponse.json(
       { ok: false, error: "Upload failed. Please try again." },
       { status: 500 }

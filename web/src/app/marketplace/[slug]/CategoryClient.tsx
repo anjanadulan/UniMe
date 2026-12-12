@@ -8,6 +8,8 @@ import type {
   MarketplaceProductDTO,
   MarketplaceVendorDTO,
 } from "@/lib/marketplace/queries";
+import { placeholders } from "@/lib/placeholders";
+import { matchProductCard } from "@/lib/marketplace/offers";
 
 type SortKey = "popular" | "price_asc" | "price_desc" | "savings";
 
@@ -64,36 +66,19 @@ export default function CategoryClient({
   }, [products, vendors]);
 
   const filteredProducts = useMemo(() => {
-    const q = query.trim().toLowerCase();
     const activeChip = subFilters.find((f) => f.id === subFilter);
 
-    const list = products.filter((product) => {
-      if (vendorFilter !== "all" && !product.offers.some((o) => o.vendorSlug === vendorFilter)) {
-        return false;
-      }
-      if (inStockOnly && product.inStockCount === 0) return false;
-
+    const list = products.flatMap((product) => {
       if (activeChip) {
         const tagText = [product.slug, ...product.tags].join(" ").toLowerCase();
-        if (!activeChip.keywords.some((kw) => tagText.includes(kw))) {
-          return false;
-        }
+        if (!activeChip.keywords.some((kw) => tagText.includes(kw))) return [];
       }
 
-      if (!q) return true;
-      const haystack = [
-        product.name,
-        product.brand ?? "",
-        product.shortSpecs,
-        ...product.tags,
-        ...product.offers.map((o) => o.vendorName),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
+      const card = matchProductCard(product, { vendorFilter, inStockOnly, query });
+      return card ? [card] : [];
     });
 
-    return [...list].sort((a, b) => {
+    return list.sort((a, b) => {
       if (sortBy === "price_asc") {
         return (a.lowestPriceLkr ?? Infinity) - (b.lowestPriceLkr ?? Infinity);
       }
@@ -153,7 +138,7 @@ export default function CategoryClient({
             enterKeyHint="search"
             className="mkt-input"
             style={{ paddingLeft: "36px" }}
-            placeholder={`Search in ${category.shortName}...`}
+            placeholder={placeholders.productSearch(category.shortName)}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label={`Search in ${category.name}`}

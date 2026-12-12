@@ -11,3 +11,5 @@ next-env.d.ts
 /dist/
 .vinext/
 .cloudflare/
+workers/*/dist/
+workers/*/.cloudflare/

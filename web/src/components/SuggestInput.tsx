@@ -80,16 +80,20 @@ export default function SuggestInput({
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      event.stopPropagation();
       setActiveIndex((prev) => (prev + 1) % matches.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      event.stopPropagation();
       setActiveIndex((prev) => (prev <= 0 ? matches.length - 1 : prev - 1));
     } else if (event.key === "Enter" && activeIndex >= 0) {
       event.preventDefault();
+      event.stopPropagation();
       const chosen = matches[activeIndex];
       if (chosen) pick(chosen.value);
     } else if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
       setDismissed(true);
       setActiveIndex(-1);
     }

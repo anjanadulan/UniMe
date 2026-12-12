@@ -1,18 +1,10 @@
 import { env } from "cloudflare:workers";
+import { prepareCatalogImage, readCatalogBody } from "@/lib/marketplace/image-upload";
 
 export const R2_MEDIA_PUBLIC_BASE = (
   process.env.NEXT_PUBLIC_R2_MEDIA_URL ||
   "https://pub-d721dd5f63f3403c8489a5c76af8d50e.r2.dev"
 ).replace(/\/+$/, "");
-
-const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
-const EXT_BY_MIME: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/jpg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/avif": "avif",
-};
 
 type MediaEnv = {
   MARKETPLACE_MEDIA?: R2Bucket;
@@ -36,29 +28,15 @@ export async function uploadCatalogImageToR2(
     throw new Error("Marketplace R2 bucket (MARKETPLACE_MEDIA) is not configured.");
   }
 
-  const normalizedMime = contentType.split(";")[0].trim().toLowerCase();
-  const ext = EXT_BY_MIME[normalizedMime];
-  if (!ext) {
-    throw new Error("Unsupported image format. Use JPEG, PNG, WebP, or AVIF.");
-  }
-
-  const payload = body instanceof Blob ? await body.arrayBuffer() : body;
-  if (payload.byteLength <= 0 || payload.byteLength > MAX_MEDIA_BYTES) {
-    throw new Error("Image must be 5 MB or smaller.");
-  }
-
-  const normalizedContentType =
-    normalizedMime === "image/jpg" ? "image/jpeg" : normalizedMime;
-  const objectKey = `catalog/${slug}.${ext}`;
-
-  await bucket.put(objectKey, payload, {
+  const image = await prepareCatalogImage(slug, body, contentType);
+  await bucket.put(image.objectKey, image.payload, {
     httpMetadata: {
-      contentType: normalizedContentType,
+      contentType: image.contentType,
       cacheControl: "public, max-age=31536000, immutable",
     },
   });
 
-  return `${R2_MEDIA_PUBLIC_BASE}/${objectKey}`;
+  return `${R2_MEDIA_PUBLIC_BASE}/${image.objectKey}`;
 }
 
 export async function mirrorUrlToMarketplaceR2(
@@ -86,15 +64,8 @@ export async function mirrorUrlToMarketplaceR2(
       throw new Error(`Image fetch returned HTTP ${res.status}.`);
     }
 
-    const mime = (res.headers.get("content-type") || "")
-      .split(";")[0]
-      .trim()
-      .toLowerCase();
-    if (!EXT_BY_MIME[mime]) {
-      throw new Error(`Unsupported image MIME type: ${mime || "unknown"}`);
-    }
-
-    const bytes = await res.arrayBuffer();
+    const mime = res.headers.get("content-type") ?? "";
+    const bytes = await readCatalogBody(res);
     return await uploadCatalogImageToR2(slug, bytes, mime);
   } finally {
     clearTimeout(timeout);

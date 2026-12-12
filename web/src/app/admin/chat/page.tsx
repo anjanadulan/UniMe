@@ -9,6 +9,7 @@ import { pageNumber, searchPattern, searchText, uuid } from "@/lib/admin/validat
 import { requireAdminContext } from "@/lib/auth/admin";
 import { DEFAULT_CHAT_ROOM_SLUG } from "@/lib/validators/chat";
 import { manageRoom, moderateMessage } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/chat";
 const time = new Intl.DateTimeFormat("en-LK", { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" });
@@ -56,9 +57,9 @@ function RoomForm({ room }: { room?: ChatRoom }) {
     <AdminForm action={manageRoom} submit={room ? "Save room" : "Create room"}>
       <input type="hidden" name="operation" value={room ? "edit" : "create"} />
       {room && <input type="hidden" name="id" value={room.id} />}
-      <label>Name<input name="name" required minLength={2} maxLength={40} defaultValue={room?.name} /></label>
-      {!room && <label>Slug (optional)<input name="slug" maxLength={40} /></label>}
-      <label>Description<textarea name="description" maxLength={160} defaultValue={room?.description ?? ""} /></label>
+      <label>Name<input name="name" placeholder={placeholders.roomName} required minLength={2} maxLength={40} defaultValue={room?.name} /></label>
+      {!room && <label>Slug (optional)<input name="slug" placeholder={placeholders.roomSlug} maxLength={40} /></label>}
+      <label>Description<textarea name="description" placeholder={placeholders.roomDescription} maxLength={160} defaultValue={room?.description ?? ""} /></label>
     </AdminForm>
   );
 }
@@ -97,8 +98,8 @@ async function Messages({ rooms, params }: { rooms: ChatRoom[]; params: Record<s
       <label>Room<select name="room" defaultValue={room ?? ""}><option value="">All rooms</option>
         {rooms.map((entry) => <option value={entry.id} key={entry.id}>{entry.name}</option>)}
       </select></label>
-      <label>Sender<input name="user" defaultValue={sender} maxLength={100} /></label>
-      <label>Keyword<input name="q" defaultValue={query} maxLength={100} /></label>
+      <label>Sender<input name="user" placeholder={placeholders.userSearch} defaultValue={sender} maxLength={100} /></label>
+      <label>Keyword<input name="q" placeholder={placeholders.messageSearch} defaultValue={query} maxLength={100} /></label>
       <label>Status<select name="status" defaultValue={status}><option value="">All</option><option value="visible">Visible</option><option value="deleted">Deleted</option></select></label>
       <div><button className="admin-button admin-button--primary">Filter</button></div>
     </form>
@@ -110,7 +111,7 @@ async function Messages({ rooms, params }: { rooms: ChatRoom[]; params: Record<s
         <td><AdminDialog label={message.deletedAt ? "Restore" : "Remove"} title={message.deletedAt ? "Restore this message?" : "Remove this message?"}>
           <AdminForm action={moderateMessage} submit={message.deletedAt ? "Restore message" : "Remove message"} danger={!message.deletedAt}>
             <input type="hidden" name="id" value={message.id} /><input type="hidden" name="operation" value={message.deletedAt ? "restore" : "delete"} />
-            <label>Reason<textarea name="reason" minLength={3} maxLength={240} required /></label>
+            <label>Reason<textarea name="reason" placeholder={placeholders.reason} minLength={3} maxLength={240} required /></label>
           </AdminForm>
         </AdminDialog></td>
       </tr>)}

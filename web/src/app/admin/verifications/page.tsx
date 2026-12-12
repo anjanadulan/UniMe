@@ -9,6 +9,7 @@ import { pageNumber, searchPattern, searchText } from "@/lib/admin/validators";
 import { requireAdminContext } from "@/lib/auth/admin";
 import VerificationQueueClient from "./VerificationQueueClient";
 import { manageVerification } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/verifications";
 export const metadata = { title: "Verifications" };
@@ -62,7 +63,7 @@ export default async function VerificationsPage({ searchParams }: { searchParams
         <section className="admin-panel">
           <form className="admin-filters" action={path}>
             <input type="hidden" name="tab" value={tab} />
-            <label>Find a student<input name="q" defaultValue={keyword} placeholder="Name, email, or handle" required={tab === "manual"} maxLength={100} /></label>
+            <label>Find a student<input name="q" defaultValue={keyword} placeholder={placeholders.userSearch} required={tab === "manual"} maxLength={100} /></label>
             {tab === "history" && <label>Decision<select name="status" defaultValue={status ?? ""}>
               <option value="">All decisions</option>{["approved", "rejected", "expired"].map((value) => <option key={value}>{value}</option>)}
             </select></label>}
@@ -108,7 +109,7 @@ export default async function VerificationsPage({ searchParams }: { searchParams
                 <AdminDialog label={operation === "vouch" ? "Vouch" : "Revoke"} title={operation === "vouch" ? `Verify ${name}` : `Revoke verification for ${name}`}>
                   <AdminForm action={manageVerification} submit={operation === "vouch" ? "Verify student" : "Revoke verification"} danger={operation === "revoke"}>
                     <input type="hidden" name="operation" value={operation} /><input type="hidden" name="userId" value={id} />
-                    <label>Reason<textarea name="reason" minLength={3} maxLength={240} required /></label>
+                    <label>Reason<textarea name="reason" placeholder={placeholders.reason} minLength={3} maxLength={240} required /></label>
                   </AdminForm>
                 </AdminDialog>
               </td></tr>;

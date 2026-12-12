@@ -8,17 +8,25 @@ import { lockTarget, parseAdminForm, protectAdmin, recordEvent, rejectAdminChang
 import { deletePrivateProof } from "@/lib/admin/proof";
 import { reason, userId, uuid } from "@/lib/admin/validators";
 import { changeVerification } from "@/lib/admin/verification";
-import { handleSchema } from "@/lib/validators/profile";
+import {
+  degreeProgramSchema,
+  facultySchema,
+  handleSchema,
+  intakeYearSchema,
+  isRequiredProfileComplete,
+} from "@/lib/validators/profile";
 
 const target = z.object({ userId });
 const profileEdit = target.extend({
   displayName: z.string().trim().min(2).max(60),
   handle: z.union([z.literal(""), handleSchema]),
   universityId: z.union([z.literal(""), uuid]),
-  customUniversityName: z.string().trim().max(120),
-  faculty: z.string().trim().max(120),
-  degreeProgram: z.string().trim().max(160),
-  intakeYear: z.union([z.literal("").transform(() => null), z.coerce.number().int().min(2015).max(2040)]),
+  customUniversityName: z.string().trim().max(120)
+    .refine((name) => !name || name.length >= 3, "Enter at least 3 characters for the institute name."),
+  faculty: facultySchema,
+  // Unfinished profiles may not have a degree yet. A supplied one must be valid.
+  degreeProgram: z.string().trim().pipe(z.union([z.literal(""), degreeProgramSchema])),
+  intakeYear: intakeYearSchema,
   bio: z.string().trim().max(280),
   canOfferServices: z.literal("on").optional(),
 });
@@ -36,8 +44,8 @@ export async function editUserProfile(_state: AdminResult | null, form: FormData
     const input = parseAdminForm(profileEdit, form);
     const profile = await lockTarget(tx, input.userId);
     if (profile.accountStatus === "deleted") rejectAdminChange("This account has been deleted.");
-    if (profile.onboardingCompletedAt && (!input.handle || (!input.universityId && !input.customUniversityName))) {
-      rejectAdminChange("A completed profile needs a handle and a university.");
+    if (profile.onboardingCompletedAt && !isRequiredProfileComplete(input)) {
+      rejectAdminChange("A completed profile needs a handle, a university and a degree program.");
     }
     if (input.universityId) {
       const [campus] = await tx.select({ id: universities.id }).from(universities).where(eq(universities.id, input.universityId));

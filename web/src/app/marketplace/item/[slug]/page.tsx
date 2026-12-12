@@ -270,7 +270,9 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                           ) : null}
                         </td>
                         <td>
-                          {isVerified ? (
+                          {offer.inStock === null ? (
+                            <span className="mkt-badge mkt-badge--warn">Stock unknown</span>
+                          ) : isVerified ? (
                             <span
                               className={`mkt-badge ${
                                 offer.inStock ? "mkt-badge--ok" : "mkt-badge--warn"

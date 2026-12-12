@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { ID_PHOTO_TYPES, MAX_ID_BYTES } from "@/lib/verification/proof-file";
 
 type ProofEnv = {
   ID_PROOFS?: R2Bucket;
@@ -22,9 +23,20 @@ export async function putPrivateProof(
     throw new Error("Private R2 proof storage (ID_PROOFS) is not configured.");
   }
   const payload = body instanceof Blob ? await body.arrayBuffer() : body;
-  await bucket.put(objectKey, payload, {
+  const stored = await bucket.put(objectKey, payload, {
     httpMetadata: { contentType },
   });
+  if (!stored) throw new Error("Private proof was not stored.");
+}
+
+export async function hasPrivateProof(objectKey: string): Promise<boolean> {
+  const bucket = getProofBucket();
+  if (!bucket) throw new Error("Private proof storage is unavailable.");
+  const object = await bucket.head(objectKey);
+  return Boolean(
+    object && object.size > 0 && object.size <= MAX_ID_BYTES &&
+    ID_PHOTO_TYPES.has(object.httpMetadata?.contentType ?? "")
+  );
 }
 
 export async function getPrivateProof(

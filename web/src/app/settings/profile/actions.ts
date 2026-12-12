@@ -2,11 +2,18 @@
 
 import { randomUUID } from "node:crypto";
 import {
-  deletePrivateProofs,
+  hasPrivateProof,
   getPrivateProof,
   isProofStorageConfigured,
 } from "@/lib/storage/proofs";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { isOwnedProofKey } from "@/lib/verification/proof-file";
+import {
+  currentUpload,
+  discardProofUpload,
+  retireUserUploads,
+  tryCleanupProofUploads,
+} from "@/lib/verification/uploads";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -19,6 +26,7 @@ import {
   userModerationEvents,
   userProfiles,
   verification as verificationTable,
+  verificationUploads,
 } from "@/db/schema";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import { hashStudentRegNo } from "@/lib/auth/verification";
@@ -191,7 +199,7 @@ export async function completeOnboardingAction(
     resolvedUniversityId = uni.id;
   }
 
-  await db
+  const [saved] = await db
     .update(userProfiles)
     .set({
       handle: data.handle,
@@ -206,7 +214,9 @@ export async function completeOnboardingAction(
       canOfferServices: data.canOfferServices,
       onboardingCompletedAt: new Date(),
     })
-    .where(eq(userProfiles.userId, user.id));
+    .where(and(eq(userProfiles.userId, user.id), ne(userProfiles.accountStatus, "deleted")))
+    .returning({ id: userProfiles.userId });
+  if (!saved) return { ok: false, error: "Your profile is no longer available." };
 
   revalidatePath(`/u/${data.handle}`);
   revalidatePath("/settings/profile");
@@ -302,20 +312,22 @@ export async function saveQuickOnboardingAction(
     resolvedUniversityId = uni.id;
   }
 
-  await db
+  const [saved] = await db
     .update(userProfiles)
     .set({
       handle: data.handle,
       displayName: data.displayName,
       universityId: resolvedUniversityId,
       customUniversityName: resolvedCustomName,
-      faculty: data.faculty || null,
+      ...(formData.has("faculty") ? { faculty: data.faculty || null } : {}),
       degreeProgram: data.degreeProgram,
-      intakeYear: data.intakeYear,
+      ...(formData.has("intakeYear") ? { intakeYear: data.intakeYear } : {}),
       onboardingCompletedAt: current.onboardingCompletedAt ?? new Date(),
       updatedAt: new Date(),
     })
-    .where(eq(userProfiles.userId, user.id));
+    .where(and(eq(userProfiles.userId, user.id), ne(userProfiles.accountStatus, "deleted")))
+    .returning({ id: userProfiles.userId });
+  if (!saved) return { ok: false, error: "Your profile is no longer available." };
 
   if (current.handle && current.handle !== data.handle) {
     revalidatePath(`/u/${current.handle}`);
@@ -415,7 +427,7 @@ export async function updateProfileAction(
     ? normalizeSriLankaWhatsApp(data.whatsappRaw)
     : null;
 
-  await db
+  const [saved] = await db
     .update(userProfiles)
     .set({
       handle: data.handle,
@@ -432,7 +444,9 @@ export async function updateProfileAction(
       contactPreference: data.contactPreference,
       onboardingCompletedAt: current.onboardingCompletedAt ?? new Date(),
     })
-    .where(eq(userProfiles.userId, user.id));
+    .where(and(eq(userProfiles.userId, user.id), ne(userProfiles.accountStatus, "deleted")))
+    .returning({ id: userProfiles.userId });
+  if (!saved) return { ok: false, error: "Your profile is no longer available." };
 
   if (current.handle && current.handle !== data.handle) {
     revalidatePath(`/u/${current.handle}`);
@@ -466,9 +480,16 @@ export async function submitStudentIdVerificationAction(
   }
 
   const data = parsed.data;
-  if (!data.proofObjectKey.startsWith(`student-id-proofs/${user.id}/`)) {
-    return { ok: false, error: "Invalid proof upload reference." };
-  }
+  const invalidUpload: ActionState = {
+    ok: false,
+    fieldErrors: { proofObjectKey: "This photo is missing, expired or replaced. Upload it again." },
+  };
+  const storageUnavailable: ActionState = {
+    ok: false,
+    error: "We couldn't confirm your private ID upload. Please try again later.",
+  };
+  if (!isOwnedProofKey(user.id, data.proofObjectKey)) return invalidUpload;
+  if (!isProofStorageConfigured()) return storageUnavailable;
 
   const db = getDb();
   const [profile] = await db
@@ -477,8 +498,8 @@ export async function submitStudentIdVerificationAction(
     .where(eq(userProfiles.userId, user.id))
     .limit(1);
 
-  if (!profile) {
-    return { ok: false, error: "Profile not found." };
+  if (profile?.accountStatus !== "active") {
+    return { ok: false, error: "Your account is not eligible for verification." };
   }
   if (profile.verificationStatus === "verified") {
     return { ok: true, message: "Your student account is already verified." };
@@ -498,7 +519,7 @@ export async function submitStudentIdVerificationAction(
   if (existingPending) {
     return {
       ok: false,
-      error: "You already have a verification request awaiting review.",
+      fieldErrors: { proofObjectKey: "You already have a verification request awaiting review." },
     };
   }
 
@@ -548,43 +569,61 @@ export async function submitStudentIdVerificationAction(
     };
   }
 
-  // Optional AI-assisted ID pre-check (fails open if GEMINI_API_KEY is unset or unreachable).
+  // R2 and the current upload ticket are required even when AI is disabled.
+  // Keep the optional, slow AI call outside the transaction; check and lock
+  // the ticket again at commit in case of a replacement, expiry or closure.
+  const [ticket] = await db.select({ key: verificationUploads.objectKey })
+    .from(verificationUploads).where(currentUpload(user.id, data.proofObjectKey)).limit(1);
+  if (!ticket) return invalidUpload;
+
   let aiPrecheck: AiIdPrecheck | null = null;
-  if (isAiPrecheckConfigured() && isProofStorageConfigured()) {
+  if (isAiPrecheckConfigured()) {
+    let imageBytes: ArrayBuffer;
+    let mimeType: string;
     try {
-      const proofObject = await getPrivateProof(data.proofObjectKey);
-      if (proofObject) {
-        const imageBytes = await new Response(proofObject.body).arrayBuffer();
-        aiPrecheck = await runAiStudentIdPrecheck({
-          imageBytes,
-          mimeType: proofObject.contentType,
-          expectedName: profile.displayName,
-          expectedUniversity: expectedUniversityLabel,
-          expectedRegNo: data.studentRegNo,
-        });
+      const proof = await getPrivateProof(ticket.key);
+      if (!proof) {
+        await discardProofUpload(user.id, ticket.key);
+        return invalidUpload;
       }
-    } catch (err) {
-      console.warn("Skipping AI pre-check due to storage read error:", err);
+      mimeType = proof.contentType;
+      imageBytes = await new Response(proof.body).arrayBuffer();
+    } catch {
+      return storageUnavailable;
     }
+    aiPrecheck = await runAiStudentIdPrecheck({
+      imageBytes,
+      mimeType,
+      expectedName: profile.displayName,
+      expectedUniversity: expectedUniversityLabel,
+      expectedRegNo: data.studentRegNo,
+    });
   }
 
   if (aiPrecheck && (!aiPrecheck.isStudentIdCard || aiPrecheck.readability === "unreadable")) {
-    if (isProofStorageConfigured()) {
-      await deletePrivateProofs(data.proofObjectKey).catch(() => {
-        /* ignore best-effort cleanup */
-      });
-    }
+    await discardProofUpload(user.id, ticket.key);
     return {
       ok: false,
-      error: !aiPrecheck.isStudentIdCard
-        ? "That image does not look like a university student ID card. Upload a clear photo of your student ID."
-        : "The student ID photo looks too blurry to read. Take a clearer photo in good lighting and try again.",
+      fieldErrors: {
+        proofObjectKey: !aiPrecheck.isStudentIdCard
+          ? "That image does not look like a university student ID card. Upload a clear photo of your student ID."
+          : "The student ID photo looks too blurry to read. Take a clearer photo in good lighting and try again.",
+      },
     };
   }
 
   const submitted = await withTransaction(async (tx) => {
     const [current] = await tx.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).for("update");
-    if (!current || current.accountStatus !== "active" || current.verificationStatus === "verified") return false;
+    if (current?.accountStatus !== "active" || current.verificationStatus !== "unverified") return "changed";
+
+    const [upload] = await tx.select().from(verificationUploads)
+      .where(currentUpload(user.id, ticket.key)).for("update");
+    if (!upload) return "invalid";
+    try {
+      if (!(await hasPrivateProof(upload.objectKey))) return "invalid";
+    } catch {
+      return "unavailable";
+    }
     const [pending] = await tx.insert(studentVerifications).values({
       userId: user.id,
       universityId: resolvedUniversityId,
@@ -592,18 +631,27 @@ export async function submitStudentIdVerificationAction(
       method: "student_id_card",
       status: "pending",
       studentRegNoHash: regNoHash,
-      proofObjectKey: data.proofObjectKey,
+      proofObjectKey: upload.objectKey,
       aiPrecheck,
     }).onConflictDoNothing().returning({ id: studentVerifications.id });
-    if (!pending) return false;
+    if (!pending) return "changed";
+    // Claim and review row commit together; a rollback restores eligibility.
+    await tx.delete(verificationUploads).where(eq(verificationUploads.objectKey, upload.objectKey));
     await tx.update(userProfiles).set({
       verificationStatus: "pending",
       universityId: current.universityId ?? resolvedUniversityId,
       customUniversityName: current.universityId || current.customUniversityName ? current.customUniversityName : resolvedCustomName,
     }).where(eq(userProfiles.userId, user.id));
-    return true;
+    return "submitted";
   });
-  if (!submitted) return { ok: false, error: "Your account or verification status changed. Reload and check your verification status." };
+  if (submitted === "unavailable") return storageUnavailable;
+  if (submitted === "invalid") {
+    await discardProofUpload(user.id, ticket.key);
+    return invalidUpload;
+  }
+  if (submitted === "changed") {
+    return { ok: false, fieldErrors: { proofObjectKey: "Your account or verification status changed. Reload to check your status." } };
+  }
 
   revalidatePath("/settings/profile");
   if (profile.handle) revalidatePath(`/u/${profile.handle}`);
@@ -618,45 +666,62 @@ export async function submitStudentIdVerificationAction(
 export async function deleteAccountAction(): Promise<void> {
   const { user, reqHeaders } = await requireAuthedUser();
   const profile = await withTransaction(async (db) => {
-
     const [profile] = await db
-      .select({ handle: userProfiles.handle, role: userProfiles.role })
+      .select({ handle: userProfiles.handle, role: userProfiles.role, status: userProfiles.accountStatus })
       .from(userProfiles)
       .where(eq(userProfiles.userId, user.id))
       .for("update");
-    if (!profile || profile.role === "admin") return null;
+    if (!profile || profile.role === "admin" || profile.status === "deleted") return null;
 
-    // Delete any uploaded ID proofs from Cloudflare R2 private storage
+    // Keep the database transition atomic. Transfer known, owned proofs to
+    // the retryable deletion queue before unlinking them. R2 runs after commit.
+    await retireUserUploads(db, user.id);
     const verifications = await db
-      .select({
-        proofObjectKey: studentVerifications.proofObjectKey,
-      })
+      .select({ key: studentVerifications.proofObjectKey })
       .from(studentVerifications)
-      .where(eq(studentVerifications.userId, user.id));
-
-    const proofKeys = verifications
-      .map((v) => v.proofObjectKey)
-      .filter((key): key is string => Boolean(key));
-
-    if (proofKeys.length > 0) {
-      if (!isProofStorageConfigured()) throw new Error("Private proof storage is unavailable.");
-      await deletePrivateProofs(proofKeys);
+      .where(eq(studentVerifications.userId, user.id))
+      .for("update");
+    const proofKeys = verifications.flatMap(({ key }) => {
+      if (!key) return [];
+      if (isOwnedProofKey(user.id, key)) return [key];
+      console.warn("Unexpected legacy proof reference; manual review required.");
+      return [];
+    });
+    const now = new Date();
+    if (proofKeys.length) {
+      await db.insert(verificationUploads).values(proofKeys.map((objectKey) => ({
+        objectKey, userId: user.id, stage: "retired" as const, expiresAt: now,
+      }))).onConflictDoNothing();
+      await db.update(studentVerifications).set({ proofObjectKey: null }).where(and(
+        eq(studentVerifications.userId, user.id),
+        inArray(studentVerifications.proofObjectKey, proofKeys)
+      ));
     }
-
-    await db
-      .update(studentVerifications)
-      .set({ proofObjectKey: null })
+    await db.update(studentVerifications)
+      .set({ status: "expired", expiresAt: now })
+      .where(and(eq(studentVerifications.userId, user.id), eq(studentVerifications.status, "pending")));
+    await db.update(studentVerifications).set({ aiPrecheck: null })
       .where(eq(studentVerifications.userId, user.id));
+    await db.delete(verificationTable)
+      .where(eq(verificationTable.identifier, getUniEmailOtpIdentifier(user.id)));
 
-    // Soft-delete and scrub PII while keeping FK integrity for audit records
+    // Close, do not hard-delete: retain sign-in identity, prior verification
+    // decisions, chat and audit records. The deleted profile blocks auto-enrolment.
     await db
       .update(userProfiles)
       .set({
         accountStatus: "deleted",
-        deletedAt: new Date(),
+        deletedAt: now,
+        statusReason: null,
+        universityId: null,
+        customUniversityName: null,
+        intakeYear: null,
+        verificationStatus: "unverified",
+        verifiedAt: null,
+        avatarSeed: randomUUID(),
         handle: null,
         onboardingCompletedAt: null,
-        updatedAt: new Date(),
+        updatedAt: now,
         displayName: "Deleted student",
         avatarUrl: null,
         bio: null,
@@ -674,12 +739,13 @@ export async function deleteAccountAction(): Promise<void> {
     return profile;
   });
   if (!profile) redirect("/settings/profile");
+  await tryCleanupProofUploads(user.id);
   await getAuth().api.signOut({ headers: reqHeaders });
 
   if (profile?.handle) {
     revalidatePath(`/u/${profile.handle}`);
   }
-  redirect("/?deleted=1");
+  redirect("/?closed=1");
 }
 
 
@@ -941,16 +1007,22 @@ export async function requestUniEmailOtpAction(
     };
   }
 
-  await db
-    .delete(verificationTable)
-    .where(eq(verificationTable.identifier, identifier));
-
-  await db.insert(verificationTable).values({
-    id: randomUUID(),
-    identifier,
-    value: JSON.stringify(nextState),
-    expiresAt,
+  // An email may have been in flight when the account was closed. Serialize
+  // with closure so no OTP containing personal details is re-created afterward.
+  const saved = await withTransaction(async (tx) => {
+    const [current] = await tx.select({ status: userProfiles.accountStatus }).from(userProfiles)
+      .where(eq(userProfiles.userId, user.id)).for("update");
+    if (current?.status !== "active") return false;
+    await tx.delete(verificationTable).where(eq(verificationTable.identifier, identifier));
+    await tx.insert(verificationTable).values({
+      id: randomUUID(),
+      identifier,
+      value: JSON.stringify(nextState),
+      expiresAt,
+    });
+    return true;
   });
+  if (!saved) return { ok: false, step: "form", error: "Account is no longer eligible for verification." };
 
   const maskedEmail = maskEmailAddress(uniEmail);
   const devHint =

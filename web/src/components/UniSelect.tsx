@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { placeholders } from "@/lib/placeholders";
 
 export type SelectOption = {
   value: string;
@@ -29,7 +30,7 @@ export default function UniSelect({
   onChange,
   options,
   placeholder = "Select an option",
-  searchPlaceholder = "Search by name or code (e.g. UOM, NIBM, SLIIT)…",
+  searchPlaceholder = placeholders.universitySearch,
   searchable = false,
   required = false,
   invalid = false,
@@ -41,7 +42,7 @@ export default function UniSelect({
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeValue, setActiveValue] = useState<string | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -74,83 +75,122 @@ export default function UniSelect({
     };
   }, [options, query]);
 
+  // Retain the selected campus on open. Only a new search resets to the first match.
+  const preferred = activeValue ?? (query.trim() ? null : value);
+  const activeIndex = open && filtered.all.length
+    ? Math.max(0, filtered.all.findIndex((opt) => opt.value === preferred))
+    : -1;
+  const optionId = (opt: SelectOption) => `${listboxId}-option-${encodeURIComponent(opt.value)}`;
+  const activeId = activeIndex >= 0 ? optionId(filtered.all[activeIndex]) : undefined;
+  const other = filtered.pinned.find((opt) => opt.value === "__other__");
+
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+    setActiveValue(null);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
-
     const handleOutside = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      if (!rootRef.current?.contains(event.target as Node)) closeMenu();
     };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
     document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [open, closeMenu]);
 
   useEffect(() => {
-    if (open) {
-      const idx = filtered.all.findIndex((o) => o.value === value);
-      setActiveIndex(idx >= 0 ? idx : filtered.all.length > 0 ? 0 : -1);
-      if (searchable) {
-        requestAnimationFrame(() => searchRef.current?.focus());
-      }
-    } else {
-      setQuery("");
-      setActiveIndex(-1);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    setActiveIndex(filtered.all.length > 0 ? 0 : -1);
-  }, [query, open, filtered.all.length]);
-
-  useEffect(() => {
-    if (open && activeIndex >= 0) {
+    if (activeIndex >= 0) {
       optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
     }
-  }, [activeIndex, open]);
+  }, [activeIndex, activeId]);
 
   const selectValue = (nextValue: string) => {
     onChange(nextValue);
-    setOpen(false);
+    closeMenu();
     triggerRef.current?.focus();
   };
 
   const handleKeyNavigation = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return;
     const count = filtered.all.length;
-    if (event.key === "ArrowDown") {
+    const { key } = event;
+    if (key === "ArrowDown" || key === "ArrowUp") {
       event.preventDefault();
+      event.stopPropagation();
       if (!open) {
+        if (!selectedOption && count && key === "ArrowUp") {
+          setActiveValue(filtered.all[count - 1].value);
+        }
         setOpen(true);
-        return;
+      } else if (count) {
+        const delta = key === "ArrowDown" ? 1 : -1;
+        setActiveValue(filtered.all[(activeIndex + delta + count) % count].value);
       }
-      if (count > 0) setActiveIndex((prev) => (prev + 1) % count);
-    } else if (event.key === "ArrowUp") {
+    } else if (open && (key === "Home" || key === "End") && !query) {
+      // With search text, leave Home/End to the native input caret.
       event.preventDefault();
-      if (!open) {
-        setOpen(true);
-        return;
-      }
-      if (count > 0) setActiveIndex((prev) => (prev - 1 + count) % count);
-    } else if (event.key === "Enter" && open && activeIndex >= 0) {
+      event.stopPropagation();
+      if (count) setActiveValue(filtered.all[key === "Home" ? 0 : count - 1].value);
+    } else if (open && (key === "Enter" || (key === " " && !searchable))) {
       event.preventDefault();
+      event.stopPropagation();
       const target = filtered.all[activeIndex];
       if (target) selectValue(target.value);
-    } else if (event.key === "Tab" && open) {
-      setOpen(false);
+    } else if (open && key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMenu();
+      triggerRef.current?.focus();
+    } else if (open && key === "Tab") {
+      // Continue native tab order from the trigger, not from a removed input.
+      triggerRef.current?.focus();
+      closeMenu();
     }
+  };
+
+  const renderOption = (opt: SelectOption, idx: number) => {
+    const isSelected = opt.value === value;
+    return (
+      <button
+        key={opt.value}
+        id={optionId(opt)}
+        ref={(el) => { optionRefs.current[idx] = el; }}
+        type="button"
+        role="option"
+        tabIndex={-1}
+        aria-selected={isSelected}
+        data-selected={isSelected ? "true" : "false"}
+        data-active={idx === activeIndex ? "true" : "false"}
+        className={opt.pinned ? "uniselect__option uniselect__option--pinned" : "uniselect__option"}
+        onMouseDown={(event) => event.preventDefault()}
+        onMouseMove={() => setActiveValue(opt.value)}
+        onClick={() => selectValue(opt.value)}
+      >
+        <span className="uniselect__option-main">
+          <span className="uniselect__option-label">{opt.label}</span>
+          {opt.badge && <span className="uniselect__badge">{opt.badge}</span>}
+        </span>
+        {isSelected && (
+          <svg
+            className="uniselect__check"
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3.2 8.4L6.5 11.6L12.8 4.8"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </button>
+    );
   };
 
   return (
@@ -160,6 +200,11 @@ export default function UniSelect({
       data-open={open ? "true" : "false"}
       data-invalid={invalid ? "true" : "false"}
       onKeyDown={handleKeyNavigation}
+      onBlur={(event) => {
+        if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          closeMenu();
+        }
+      }}
     >
       <input
         type="text"
@@ -176,14 +221,16 @@ export default function UniSelect({
         ref={triggerRef}
         id={triggerId}
         type="button"
-        role="combobox"
+        role={searchable && open ? undefined : "combobox"}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-controls={listboxId}
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={searchable ? undefined : activeId}
+        aria-required={required && !(searchable && open) || undefined}
         aria-invalid={invalid || undefined}
         className="uniselect__trigger"
         data-empty={!selectedOption ? "true" : "false"}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => open ? closeMenu() : setOpen(true)}
       >
         <span className="uniselect__value">
           {selectedOption ? (
@@ -247,16 +294,30 @@ export default function UniSelect({
                 className="uniselect__search"
                 placeholder={searchPlaceholder}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Filter options"
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveValue(null);
+                }}
+                autoFocus
+                role="combobox"
+                aria-label={searchPlaceholder}
+                aria-expanded="true"
+                aria-controls={listboxId}
+                aria-autocomplete="list"
+                aria-activedescendant={activeId}
+                aria-required={required || undefined}
+                aria-invalid={invalid || undefined}
               />
               {query && (
                 <button
                   type="button"
                   className="uniselect__search-clear"
                   aria-label="Clear search"
+                  tabIndex={-1}
+                  onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
                     setQuery("");
+                    setActiveValue(null);
                     searchRef.current?.focus();
                   }}
                 >
@@ -266,112 +327,22 @@ export default function UniSelect({
             </div>
           )}
 
+          {filtered.regular.length === 0 && searchable && query.trim() && (
+            <div className="uniselect__empty" role="status">
+              No listed university matches “{query.trim()}”.
+              {other && ` Pick “${other.label}” below.`}
+            </div>
+          )}
           <div
             id={listboxId}
             role="listbox"
             className="uniselect__list"
             aria-labelledby={triggerId}
           >
-            {filtered.regular.length === 0 && searchable && query.trim() && (
-              <div className="uniselect__empty">
-                No listed university matches “{query.trim()}”. Pick “Other university / institute” below.
-              </div>
-            )}
-
-            {filtered.regular.map((opt, idx) => {
-              const isSelected = opt.value === value;
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={opt.value}
-                  ref={(el) => {
-                    optionRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  data-selected={isSelected ? "true" : "false"}
-                  data-active={isActive ? "true" : "false"}
-                  className="uniselect__option"
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => selectValue(opt.value)}
-                >
-                  <span className="uniselect__option-main">
-                    <span className="uniselect__option-label">{opt.label}</span>
-                    {opt.badge && (
-                      <span className="uniselect__badge">{opt.badge}</span>
-                    )}
-                  </span>
-                  {isSelected && (
-                    <svg
-                      className="uniselect__check"
-                      width="15"
-                      height="15"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M3.2 8.4L6.5 11.6L12.8 4.8"
-                        stroke="currentColor"
-                        strokeWidth="1.9"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-
+            {filtered.regular.map(renderOption)}
             {filtered.pinned.length > 0 && (
-              <div className="uniselect__pinned">
-                {filtered.pinned.map((opt, pinnedIdx) => {
-                  const idx = filtered.regular.length + pinnedIdx;
-                  const isSelected = opt.value === value;
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={opt.value}
-                      ref={(el) => {
-                        optionRefs.current[idx] = el;
-                      }}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      data-selected={isSelected ? "true" : "false"}
-                      data-active={isActive ? "true" : "false"}
-                      className="uniselect__option uniselect__option--pinned"
-                      onMouseEnter={() => setActiveIndex(idx)}
-                      onClick={() => selectValue(opt.value)}
-                    >
-                      <span className="uniselect__option-main">
-                        <span className="uniselect__option-label">{opt.label}</span>
-                        {opt.badge && (
-                          <span className="uniselect__badge">{opt.badge}</span>
-                        )}
-                      </span>
-                      {isSelected && (
-                        <svg
-                          className="uniselect__check"
-                          width="15"
-                          height="15"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M3.2 8.4L6.5 11.6L12.8 4.8"
-                            stroke="currentColor"
-                            strokeWidth="1.9"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </button>
-                  );
-                })}
+              <div className="uniselect__pinned" role="presentation">
+                {filtered.pinned.map((opt, i) => renderOption(opt, filtered.regular.length + i))}
               </div>
             )}
           </div>

@@ -9,6 +9,7 @@ import {
   type University,
   type UserProfile,
 } from "@/db/schema";
+import { authStepPath } from "@/lib/auth/return-path";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
 import {
   ensureUserProfileAndAutoVerify,
@@ -46,9 +47,11 @@ export async function getOptionalAuthenticatedContext(): Promise<{
   return { user: session.user, profile };
 }
 
-export async function requireAuthenticatedContext(): Promise<AuthenticatedContext> {
+export async function requireAuthenticatedContext(
+  nextPath: string | null = null
+): Promise<AuthenticatedContext> {
   if (!isAuthConfigured()) {
-    redirect("/login?error=auth_unconfigured");
+    redirect(authStepPath("/login", nextPath, "auth_unconfigured"));
   }
 
   const reqHeaders = await headers();
@@ -57,7 +60,7 @@ export async function requireAuthenticatedContext(): Promise<AuthenticatedContex
   });
 
   if (!session?.user) {
-    redirect("/login");
+    redirect(authStepPath("/login", nextPath));
   }
 
   const { profile } = await ensureUserProfileAndAutoVerify(session.user);
@@ -66,7 +69,7 @@ export async function requireAuthenticatedContext(): Promise<AuthenticatedContex
     profile.accountStatus === "suspended" ||
     profile.accountStatus === "deleted"
   ) {
-    redirect("/login?error=account_unavailable");
+    redirect(authStepPath("/login", nextPath, "account_unavailable"));
   }
 
   const db = getDb();

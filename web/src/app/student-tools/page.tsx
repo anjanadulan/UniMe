@@ -362,7 +362,7 @@ export default async function StudentToolsOverviewPage() {
                 <Link href="/terms" style={{ color: "var(--action)", textDecoration: "underline" }}>
                   Terms of Use
                 </Link>{" "}
-                for how verification records and account deletion work.
+                for how verification records and account closure work.
               </span>
             </div>
             {isSignedIn && isVerified ? (

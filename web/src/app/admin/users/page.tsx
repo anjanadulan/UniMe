@@ -7,6 +7,7 @@ import { accountStatusEnum, universities, userRoleEnum, verificationBadgeEnum } 
 import { getUserFilters, listUsers, PAGE_SIZE } from "@/lib/admin/queries";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { editUserProfile, manageUser } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/users";
 
@@ -26,13 +27,13 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       </AdminHeading>
       <section className="admin-panel">
         <form className="admin-filters" action={path}>
-          <label>Search<input name="q" defaultValue={filters.q} maxLength={100} placeholder="Name, email, or handle" /></label>
+          <label>Search<input name="q" defaultValue={filters.q} maxLength={100} placeholder={placeholders.userSearch} /></label>
           <label>University<select name="universityId" defaultValue={filters.universityId}>
             <option value="">All universities</option><option value="custom">Other / Custom</option><option value="unset">Not set</option>
             {campuses.map((campus) => <option key={campus.id} value={campus.id}>{campus.name}</option>)}
           </select></label>
-          <label>Faculty<input name="faculty" defaultValue={filters.faculty} /></label>
-          <label>Degree<input name="degree" defaultValue={filters.degree} /></label>
+          <label>Faculty<input name="faculty" placeholder={placeholders.faculty} defaultValue={filters.faculty} /></label>
+          <label>Degree<input name="degree" placeholder={placeholders.degreeProgram} defaultValue={filters.degree} /></label>
           <label>Role<select name="role" defaultValue={filters.role ?? ""}><option value="">All roles</option>{userRoleEnum.enumValues.map(option)}</select></label>
           <label>Account status<select name="status" defaultValue={filters.status ?? ""}><option value="">All statuses</option>{accountStatusEnum.enumValues.map(option)}</select></label>
           <label>Verification<select name="verification" defaultValue={filters.verification ?? ""}><option value="">All statuses</option>{verificationBadgeEnum.enumValues.map(option)}</select></label>
@@ -61,14 +62,14 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       <section><h3>Profile details</h3>
                         <AdminForm action={editUserProfile} submit="Save profile">
                           {hidden}
-                          <label>Display name<input name="displayName" defaultValue={profile.displayName} required maxLength={60} /></label>
-                          <label>Handle<input name="handle" defaultValue={profile.handle ?? ""} maxLength={24} /></label>
+                          <label>Display name<input name="displayName" placeholder={placeholders.displayName} defaultValue={profile.displayName} required maxLength={60} /></label>
+                          <label>Handle<input name="handle" placeholder={placeholders.handle} defaultValue={profile.handle ?? ""} maxLength={24} /></label>
                           <label>University<select name="universityId" defaultValue={profile.universityId ?? ""}><option value="">Other or not set</option>{campuses.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></label>
-                          <label>Custom university<input name="customUniversityName" defaultValue={profile.customUniversityName ?? ""} maxLength={120} /></label>
-                          <label>Faculty<input name="faculty" defaultValue={profile.faculty ?? ""} maxLength={120} /></label>
-                          <label>Degree program<input name="degreeProgram" defaultValue={profile.degreeProgram ?? ""} maxLength={160} /></label>
-                          <label>Intake year<input name="intakeYear" type="number" min="2015" max="2040" defaultValue={profile.intakeYear ?? ""} /></label>
-                          <label>Bio<textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={280} /></label>
+                          <label>Custom university<input name="customUniversityName" placeholder={placeholders.universityName} defaultValue={profile.customUniversityName ?? ""} minLength={3} maxLength={120} /></label>
+                          <label>Faculty<input name="faculty" placeholder={placeholders.faculty} defaultValue={profile.faculty ?? ""} maxLength={80} /></label>
+                          <label>Degree program<input name="degreeProgram" placeholder={placeholders.degreeProgram} defaultValue={profile.degreeProgram ?? ""} required={Boolean(profile.onboardingCompletedAt)} minLength={2} maxLength={100} /></label>
+                          <label>Intake year<input name="intakeYear" placeholder={placeholders.intakeYear} type="number" min="2015" max="2040" defaultValue={profile.intakeYear ?? ""} /></label>
+                          <label>Bio<textarea name="bio" placeholder={placeholders.bio} defaultValue={profile.bio ?? ""} maxLength={280} /></label>
                           <label><input name="canOfferServices" type="checkbox" defaultChecked={profile.canOfferServices} /> Can offer services</label>
                         </AdminForm>
                       </section>
@@ -108,7 +109,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                         <p>Deletes the account, profile, chat messages, verification records, and private proofs. Accounts with moderation history must be kept.</p>
                         <AdminForm action={manageUser} submit="Permanently delete account" danger>
                           {hidden}<input type="hidden" name="operation" value="purge" />
-                          <label>Type {email} to confirm<input name="confirmation" required autoComplete="off" /></label>
+                          <label>Type {email} to confirm<input name="confirmation" placeholder={placeholders.confirmation} required autoComplete="off" /></label>
                           <label><input type="checkbox" name="testOrSpam" required /> This is a test or spam account.</label><Reason />
                         </AdminForm>
                       </AdminDialog>
@@ -126,4 +127,4 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 }
 
 function option(value: string) { return <option value={value} key={value}>{value}</option>; }
-function Reason() { return <label>Reason<textarea name="reason" required minLength={3} maxLength={240} /></label>; }
+function Reason() { return <label>Reason<textarea name="reason" placeholder={placeholders.reason} required minLength={3} maxLength={240} /></label>; }

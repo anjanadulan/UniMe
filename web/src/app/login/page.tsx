@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isAuthConfigured } from "@/lib/auth/auth";
+import { internalReturnPath } from "@/lib/auth/return-path";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = {
@@ -9,15 +10,12 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ next?: string; error?: string; mode?: string }>;
+  searchParams: Promise<{ next?: string | string[]; error?: string; mode?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const nextPath =
-    params.next && params.next.startsWith("/") && !params.next.startsWith("//")
-      ? params.next
-      : "/settings/profile";
+  const nextPath = internalReturnPath(params.next);
   const initialMode =
     params.mode === "signup"
       ? "signup"

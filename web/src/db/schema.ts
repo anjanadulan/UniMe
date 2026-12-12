@@ -205,6 +205,27 @@ export const userProfiles = pgTable(
   ]
 );
 
+// Outstanding private objects only. No cascading FK: an account purge must
+// not discard a cleanup ticket before its object has actually been removed.
+export const verificationUploads = pgTable(
+  "verification_uploads",
+  {
+    objectKey: text("object_key").primaryKey(),
+    userId: text("user_id").notNull(),
+    stage: text("stage", { enum: ["uploading", "ready", "retired"] }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '1 hour'`),
+  },
+  (table) => [
+    check("chk_upload_stage", sql`${table.stage} in ('uploading', 'ready', 'retired')`),
+    uniqueIndex("idx_verification_uploads_current")
+      .on(table.userId)
+      .where(sql`${table.stage} <> 'retired'`),
+    index("idx_verification_uploads_expiry").on(table.expiresAt),
+  ]
+);
+
 export const studentVerifications = pgTable(
   "student_verifications",
   {
@@ -247,6 +268,9 @@ export const studentVerifications = pgTable(
       .on(table.createdAt)
       .where(sql`${table.status} = 'pending'`),
     index("idx_verifications_user_id").on(table.userId, table.createdAt),
+    index("idx_verifications_proof_key")
+      .on(table.proofObjectKey)
+      .where(sql`${table.proofObjectKey} IS NOT NULL`),
     check(
       "chk_verifications_campus_present",
       sql`${table.universityId} IS NOT NULL OR ${table.customUniversityName} IS NOT NULL`

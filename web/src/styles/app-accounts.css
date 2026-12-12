@@ -3088,6 +3088,15 @@ html[data-otp-modal="open"] body > :not(.verify-otp-modal__root):not(#lg-filter-
   background: color-mix(in oklab, var(--bg) 62%, transparent);
 }
 
+.onboard-pane:has(.onboard-picker-card .uniselect[data-open="true"]) {
+  margin-top: 8px;
+  margin-bottom: auto;
+}
+
+.onboard-picker-card .uniselect__list {
+  max-height: min(210px, 32dvh);
+}
+
 .onboard-picker-card__head {
   display: flex;
   align-items: center;
@@ -3337,4 +3346,106 @@ html[data-otp-modal="open"] body > :not(.verify-otp-modal__root):not(#lg-filter-
   justify-content: center;
   font-weight: 600;
   margin-top: 4px;
+}
+
+/* Profile Settings & Public Profile Framed LiquidLens Glass Cards */
+.profile-glass-page .site-header {
+  position: relative;
+  z-index: 90;
+}
+
+.profile-glass-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 808px;
+  margin-inline: auto;
+  padding: 14px;
+  gap: 14px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px -20px rgba(11, 31, 26, 0.2);
+}
+
+[data-theme="dark"] .profile-glass-frame {
+  background: rgba(8, 22, 18, 0.18);
+  border-color: rgba(110, 231, 183, 0.24);
+  box-shadow: 0 28px 68px -18px rgba(0, 0, 0, 0.58);
+}
+
+.profile-glass-frame--single {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-glass-card.lg-glass {
+  --lg-radius: 20px;
+  border-radius: 20px;
+  max-width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  background: rgba(248, 252, 250, 0.38);
+}
+
+[data-theme="dark"] .profile-glass-card.lg-glass {
+  border-color: rgba(110, 231, 183, 0.22);
+  background: rgba(10, 28, 23, 0.42);
+}
+
+.profile-glass-card.account-card--danger.lg-glass {
+  background: rgba(254, 242, 242, 0.46);
+  border-color: rgba(220, 38, 38, 0.42);
+}
+
+[data-theme="dark"] .profile-glass-card.account-card--danger.lg-glass {
+  background: rgba(69, 10, 10, 0.44);
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+.profile-glass-card .account-field input:not([type="checkbox"]),
+.profile-glass-card .account-field select,
+.profile-glass-card .account-field textarea,
+.profile-glass-card .account-input-prefix,
+.profile-glass-card .uniselect__trigger,
+.profile-glass-card .public-card__meta,
+.profile-glass-card .skill-chip,
+.profile-glass-card .verify-switch {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: color-mix(in oklab, var(--ink) 14%, var(--line));
+}
+
+[data-theme="dark"] .profile-glass-card .account-field input:not([type="checkbox"]),
+[data-theme="dark"] .profile-glass-card .account-field select,
+[data-theme="dark"] .profile-glass-card .account-field textarea,
+[data-theme="dark"] .profile-glass-card .account-input-prefix,
+[data-theme="dark"] .profile-glass-card .uniselect__trigger,
+[data-theme="dark"] .profile-glass-card .public-card__meta,
+[data-theme="dark"] .profile-glass-card .skill-chip,
+[data-theme="dark"] .profile-glass-card .verify-switch {
+  background: rgba(6, 18, 15, 0.54);
+  border-color: rgba(237, 246, 242, 0.16);
+}
+
+.profile-glass-card .account-input-prefix > input,
+[data-theme="dark"] .profile-glass-card .account-input-prefix > input {
+  background: transparent;
+}
+
+.account-card:has(.uniselect[data-open="true"]),
+.account-card:has(.suggest-input__list) {
+  position: relative;
+  z-index: 80;
+}
+
+@media (max-width: 640px) {
+  .profile-glass-frame {
+    padding: 10px;
+    gap: 10px;
+    border-radius: 22px;
+  }
+
+  .profile-glass-card.lg-glass {
+    --lg-radius: 16px;
+    border-radius: 16px;
+  }
 }

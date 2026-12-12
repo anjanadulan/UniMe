@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AccountShell from "@/components/AccountShell";
 import { getDb } from "@/db";
+import { authStepPath } from "@/lib/auth/return-path";
 import { requireAuthenticatedContext } from "@/lib/auth/session";
 import { canAccessCampusChat } from "@/lib/chat/access";
 import { listActiveRooms, listRoomMessages } from "@/lib/chat/queries";
@@ -20,19 +21,23 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type GroupChatPageProps = {
-  searchParams: Promise<{ room?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function GroupChatPage({
   searchParams,
 }: GroupChatPageProps) {
-  const [{ user, profile }, params] = await Promise.all([
-    requireAuthenticatedContext(),
-    searchParams,
-  ]);
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (Array.isArray(value)) value.forEach((v) => query.append(name, v));
+    else if (value !== undefined) query.set(name, value);
+  }
+  const nextPath = query.size ? `/chat?${query}` : "/chat";
+  const { user, profile } = await requireAuthenticatedContext(nextPath);
 
   if (!profile.onboardingCompletedAt || !isRequiredProfileComplete(profile)) {
-    redirect("/onboarding");
+    redirect(authStepPath("/onboarding", nextPath));
   }
 
   if (!canAccessCampusChat(profile)) {
@@ -85,12 +90,14 @@ export default async function GroupChatPage({
     redirect("/settings/profile");
   }
 
-  const requestedSlug = params.room?.trim().toLowerCase();
+  const requestedSlug = query.get("room")?.trim().toLowerCase();
   const activeRoom =
     rooms.find((r) => r.slug === requestedSlug) ??
     rooms.find((r) => r.slug === DEFAULT_CHAT_ROOM_SLUG) ??
     rooms[0];
 
+  // Include deletions concurrent with this first snapshot in the next poll.
+  const initialServerTime = new Date().toISOString();
   const initial = await listRoomMessages(db, {
     roomId: activeRoom.id,
     limit: 50,
@@ -98,6 +105,7 @@ export default async function GroupChatPage({
 
   return (
     <GroupChatClient
+      key={activeRoom.id}
       initialRooms={rooms}
       initialRoomSlug={activeRoom.slug}
       currentUser={{
@@ -113,7 +121,7 @@ export default async function GroupChatPage({
       initialHasMoreOlder={initial.hasMoreOlder}
       initialNextBeforeCursor={initial.nextBeforeCursor}
       initialLatestCursor={initial.latestCursor}
-      initialServerTime={new Date().toISOString()}
+      initialServerTime={initialServerTime}
     />
   );
 }

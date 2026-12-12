@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNotNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNotNull, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "@/db";
 import {
@@ -259,17 +259,19 @@ export async function listRoomMessages(
 }> {
   const limit = Math.min(Math.max(params.limit ?? 50, 1), 100);
 
-  // Incremental poll mode: messages strictly newer than `after` cursor
-  if (params.after) {
-    const afterCond = or(
-      gt(chatMessages.createdAt, params.after.createdAt),
-      and(
-        eq(chatMessages.createdAt, params.after.createdAt),
-        gt(chatMessages.id, params.after.id)
-      )
-    );
-
-    const deletedCutoff = params.deletedAfter ?? params.after.createdAt;
+  // Empty rooms have a snapshot time but no message cursor yet. Start at
+  // their oldest row so even a full first page cannot skip intervening sends.
+  const deletedCutoff = params.deletedAfter ?? params.after?.createdAt;
+  if (!params.before && deletedCutoff) {
+    const afterCond = params.after
+      ? or(
+          gt(chatMessages.createdAt, params.after.createdAt),
+          and(
+            eq(chatMessages.createdAt, params.after.createdAt),
+            gt(chatMessages.id, params.after.id)
+          )
+        )
+      : undefined;
 
     const [rows, deletedRows] = await Promise.all([
       buildHydratedSelect(db)
@@ -283,10 +285,11 @@ export async function listRoomMessages(
           and(
             eq(chatMessages.roomId, params.roomId),
             isNotNull(chatMessages.deletedAt),
-            gt(chatMessages.deletedAt, deletedCutoff)
+            // Inclusive for deletes in the snapshot's own millisecond.
+            // Return every ID before acknowledging the new time watermark.
+            gte(chatMessages.deletedAt, deletedCutoff)
           )
-        )
-        .limit(100),
+        ),
     ]);
 
     const messages = rows.map(mapHydratedRow);

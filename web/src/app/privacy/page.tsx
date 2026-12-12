@@ -8,7 +8,7 @@ import "@/styles/marketplace.css";
 
 const PAGE_TITLE = "Privacy Policy | UniMe";
 const PAGE_DESCRIPTION =
-  "How UniMe handles Google sign-in, Sri Lankan university email verification, private Student ID uploads, UniMe AI prompts, and account deletion.";
+  "How UniMe handles Google sign-in, Sri Lankan university email verification, private Student ID uploads, UniMe AI prompts, and account closure.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -47,7 +47,7 @@ export default async function PrivacyPolicyPage() {
         name: "UniMe Privacy Policy",
         description: PAGE_DESCRIPTION,
         url: pageUrl,
-        dateModified: "2026-12-08",
+        dateModified: "2026-12-12",
         isPartOf: { "@id": `${SITE_URL}/#website` },
       },
       {
@@ -86,7 +86,7 @@ export default async function PrivacyPolicyPage() {
         </nav>
 
         <section className="mkt-hero">
-          <p className="mkt-eyebrow">Trust &amp; Legal · Last updated 8 December 2026</p>
+          <p className="mkt-eyebrow">Trust &amp; Legal · Last updated 12 December 2026</p>
           <h1 className="mkt-hero__title">UniMe Privacy Policy</h1>
           <p className="mkt-hero__lead">
             Plain-language summary of what data UniMe collects when Sri Lankan students browse the
@@ -133,8 +133,10 @@ export default async function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Student ID uploads:</strong> If you upload a Student ID image for manual
-              verification, the file is stored in a private, non-public Cloudflare R2 bucket and is
-              accessible only to authorized UniMe reviewers via authenticated admin routes.
+              verification, UniMe stores it privately in Cloudflare R2. Only your latest upload
+              can be submitted. Unsubmitted uploads expire after one hour. UniMe queues expired
+              and replaced photos for deletion. Submitted photos are available to authorized
+              reviewers until review, when UniMe removes the photo.
             </li>
             <li>
               <strong>Duplicate-account protection:</strong> Student registration numbers are stored
@@ -142,9 +144,10 @@ export default async function PrivacyPolicyPage() {
               impersonation accounts.
             </li>
             <li>
-              <strong>AI-assisted pre-check:</strong> Uploaded ID images may undergo automated
-              document-legibility pre-checks before human admin review, and are never sold or shared
-              with advertisers.
+              <strong>AI-assisted pre-check:</strong> When enabled, UniMe sends the submitted
+              photo, name, university and registration number to Google Gemini to check legibility
+              and compare your details before human review. Photos that fail this check are
+              queued for deletion. UniMe does not sell ID photos or share them with advertisers.
             </li>
           </ul>
 
@@ -156,24 +159,25 @@ export default async function PrivacyPolicyPage() {
             members in those rooms and may be moderated for safety.
           </p>
 
-          <h2 className="mkt-section-title">5. Data deletion &amp; control</h2>
+          <h2 className="mkt-section-title">5. Account closure &amp; data control</h2>
           <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.65, color: "var(--muted)" }}>
-            Signed-in members can update their profile or permanently delete their UniMe account,
-            profile record, and verification proof anytime from{" "}
+            Students can edit their profile or close their account in{" "}
             <Link
               href="/settings/profile"
               style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
             >
               Profile Settings
             </Link>
-            . For privacy requests or takedowns, reach us through the{" "}
-            <Link
-              href="/contact"
-              style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
-            >
-              Contact page
-            </Link>
-            .
+            . Closing your account signs you out on all devices and disables access. UniMe
+            removes your public profile, clears its contact and academic details, cancels pending
+            reviews and queues ID photos for deletion. Signing in again does not restore your profile.
+          </p>
+          <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.65, color: "var(--muted)" }}>
+            Closure is not full erasure. UniMe keeps the closed profile record, sign-in and linked
+            account data (including your email), verification history (including any university
+            email and hashed registration number), usage and moderation records. Past Campus Chat
+            messages may remain visible. Closing the account does not clear local AI history from
+            your browser. Do not post personal details or ID photos in a public support channel.
           </p>
 
           <div

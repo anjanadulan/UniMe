@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { universities, userProfiles, type University } from "@/db/schema";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { manageUniversity } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/universities";
 
@@ -86,10 +87,10 @@ function CampusForm({ university, customName }: { university?: University; custo
       <input type="hidden" name="operation" value={university ? "edit" : "create"} />
       {university && <input type="hidden" name="id" value={university.id} />}
       {customName && <input type="hidden" name="customName" value={customName} />}
-      <label>Name<input name="name" maxLength={120} required defaultValue={university?.name ?? customName} /></label>
-      <label>Short name<input name="shortName" maxLength={40} required defaultValue={university?.shortName ?? customName?.slice(0, 40)} /></label>
-      <label>Slug<input name="slug" maxLength={72} required defaultValue={university?.slug ?? customName?.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 72).replace(/^-|-$/g, "")} /></label>
-      <label>Allowed email domains<textarea name="domains" placeholder="campus.ac.lk, students.campus.ac.lk" defaultValue={university?.allowedEmailDomains.join(", ")} /></label>
+      <label>Name<input name="name" placeholder={placeholders.universityName} maxLength={120} required defaultValue={university?.name ?? customName} /></label>
+      <label>Short name<input name="shortName" placeholder={placeholders.universityShortName} maxLength={40} required defaultValue={university?.shortName ?? customName?.slice(0, 40)} /></label>
+      <label>Slug<input name="slug" placeholder={placeholders.universitySlug} maxLength={72} required defaultValue={university?.slug ?? customName?.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 72).replace(/^-|-$/g, "")} /></label>
+      <label>Allowed email domains<textarea name="domains" placeholder={placeholders.domains} defaultValue={university?.allowedEmailDomains.join(", ")} /></label>
       <label><input name="active" type="checkbox" defaultChecked={university?.isActive ?? true} /> Active in onboarding</label>
     </AdminForm>
   );

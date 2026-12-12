@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AccountShell from "@/components/AccountShell";
+import LiquidLensSync from "@/components/LiquidLensSync";
 import NavbarAccountLink from "@/components/NavbarAccountLink";
 import StudentAvatar from "@/components/StudentAvatar";
 import { getDb, isDatabaseConfigured } from "@/db";
@@ -117,8 +118,20 @@ export default async function PublicProfilePage({
   }
 
   return (
-    <AccountShell rightSlot={<NavbarAccountLink />}>
-      <article className="account-card public-card">
+    <AccountShell
+      rightSlot={<NavbarAccountLink />}
+      pageClassName="auth-doodle-page profile-glass-page"
+    >
+      <LiquidLensSync />
+      <div className="profile-glass-frame profile-glass-frame--single">
+        <article
+          className="account-card public-card profile-glass-card lg-glass"
+          data-glass=""
+          data-lg-refraction="28"
+          data-lg-bezel="26"
+          data-lg-blur="6"
+          data-lg-saturation="1.9"
+        >
         <div className="public-card__header">
           <StudentAvatar
             avatarUrl={profile.avatarUrl}
@@ -188,7 +201,8 @@ export default async function PublicProfilePage({
             Open to offering peer IT support &amp; tutoring once campus listings go live.
           </div>
         )}
-      </article>
+        </article>
+      </div>
     </AccountShell>
   );
 }

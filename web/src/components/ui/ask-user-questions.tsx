@@ -442,16 +442,12 @@ const AskUserQuestions = forwardRef<HTMLDivElement, AskUserQuestionsProps>(
     const handleSingleSelect = useCallback(
       (optId: string) => {
         if (!question) return;
-        // Read through answersRef — the same source writeAnswers mutates — so
-        // a write earlier in the same tick is never missed the way a stale
-        // render-scope `answers` capture could be.
-        const text = answersRef.current[qId]?.otherText;
         const snapshot = writeAnswers((prev) => ({
           ...prev,
           [qId]: {
             questionId: qId,
             selectedIds: [optId],
-            otherText: text || undefined,
+            otherText: undefined,
             skipped: false,
           },
         }));
@@ -511,13 +507,16 @@ const AskUserQuestions = forwardRef<HTMLDivElement, AskUserQuestionsProps>(
           ...prev,
           [qId]: {
             questionId: qId,
-            selectedIds: prev[qId]?.selectedIds ?? [],
+            selectedIds:
+              !isMulti && text.length > 0
+                ? []
+                : (prev[qId]?.selectedIds ?? []),
             otherText: text,
             skipped: false,
           },
         }));
       },
-      [question, qId, writeAnswers]
+      [question, qId, isMulti, writeAnswers]
     );
 
     const handleOtherSubmit = useCallback(() => {
@@ -540,13 +539,13 @@ const AskUserQuestions = forwardRef<HTMLDivElement, AskUserQuestionsProps>(
         ...prev,
         [qId]: {
           questionId: qId,
-          selectedIds: prev[qId]?.selectedIds ?? [],
+          selectedIds: isMulti ? (prev[qId]?.selectedIds ?? []) : [],
           otherText: text,
           skipped: false,
         },
       }));
       goNext(snapshot);
-    }, [question, qId, writeAnswers, goNext]);
+    }, [question, qId, isMulti, writeAnswers, goNext]);
 
     const handleSkip = useCallback(() => {
       if (!question) return;

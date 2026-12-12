@@ -1,3 +1,4 @@
+import { authStepPath } from "@/lib/auth/return-path";
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -26,9 +27,10 @@ export function proxy(request: NextRequest) {
   );
 
   if (isProtected && !sessionCookie) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
+    const returnTo = pathname === "/onboarding"
+      ? request.nextUrl.searchParams.get("next")
+      : pathname + request.nextUrl.search;
+    const loginUrl = new URL(authStepPath("/login", returnTo), request.url);
     return NextResponse.redirect(loginUrl);
   }
 

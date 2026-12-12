@@ -7,6 +7,7 @@ import {
   marketplaceCategories,
 } from "@/db/schema";
 import { PRODUCT_COMPATIBILITY_NOTES } from "./guides";
+import { summarizeOffers } from "./offers";
 
 export type OfferVerificationState = "verified" | "stale" | "unverified";
 
@@ -40,7 +41,7 @@ export type MarketplaceOfferDTO = {
   vendorWebsite: string;
   productUrl: string;
   priceLkr: number;
-  inStock: boolean;
+  inStock: boolean | null;
   fetchStatus: string;
   lastCheckedAt: string;
   isExactListing: boolean;
@@ -60,18 +61,7 @@ export type MarketplaceProductDTO = {
   categorySlug: string;
   categoryName: string;
   categoryShortName: string;
-  lowestPriceLkr: number | null;
-  highestPriceLkr: number | null;
-  savingsLkr: number;
-  inStockCount: number;
-  verifiedOfferCount: number;
-  verifiedInStockCount: number;
-  verifiedLowestPriceLkr: number | null;
-  verifiedHighestPriceLkr: number | null;
-  verifiedSavingsLkr: number;
-  hasVerifiedOffers: boolean;
-  offers: MarketplaceOfferDTO[];
-};
+} & ReturnType<typeof summarizeOffers>;
 
 const STALE_OFFER_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -242,7 +232,8 @@ export async function getMarketplaceCatalog(): Promise<{
       vendorWebsite: vendor.websiteUrl,
       productUrl: offer.productUrl,
       priceLkr: offer.priceLkr,
-      inStock: offer.inStock,
+      // A failed sync preserves the last price but cannot assert current stock.
+      inStock: offer.fetchStatus === "error" ? null : offer.inStock,
       fetchStatus: offer.fetchStatus,
       lastCheckedAt: offer.lastCheckedAt.toISOString(),
       isExactListing,
@@ -269,32 +260,9 @@ export async function getMarketplaceCatalog(): Promise<{
       if (stateRank[a.verificationState] !== stateRank[b.verificationState]) {
         return stateRank[a.verificationState] - stateRank[b.verificationState];
       }
-      if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
+      if (Boolean(a.inStock) !== Boolean(b.inStock)) return a.inStock ? -1 : 1;
       return a.priceLkr - b.priceLkr;
     });
-
-    const verifiedOffers = offers.filter((o) => o.verificationState === "verified");
-    const verifiedInStock = verifiedOffers.filter((o) => o.inStock);
-    const verifiedPool = verifiedInStock.length > 0 ? verifiedInStock : verifiedOffers;
-    const verifiedPrices = verifiedPool.map((o) => o.priceLkr);
-    const verifiedLowestPriceLkr =
-      verifiedPrices.length > 0 ? Math.min(...verifiedPrices) : null;
-    const verifiedHighestPriceLkr =
-      verifiedPrices.length > 0 ? Math.max(...verifiedPrices) : null;
-    const verifiedSavingsLkr =
-      verifiedLowestPriceLkr !== null && verifiedHighestPriceLkr !== null
-        ? verifiedHighestPriceLkr - verifiedLowestPriceLkr
-        : 0;
-
-    const inStockOffers = offers.filter((o) => o.inStock);
-    const fallbackPool = inStockOffers.length > 0 ? inStockOffers : offers;
-    const fallbackPrices = fallbackPool.map((o) => o.priceLkr);
-    const lowestPriceLkr =
-      verifiedLowestPriceLkr ??
-      (fallbackPrices.length > 0 ? Math.min(...fallbackPrices) : null);
-    const highestPriceLkr =
-      verifiedHighestPriceLkr ??
-      (fallbackPrices.length > 0 ? Math.max(...fallbackPrices) : null);
 
     products.push({
       id: prod.id,
@@ -309,23 +277,7 @@ export async function getMarketplaceCatalog(): Promise<{
       categorySlug: cat.slug,
       categoryName: cat.name,
       categoryShortName: cat.shortName,
-      lowestPriceLkr,
-      highestPriceLkr,
-      savingsLkr:
-        verifiedOffers.length > 0
-          ? verifiedSavingsLkr
-          : lowestPriceLkr !== null && highestPriceLkr !== null
-            ? highestPriceLkr - lowestPriceLkr
-            : 0,
-      inStockCount:
-        verifiedOffers.length > 0 ? verifiedInStock.length : inStockOffers.length,
-      verifiedOfferCount: verifiedOffers.length,
-      verifiedInStockCount: verifiedInStock.length,
-      verifiedLowestPriceLkr,
-      verifiedHighestPriceLkr,
-      verifiedSavingsLkr,
-      hasVerifiedOffers: verifiedOffers.length > 0,
-      offers,
+      ...summarizeOffers(offers),
     });
   }
 

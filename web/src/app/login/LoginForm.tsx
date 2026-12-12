@@ -5,12 +5,13 @@ import { useState, type FormEvent } from "react";
 import { Check, Eye, EyeOff, X } from "lucide-react";
 import AuthSplitShell from "@/components/AuthSplitShell";
 import { authClient } from "@/lib/auth/client";
+import { placeholders } from "@/lib/placeholders";
 
 type EmailMode = "signin" | "signup";
 
 type LoginFormProps = {
   configured: boolean;
-  nextPath: string;
+  nextPath: string | null;
   initialError?: string;
   initialEmailMode?: EmailMode | null;
 };
@@ -59,7 +60,7 @@ export default function LoginForm({
 
   const buildPostLoginUrl = () => {
     const postLoginUrl = new URL("/auth/post-login", window.location.origin);
-    if (nextPath && nextPath !== "/settings/profile") {
+    if (nextPath) {
       postLoginUrl.searchParams.set("next", nextPath);
     }
     return postLoginUrl.toString();
@@ -258,7 +259,7 @@ export default function LoginForm({
                   minLength={2}
                   maxLength={60}
                   autoComplete="name"
-                  placeholder="Anjana Dulan"
+                  placeholder={placeholders.fullName}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
@@ -291,7 +292,7 @@ export default function LoginForm({
                 required
                 maxLength={160}
                 autoComplete="email"
-                placeholder="you@university.lk or personal email"
+                placeholder={placeholders.email}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
@@ -330,7 +331,7 @@ export default function LoginForm({
                 autoComplete={
                   mode === "signup" ? "new-password" : "current-password"
                 }
-                placeholder="••••••••"
+                placeholder={mode === "signup" ? placeholders.newPassword : placeholders.password}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onBlur={() =>

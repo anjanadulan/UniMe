@@ -1,6 +1,6 @@
 "use client";
 
-import { useChat } from "@ai-sdk/react";
+import { Chat, useChat } from "@ai-sdk/react";
 import {
   DefaultChatTransport,
   isReasoningUIPart,
@@ -25,6 +25,7 @@ import {
   type LocalAiThread,
 } from "@/lib/ai/local-store";
 import { containsBlockedWords, normalizeChatInput } from "@/lib/chat/moderation";
+import { placeholders } from "@/lib/placeholders";
 
 type AiChatClientProps = {
   currentUser: {
@@ -95,13 +96,17 @@ function extractReadableError(err: Error | undefined): string | null {
   return err.message;
 }
 
-export default function AiChatClient({
+export default function AiChatClient(props: AiChatClientProps) {
+  // Never reuse a previous account's chats, draft, or pending hydration.
+  return <AiChatSession key={props.currentUser.userId} {...props} />;
+}
+
+function AiChatSession({
   currentUser,
   aiConfigured,
   dailyLimit,
 }: AiChatClientProps) {
   const [threads, setThreads] = useState<LocalAiThread[]>([]);
-  const [activeThreadId, setActiveThreadId] = useState<string>(() => createId());
   const [hydrated, setHydrated] = useState(false);
 
   const [draft, setDraft] = useState("");
@@ -123,15 +128,11 @@ export default function AiChatClient({
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const nearBottomRef = useRef(true);
   const modeRef = useRef<"smart" | "fast">("smart");
-  const activeThreadIdRef = useRef<string>(activeThreadId);
+  const chatsRef = useRef(new Map<string, Chat<UIMessage>>());
 
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
-
-  useEffect(() => {
-    activeThreadIdRef.current = activeThreadId;
-  }, [activeThreadId]);
 
   const canPost = currentUser.accountStatus === "active" && aiConfigured;
 
@@ -157,54 +158,61 @@ export default function AiChatClient({
     []
   );
 
-  const persistThreadMessages = useCallback(
-    async (threadId: string, nextMessages: UIMessage[]) => {
-      if (nextMessages.length === 0) return;
-      const firstUser = nextMessages.find((m) => m.role === "user");
-      const title = firstUser
-        ? deriveThreadTitle(getMessageText(firstUser))
-        : "New chat";
-      const nowIso = new Date().toISOString();
-
-      let savedThread: LocalAiThread | null = null;
-      setThreads((prev) => {
-        const existing = prev.find((t) => t.id === threadId);
-        const updated: LocalAiThread = {
-          id: threadId,
-          userId: currentUser.userId,
-          title: existing?.title && existing.title !== "New chat" ? existing.title : title,
-          messages: nextMessages,
-          createdAt: existing?.createdAt ?? nowIso,
-          updatedAt: nowIso,
-        };
-        savedThread = updated;
-        const rest = prev.filter((t) => t.id !== threadId);
-        return [updated, ...rest];
+  // useChat({ id }) forwards callbacks to the latest render. Own each Chat
+  // instead, so even a late finish after stop() keeps its original thread.
+  const createChat = useCallback(
+    (thread?: LocalAiThread) => {
+      const id = thread?.id ?? createId();
+      const createdAt = thread?.createdAt ?? new Date().toISOString();
+      const chat = new Chat<UIMessage>({
+        id,
+        messages: thread?.messages,
+        transport,
+        onFinish: ({ messages }) => {
+          // A deleted chat or a signed-out session must not be restored.
+          if (!messages.length || chatsRef.current.get(id) !== chat) return;
+          const firstUser = messages.find((m) => m.role === "user");
+          const updated: LocalAiThread = {
+            id,
+            userId: currentUser.userId,
+            title: thread?.title && thread.title !== "New chat"
+              ? thread.title
+              : deriveThreadTitle(firstUser ? getMessageText(firstUser) : ""),
+            messages,
+            createdAt,
+            updatedAt: new Date().toISOString(),
+          };
+          setThreads((prev) => [updated, ...prev.filter((t) => t.id !== id)]);
+          void saveUserAiThread(updated);
+        },
       });
-
-      if (savedThread) {
-        await saveUserAiThread(savedThread);
-      }
+      return chat;
     },
-    [currentUser.userId]
+    [currentUser.userId, transport]
   );
 
+  const [chat, setChat] = useState(() => createChat());
   const {
+    id: activeThreadId,
     messages,
-    setMessages,
     sendMessage,
     regenerate,
     stop,
     status,
     error,
     clearError,
-  } = useChat({
-    id: activeThreadId,
-    transport,
-    onFinish: ({ messages: finalMessages }) => {
-      void persistThreadMessages(activeThreadIdRef.current, finalMessages);
-    },
-  });
+  } = useChat({ chat });
+
+  // Externally managed chats need explicit cleanup. Reuse a chat if the
+  // user switches back before its cancelled request has finished.
+  useEffect(() => {
+    const chats = chatsRef.current;
+    chats.set(chat.id, chat);
+    return () => {
+      void chat.stop();
+      if (!chat.messages.length) chats.delete(chat.id);
+    };
+  }, [chat]);
 
   const isStreaming = status === "streaming";
   const isSubmitted = status === "submitted";
@@ -229,24 +237,23 @@ export default function AiChatClient({
     setShowJump(false);
   }, []);
 
-  // Load saved local threads from browser IndexedDB (0 Neon storage)
+  // Hydrate once per account, independently of the selected Chat.
   useEffect(() => {
     let active = true;
+    const chats = chatsRef.current;
     void loadUserAiThreads(currentUser.userId).then((loaded) => {
       if (!active) return;
-      setThreads(loaded);
-      if (loaded[0]) {
-        setActiveThreadId(loaded[0].id);
-        activeThreadIdRef.current = loaded[0].id;
-        setMessages(loaded[0].messages);
-      }
+      const owned = loaded.filter((t) => t.userId === currentUser.userId);
+      setThreads(owned);
+      if (owned[0]) setChat(createChat(owned[0]));
       setHydrated(true);
       requestAnimationFrame(() => scrollToBottom("auto"));
     });
     return () => {
       active = false;
+      chats.clear();
     };
-  }, [currentUser.userId, setMessages, scrollToBottom]);
+  }, [currentUser.userId, createChat, scrollToBottom]);
 
   // Fetch initial daily quota from signed HTTP-only cookie
   useEffect(() => {
@@ -332,58 +339,34 @@ export default function AiChatClient({
     setShowJump(!isNear);
   }, []);
 
-  const startNewChat = () => {
-    if (isBusy) stop();
-    const freshId = createId();
-    setActiveThreadId(freshId);
-    activeThreadIdRef.current = freshId;
-    setMessages([]);
-    clearError();
-    setLocalError(null);
-    setMobileRailOpen(false);
-    composerRef.current?.focus();
-  };
-
-  const selectThread = (thread: LocalAiThread) => {
-    if (isBusy) stop();
-    setActiveThreadId(thread.id);
-    activeThreadIdRef.current = thread.id;
-    setMessages(thread.messages);
-    clearError();
+  const openThread = (thread?: LocalAiThread) => {
+    const next = thread && chatsRef.current.get(thread.id);
+    next?.clearError();
+    setChat(next ?? createChat(thread));
     setLocalError(null);
     setMobileRailOpen(false);
     nearBottomRef.current = true;
     requestAnimationFrame(() => scrollToBottom("auto"));
   };
 
+  const startNewChat = () => {
+    openThread();
+    composerRef.current?.focus();
+  };
+
   const handleDeleteThread = async (threadId: string) => {
-    if (isBusy && activeThreadId === threadId) stop();
-    setThreads((prev) => {
-      const next = prev.filter((t) => t.id !== threadId);
-      if (activeThreadId === threadId) {
-        if (next[0]) {
-          setActiveThreadId(next[0].id);
-          activeThreadIdRef.current = next[0].id;
-          setMessages(next[0].messages);
-        } else {
-          const freshId = createId();
-          setActiveThreadId(freshId);
-          activeThreadIdRef.current = freshId;
-          setMessages([]);
-        }
-      }
-      return next;
-    });
+    chatsRef.current.delete(threadId);
+    setThreads((prev) => prev.filter((t) => t.id !== threadId));
+    if (activeThreadId === threadId) {
+      openThread(threads.find((t) => t.id !== threadId));
+    }
     await deleteUserAiThread(currentUser.userId, threadId);
   };
 
   const handleClearAll = async () => {
-    if (isBusy) stop();
+    chatsRef.current.clear();
     setThreads([]);
-    const freshId = createId();
-    setActiveThreadId(freshId);
-    activeThreadIdRef.current = freshId;
-    setMessages([]);
+    openThread();
     setConfirmClearAll(false);
     await clearAllUserAiThreads(currentUser.userId);
   };
@@ -401,7 +384,7 @@ export default function AiChatClient({
   };
 
   const handleSend = async (promptOverride?: string) => {
-    if (!canPost || isBusy) return;
+    if (!hydrated || !canPost || isBusy) return;
 
     const raw = promptOverride ?? draft;
     const cleaned = normalizeChatInput(raw);
@@ -438,7 +421,7 @@ export default function AiChatClient({
 
   const displayError = localError ?? extractReadableError(error);
   const charsLeft = MAX_PROMPT_CHARS - draft.length;
-  const canSubmit = canPost && !isBusy && draft.trim().length > 0;
+  const canSubmit = hydrated && canPost && !isBusy && draft.trim().length > 0;
   const lastAssistantMsg = [...messages]
     .reverse()
     .find((m) => m.role === "assistant");
@@ -529,6 +512,7 @@ export default function AiChatClient({
             <button
               type="button"
               className="eb-new-room-btn"
+              disabled={!hydrated}
               onClick={startNewChat}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -560,7 +544,7 @@ export default function AiChatClient({
                 className="eb-find-input"
                 value={threadQuery}
                 onChange={(e) => setThreadQuery(e.target.value)}
-                placeholder="Find a chat…"
+                placeholder={placeholders.chatSearch}
                 aria-label="Find a local AI chat"
               />
               {threadQuery && (
@@ -602,7 +586,7 @@ export default function AiChatClient({
                       <button
                         type="button"
                         className="ai-thread-select"
-                        onClick={() => selectThread(t)}
+                        onClick={() => openThread(t)}
                       >
                         <span className="eb-room-link__name">{t.title}</span>
                       </button>
@@ -763,7 +747,7 @@ export default function AiChatClient({
                         <Suggestion
                           key={prompt}
                           suggestion={prompt}
-                          disabled={!canPost || isBusy}
+                          disabled={!hydrated || !canPost || isBusy}
                           onClick={(s) => void handleSend(s)}
                         />
                       ))}
@@ -975,9 +959,9 @@ export default function AiChatClient({
                       if (error) clearError();
                     }}
                     onKeyDown={handleComposerKeyDown}
-                    placeholder="Ask UniMe AI about coding, IoT, coursework, or UniMe…"
+                    placeholder={placeholders.aiPrompt}
                     aria-label="Prompt for UniMe AI"
-                    disabled={isBusy}
+                    disabled={!hydrated || isBusy}
                   />
 
                   <div className="eb-composer-bar">

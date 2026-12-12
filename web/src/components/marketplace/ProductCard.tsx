@@ -236,7 +236,8 @@ export default function ProductCard({
   priority?: boolean;
 }) {
   const href = `/marketplace/item/${product.slug}`;
-  const bestOffer = product.offers.find((o) => o.inStock) ?? product.offers[0];
+  const { bestOffer } = product;
+  const verified = bestOffer?.verificationState === "verified";
 
   return (
     <article className="mkt-pcard">
@@ -249,11 +250,11 @@ export default function ProductCard({
           <span className="mkt-pcard__cat">{product.categoryShortName}</span>
           <span className="mkt-pcard__stock">
             <span
-              className={`mkt-dot ${product.inStockCount > 0 ? "" : "mkt-dot--oos"}`}
+              className={`mkt-dot ${bestOffer?.inStock ? "" : "mkt-dot--oos"}`}
             />
-            {product.inStockCount > 0
-              ? `${product.inStockCount}/${product.offers.length} in stock`
-              : "Check stock"}
+            {bestOffer?.inStock == null
+              ? "Check stock"
+              : bestOffer.inStock ? "In stock" : "Out of stock"}
           </span>
         </div>
 
@@ -266,20 +267,14 @@ export default function ProductCard({
         <div className="mkt-pcard__footer">
           <div className="mkt-pcard__price-wrap">
             <span className="mkt-pcard__from">
-              {product.hasVerifiedOffers
-                ? bestOffer
-                  ? `Verified · ${bestOffer.vendorName}`
-                  : "Verified listing"
-                : bestOffer
-                  ? `Snapshot · ${bestOffer.vendorName}`
-                  : "Tracked price"}
+              {bestOffer
+                ? `${verified ? "Verified" : "Snapshot"} · ${bestOffer.vendorName}`
+                : "Tracked price"}
             </span>
             <strong className="mkt-pcard__price">
-              {product.hasVerifiedOffers && product.verifiedLowestPriceLkr !== null
-                ? formatLkr(product.verifiedLowestPriceLkr)
-                : product.lowestPriceLkr !== null
-                  ? `~${formatLkr(product.lowestPriceLkr)}`
-                  : "Price N/A"}
+              {bestOffer
+                ? `${verified ? "" : "~"}${formatLkr(bestOffer.priceLkr)}`
+                : "Price N/A"}
             </strong>
           </div>
 

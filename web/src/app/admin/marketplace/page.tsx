@@ -8,11 +8,11 @@ import {
   getMarketplaceCatalog,
 } from "@/lib/marketplace/queries";
 import {
-  addCatalogProductAction,
   deleteOfferAction,
   syncOfferPriceAction,
   upsertOfferAction,
 } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/marketplace";
 export const metadata = { title: "Tech Marketplace — Admin" };
@@ -87,7 +87,9 @@ export default async function AdminMarketplacePage({
         }}
       >
         <form
-          action={addCatalogProductAction}
+          action="/api/admin/marketplace/products"
+          method="post"
+          encType="multipart/form-data"
           className="admin-card"
           style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "10px" }}
         >
@@ -107,13 +109,13 @@ export default async function AdminMarketplacePage({
             <input
               name="name"
               required
-              placeholder="e.g. ESP32-S3 DevKitC-1 (N16R8)"
+              placeholder={placeholders.productName}
               className="admin-input"
             />
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px" }}>
             Brand (optional)
-            <input name="brand" placeholder="e.g. Espressif" className="admin-input" />
+            <input name="brand" placeholder={placeholders.brand} className="admin-input" />
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px" }}>
             Upload Product Image (stored in Cloudflare R2 · max 5 MB)
@@ -129,7 +131,7 @@ export default async function AdminMarketplacePage({
             <input
               name="imageUrl"
               type="url"
-              placeholder="https://example.com/product.webp"
+              placeholder={placeholders.imageUrl}
               className="admin-input"
             />
           </label>
@@ -138,13 +140,13 @@ export default async function AdminMarketplacePage({
             <input
               name="shortSpecs"
               required
-              placeholder="16MB Flash, 8MB PSRAM, Wi-Fi + BLE 5, Dual USB-C"
+              placeholder={placeholders.shortSpecs}
               className="admin-input"
             />
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px" }}>
             Tags (comma-separated)
-            <input name="tags" placeholder="esp32, iot, wifi, microcontroller" className="admin-input" />
+            <input name="tags" placeholder={placeholders.tags} className="admin-input" />
           </label>
           <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "13px" }}>
             <input type="checkbox" name="isPopular" defaultChecked />
@@ -189,7 +191,7 @@ export default async function AdminMarketplacePage({
               min={50}
               max={5000000}
               required
-              placeholder="1450"
+              placeholder={placeholders.priceLkr}
               className="admin-input"
             />
           </label>
@@ -199,7 +201,7 @@ export default async function AdminMarketplacePage({
               name="productUrl"
               type="url"
               required
-              placeholder="https://tronic.lk/product/esp32-devkit-v1"
+              placeholder={placeholders.productUrl}
               className="admin-input"
             />
           </label>
@@ -215,7 +217,7 @@ export default async function AdminMarketplacePage({
 
       <AdminTable
         headers={["Product", "Store", "Price (LKR)", "Status", "Checked", "Actions"]}
-        empty="No tracked store offers yet."
+        empty={totalOffers === 0 ? "No tracked store offers yet." : undefined}
       >
         {catalog.products.flatMap((product) =>
           product.offers.map((offer) => (
@@ -243,7 +245,7 @@ export default async function AdminMarketplacePage({
                 {formatLkr(offer.priceLkr)}
               </td>
               <td>
-                <Badge value={offer.inStock ? "in_stock" : "out_of_stock"} />{" "}
+                <Badge value={offer.inStock === null ? "stock_unknown" : offer.inStock ? "in_stock" : "out_of_stock"} />{" "}
                 <Badge value={offer.fetchStatus} />
               </td>
               <td style={{ fontSize: "12.5px", color: "var(--muted)" }}>

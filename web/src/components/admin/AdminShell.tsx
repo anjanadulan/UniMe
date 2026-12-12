@@ -8,6 +8,7 @@ import Brand from "@/components/Brand";
 import ProfileMenu, { type ProfileMenuIdentity } from "@/components/ProfileMenu";
 import { roadmap } from "@/lib/admin/roadmap";
 import AdminNotice from "./AdminNotice";
+import { placeholders } from "@/lib/placeholders";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -107,7 +108,7 @@ export default function AdminShell({ profile, pending, children }: {
         <div className="admin-drawer-inner">
           <button type="button" className="admin-icon admin-drawer-close" onClick={() => drawer.current?.close()} aria-label="Close navigation"><X size={20} /></button>
           <form className="admin-drawer-search" action="/admin/users" role="search" aria-label="Search all users" onSubmit={() => drawer.current?.close()}>
-            <Search size={16} aria-hidden /><input name="q" type="search" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" aria-label="Search all users" placeholder="Find a user…" maxLength={100} />
+            <Search size={16} aria-hidden /><input name="q" type="search" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" aria-label="Search all users" placeholder={placeholders.userSearch} maxLength={100} />
           </form>
           {navigation(() => drawer.current?.close())}
         </div>
@@ -126,7 +127,7 @@ export default function AdminShell({ profile, pending, children }: {
           </button>
           <div className="admin-crumb"><Link href="/admin">Admin</Link><span aria-hidden>/</span><b>{current}</b></div>
           <form className="admin-global-search" action="/admin/users" role="search" aria-label="Search all users">
-            <Search size={16} aria-hidden /><input ref={search} name="q" type="search" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" aria-label="Search all users" placeholder="Find a user…" maxLength={100} />
+            <Search size={16} aria-hidden /><input ref={search} name="q" type="search" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" aria-label="Search all users" placeholder={placeholders.userSearch} maxLength={100} />
             <kbd aria-hidden>Ctrl K</kbd>
           </form>
           <button type="button" className="admin-icon" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>

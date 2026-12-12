@@ -7,6 +7,7 @@ import type { EChartsOption } from "echarts";
 import Chart, { type PlotTheme } from "./Chart";
 import { AdminTable } from "./AdminData";
 import type { loadAnalytics } from "@/lib/admin/analytics";
+import { placeholders } from "@/lib/placeholders";
 
 type Overview = Awaited<ReturnType<typeof loadAnalytics>>;
 type Breakdown = { label: string; total: number };
@@ -59,7 +60,7 @@ export function UniversityChart({ campuses }: Pick<Overview, "campuses">) {
     <a className="admin-button" href="/api/admin/export?type=universities">Export CSV</a>
   </>}>
     <div className="admin-chart-filters">
-      <label>Search universities<input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      <label>Search universities<input value={search} placeholder={placeholders.universitySearch} onChange={(event) => setSearch(event.target.value)} /></label>
       <label>Sector<select value={kind} onChange={(event) => setKind(event.target.value)}>
         <option value="">All sectors</option><option>State</option><option>Private</option><option>Unclassified</option><option>Other</option>
       </select></label>

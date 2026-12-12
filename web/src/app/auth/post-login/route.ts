@@ -1,21 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuth, isAuthConfigured } from "@/lib/auth/auth";
+import { authStepPath, internalReturnPath } from "@/lib/auth/return-path";
 import { ensureUserProfileAndAutoVerify } from "@/lib/auth/verification";
 import { isRequiredProfileComplete } from "@/lib/validators/profile";
 
-function sanitizeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
-    return "/settings/profile";
-  }
-  return raw;
-}
-
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
-  const nextPath = sanitizeNextPath(request.nextUrl.searchParams.get("next"));
+  const nextPath = internalReturnPath(request.nextUrl.searchParams.get("next"));
+  const loginError = (error: string) =>
+    NextResponse.redirect(new URL(authStepPath("/login", nextPath, error), origin));
 
   if (!isAuthConfigured()) {
-    return NextResponse.redirect(`${origin}/login?error=auth_unconfigured`);
+    return loginError("auth_unconfigured");
   }
 
   const auth = getAuth();
@@ -24,7 +20,7 @@ export async function GET(request: NextRequest) {
   });
 
   if (!session?.user) {
-    return NextResponse.redirect(`${origin}/login?error=session_missing`);
+    return loginError("session_missing");
   }
 
   try {
@@ -35,16 +31,16 @@ export async function GET(request: NextRequest) {
       profile.accountStatus === "deleted"
     ) {
       await auth.api.signOut({ headers: request.headers });
-      return NextResponse.redirect(`${origin}/login?error=account_unavailable`);
+      return loginError("account_unavailable");
     }
 
     if (!profile.onboardingCompletedAt || !isRequiredProfileComplete(profile)) {
-      return NextResponse.redirect(`${origin}/onboarding`);
+      return NextResponse.redirect(new URL(authStepPath("/onboarding", nextPath), origin));
     }
 
-    return NextResponse.redirect(`${origin}${nextPath}`);
+    return NextResponse.redirect(new URL(nextPath ?? "/settings/profile", origin));
   } catch (err) {
     console.error("Failed to bootstrap profile after Google sign-in:", err);
-    return NextResponse.redirect(`${origin}/login?error=profile_sync_failed`);
+    return loginError("profile_sync_failed");
   }
 }

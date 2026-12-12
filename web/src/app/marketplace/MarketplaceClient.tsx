@@ -10,6 +10,8 @@ import type {
   MarketplaceProductDTO,
   MarketplaceVendorDTO,
 } from "@/lib/marketplace/queries";
+import { placeholders } from "@/lib/placeholders";
+import { matchProductCard } from "@/lib/marketplace/offers";
 
 type MarketplaceHubProps = {
   categories: MarketplaceCategoryDTO[];
@@ -39,18 +41,9 @@ export default function MarketplaceClient({
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return null;
-    return products.filter((product) => {
-      const hay = [
-        product.name,
-        product.brand ?? "",
-        product.shortSpecs,
-        product.categoryName,
-        ...product.tags,
-        ...product.offers.map((o) => o.vendorName),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
+    return products.flatMap((product) => {
+      const card = matchProductCard(product, { query: q, includeCategory: true });
+      return card ? [card] : [];
     });
   }, [query, products]);
 
@@ -90,7 +83,7 @@ export default function MarketplaceClient({
             enterKeyHint="search"
             className="mkt-input"
             style={{ paddingLeft: "40px" }}
-            placeholder="Search marketplace (ESP32, SSD, Arduino...)"
+            placeholder={placeholders.productSearch()}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search all marketplace items"

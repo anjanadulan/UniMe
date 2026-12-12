@@ -162,16 +162,19 @@ export default async function ContactPage() {
             <ShieldAlert size={18} style={{ color: "var(--action)" }} aria-hidden />
             <p className="mkt-eyebrow">Privacy, Verification &amp; Retailer Inquiries</p>
           </div>
-          <h2 className="mkt-section-title">Need account deletion or store feed integration?</h2>
+          <h2 className="mkt-section-title">Need to close an account or share a store feed?</h2>
           <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "var(--muted)" }}>
-            Students can delete their account and verification proof directly inside{" "}
+            Students can close their account in{" "}
             <Link
               href="/settings/profile"
               style={{ color: "var(--action)", fontWeight: 600, textDecoration: "underline" }}
             >
               Profile Settings
             </Link>
-            . Sri Lankan electronics and computer retailers who want to share accurate product feeds
+            . Closure disables access and removes your public profile, but it does not erase all
+            records. See the <Link href="/privacy">Privacy Policy</Link> for details. Never post
+            personal details or ID photos in public issues. Sri Lankan electronics and computer
+            retailers who want to share accurate product feeds
             or correct a listing can open a catalog ticket on{" "}
             <a
               href="https://github.com/anjanadulan/UniMe/issues"

@@ -20,6 +20,7 @@ import {
 import { requireAdminContext } from "@/lib/auth/admin";
 import AiCharts from "./AiCharts";
 import { manageAiQuota, updateAiSettings } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/ai";
 export const metadata = { title: "UniMe AI" };
@@ -309,6 +310,7 @@ export default async function AdminAiPage({
                   <input
                     type="number"
                     name="dailyLimit"
+                    placeholder={placeholders.dailyLimit}
                     min={5}
                     max={500}
                     required
@@ -320,6 +322,7 @@ export default async function AdminAiPage({
                   <input
                     type="number"
                     name="cooldownSec"
+                    placeholder={placeholders.cooldownSec}
                     min={1}
                     max={30}
                     required
@@ -334,7 +337,7 @@ export default async function AdminAiPage({
                   name="disabledMessage"
                   maxLength={240}
                   defaultValue={settings.disabledMessage ?? ""}
-                  placeholder="UniMe AI is temporarily paused for maintenance."
+                  placeholder={placeholders.disabledMessage}
                 />
               </label>
             </AdminForm>
@@ -356,7 +359,7 @@ export default async function AdminAiPage({
                   name="q"
                   defaultValue={keyword}
                   maxLength={100}
-                  placeholder="Name, email, or handle"
+                  placeholder={placeholders.userSearch}
                   required
                 />
               </label>
@@ -414,6 +417,7 @@ export default async function AdminAiPage({
                             <input
                               type="number"
                               name="dailyLimit"
+                              placeholder={placeholders.dailyLimit}
                               min={0}
                               max={500}
                               required
@@ -426,6 +430,7 @@ export default async function AdminAiPage({
                             Reason
                             <textarea
                               name="note"
+                              placeholder={placeholders.reason}
                               required
                               minLength={3}
                               maxLength={240}
@@ -481,6 +486,7 @@ export default async function AdminAiPage({
                             <input
                               type="number"
                               name="dailyLimit"
+                              placeholder={placeholders.dailyLimit}
                               min={0}
                               max={500}
                               required
@@ -491,6 +497,7 @@ export default async function AdminAiPage({
                             Reason
                             <textarea
                               name="note"
+                              placeholder={placeholders.reason}
                               required
                               minLength={3}
                               maxLength={240}
@@ -574,6 +581,7 @@ export default async function AdminAiPage({
                             <input
                               type="number"
                               name="dailyLimit"
+                              placeholder={placeholders.dailyLimit}
                               min={0}
                               max={500}
                               required
@@ -584,6 +592,7 @@ export default async function AdminAiPage({
                             Reason
                             <textarea
                               name="note"
+                              placeholder={placeholders.reason}
                               required
                               minLength={3}
                               maxLength={240}

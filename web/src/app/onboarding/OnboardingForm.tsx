@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  startTransition,
   useActionState,
   useEffect,
   useMemo,
@@ -18,7 +19,9 @@ import {
 import { ShapeProvider } from "@/lib/shape-context";
 import { SizeProvider } from "@/lib/size-context";
 import {
+  degreeProgramSchema,
   HANDLE_REGEX,
+  intakeYearSchema,
   RESERVED_HANDLES,
   normalizeHandle,
 } from "@/lib/validators/profile";
@@ -30,10 +33,12 @@ import {
   verifyUniEmailOtpAction,
   type UniEmailOtpState,
 } from "@/app/settings/profile/actions";
+import { placeholders } from "@/lib/placeholders";
 
 type OnboardingFormProps = {
   profile: UserProfile;
   universities: University[];
+  nextPath: string;
 };
 
 const POPULAR_UNI_SLUGS = ["uom", "uoc", "ucsc", "sliit", "nsbm", "nibm"];
@@ -50,6 +55,7 @@ const INITIAL_OTP_STATE: UniEmailOtpState = { ok: false, step: "form" };
 export default function OnboardingForm({
   profile,
   universities,
+  nextPath,
 }: OnboardingFormProps) {
   const alreadyVerified = profile.verificationStatus === "verified";
 
@@ -82,7 +88,8 @@ export default function OnboardingForm({
     } else if (profile.customUniversityName) {
       initial.university = {
         questionId: "university",
-        selectedIds: ["__more__"],
+        selectedIds: ["__other__"],
+        otherText: profile.customUniversityName.trim(),
       };
     }
     if (profile.degreeProgram?.trim()) {
@@ -188,7 +195,13 @@ export default function OnboardingForm({
   const resolvedUni = useMemo(() => {
     const pickedId = answers.university?.selectedIds?.[0] ?? "";
     if (pickedId && pickedId !== "__more__") {
-      return { universityId: pickedId, customUniversityName: "" };
+      return {
+        universityId: pickedId,
+        customUniversityName:
+          pickedId === "__other__"
+            ? (answers.university?.otherText ?? pickerCustomName).trim()
+            : "",
+      };
     }
     return {
       universityId: pickerUniId,
@@ -203,12 +216,37 @@ export default function OnboardingForm({
   );
 
   const questions = useMemo<AskUserQuestion[]>(() => {
-    const uniOptions = [
-      ...topUniversities.map((u) => ({
+    const quickUnis: Array<{ id: string; title: string; description?: string }> =
+      topUniversities.map((u) => ({
         id: u.id,
         title: u.name,
         description: u.shortName,
-      })),
+      }));
+
+    if (
+      pickerUniId &&
+      pickerUniId !== "__more__" &&
+      pickerUniId !== "__other__" &&
+      !quickUnis.some((u) => u.id === pickerUniId)
+    ) {
+      const chosen = universities.find((u) => u.id === pickerUniId);
+      if (chosen) {
+        quickUnis.unshift({
+          id: chosen.id,
+          title: chosen.name,
+          description: chosen.shortName,
+        });
+      }
+    } else if (pickerUniId === "__other__" && pickerCustomName.trim()) {
+      quickUnis.unshift({
+        id: "__other__",
+        title: pickerCustomName.trim(),
+        description: "Custom institute",
+      });
+    }
+
+    const uniOptions = [
+      ...quickUnis,
       {
         id: "__more__",
         title: "Search all 25+ campuses / Other…",
@@ -222,7 +260,7 @@ export default function OnboardingForm({
         title: "First, what should we call you?",
         freeText: true,
         freeTextMultiline: false,
-        freeTextPlaceholder: "e.g. Anjana Dulan",
+        freeTextPlaceholder: placeholders.displayName,
         skippable: false,
         nextLabel: "Next",
         freeTextValidate: (val) => {
@@ -237,7 +275,7 @@ export default function OnboardingForm({
         title: "Choose your public @username",
         freeText: true,
         freeTextMultiline: false,
-        freeTextPlaceholder: "e.g. anjana_dulan (lowercase, 3–24 chars)",
+        freeTextPlaceholder: placeholders.handle,
         skippable: false,
         nextLabel: "Next",
         freeTextValidate: (val) => {
@@ -269,7 +307,7 @@ export default function OnboardingForm({
         title: "What are you studying?",
         options: DEGREE_PRESETS,
         allowOther: true,
-        otherPlaceholder: "Type your exact degree program…",
+        otherPlaceholder: placeholders.degreeProgram,
         skippable: false,
         layout: "inline",
         chipPosition: "left",
@@ -279,24 +317,30 @@ export default function OnboardingForm({
         title: "Which intake year started your degree?",
         options: INTAKE_YEARS.map((y) => ({ id: y, title: `${y} intake` })),
         allowOther: true,
-        otherPlaceholder: "Another year (e.g. 2021)…",
+        otherPlaceholder: placeholders.intakeYear,
         skippable: true,
         chipPosition: "left",
       },
     ];
-  }, [topUniversities]);
+  }, [topUniversities, pickerUniId, pickerCustomName, universities]);
 
   const handleAnswersChange = (next: Record<string, AskUserAnswer>) => {
     setAnswers(next);
     setSaveError(null);
+    if (questionIndex !== 2 && next.university === answers.university) {
+      return;
+    }
     const uniChoice = next.university?.selectedIds?.[0];
-    if (uniChoice === "__more__") {
+    if (questionIndex === 2 && uniChoice === "__more__") {
       holdForMoreUniRef.current = true;
       setCustomPickerOpen(true);
-    } else if (uniChoice) {
+    } else if (uniChoice && uniChoice !== "__more__") {
       holdForMoreUniRef.current = false;
       setCustomPickerOpen(false);
       setPickerUniId(uniChoice);
+      if (uniChoice !== "__other__") {
+        setPickerCustomName("");
+      }
     }
   };
 
@@ -322,6 +366,17 @@ export default function OnboardingForm({
       setPickerError("Enter your institute name (at least 3 characters).");
       return;
     }
+    holdForMoreUniRef.current = false;
+    setAnswers((prev) => ({
+      ...prev,
+      university: {
+        questionId: "university",
+        selectedIds: [pickerUniId],
+        otherText:
+          pickerUniId === "__other__" ? pickerCustomName.trim() : undefined,
+        skipped: false,
+      },
+    }));
     setCustomPickerOpen(false);
     setQuestionIndex(3);
   };
@@ -337,7 +392,9 @@ export default function OnboardingForm({
     const effectiveUniId =
       uniIdChoice && uniIdChoice !== "__more__" ? uniIdChoice : pickerUniId;
     const effectiveCustomUni =
-      effectiveUniId === "__other__" ? pickerCustomName.trim() : "";
+      effectiveUniId === "__other__"
+        ? (finalAnswers.university?.otherText ?? pickerCustomName).trim()
+        : "";
 
     const degreeChoice =
       finalAnswers.degree?.selectedIds?.[0] ||
@@ -372,9 +429,16 @@ export default function OnboardingForm({
       setSaveError("Enter your university or institute name.");
       return;
     }
-    if (degreeChoice.length < 2) {
+    const degree = degreeProgramSchema.safeParse(degreeChoice);
+    if (!degree.success) {
       setQuestionIndex(3);
-      setSaveError("Tell us what degree you are studying.");
+      setSaveError(degree.error.issues[0].message);
+      return;
+    }
+    const year = intakeYearSchema.safeParse(yearChoice);
+    if (!year.success) {
+      setQuestionIndex(4);
+      setSaveError(year.error.issues[0].message);
       return;
     }
 
@@ -384,29 +448,27 @@ export default function OnboardingForm({
     fd.set("universityId", effectiveUniId);
     fd.set("customUniversityName", effectiveCustomUni);
     fd.set("degreeProgram", degreeChoice);
-    fd.set("intakeYear", yearChoice);
+    // Skipping a question is not a request to erase an existing year.
+    if (yearChoice) fd.set("intakeYear", yearChoice);
 
     setSavingProfile(true);
     try {
       const result = await saveQuickOnboardingAction({ ok: false }, fd);
       if (!result.ok) {
         setSavingProfile(false);
-        setSaveError(result.error ?? "Check your profile details and retry.");
-        if (result.fieldErrors?.displayName) setQuestionIndex(0);
-        else if (result.fieldErrors?.handle) setQuestionIndex(1);
-        else if (
-          result.fieldErrors?.universityId ||
-          result.fieldErrors?.customUniversityName
-        ) {
-          setQuestionIndex(2);
-        } else if (result.fieldErrors?.degreeProgram) {
-          setQuestionIndex(3);
-        }
+        const fields = result.fieldErrors ?? {};
+        const questionsByField = {
+          displayName: 0, handle: 1, universityId: 2, customUniversityName: 2,
+          degreeProgram: 3, intakeYear: 4,
+        };
+        const invalid = Object.entries(questionsByField).find(([field]) => fields[field]);
+        if (invalid) setQuestionIndex(invalid[1]);
+        setSaveError(invalid ? fields[invalid[0]] : result.error ?? "Check your profile details and retry.");
         return;
       }
 
       if (alreadyVerified) {
-        window.location.assign("/?welcome=1");
+        window.location.assign(nextPath);
         return;
       }
 
@@ -419,43 +481,66 @@ export default function OnboardingForm({
   };
 
   // Stage 3 — Optional Student Mail OTP Verification
-  const [otpRequestState, otpRequestAction, otpRequestPending] = useActionState(
-    requestUniEmailOtpAction,
-    INITIAL_OTP_STATE
-  );
-  const [otpVerifyState, otpVerifyAction, otpVerifyPending] = useActionState(
-    verifyUniEmailOtpAction,
+  // A single result owns the step, destination and errors. Resends must not
+  // resurrect the last verification failure or the old masked address.
+  const [otpState, otpAction, otpPending] = useActionState<UniEmailOtpState, FormData | null>(
+    async (previous, data) => {
+      if (!data) return INITIAL_OTP_STATE;
+      try {
+        return data.has("otp")
+          ? await verifyUniEmailOtpAction(previous, data)
+          : await requestUniEmailOtpAction(INITIAL_OTP_STATE, data);
+      } catch {
+        return {
+          ok: false,
+          step: previous.step,
+          maskedEmail: previous.maskedEmail,
+          error: "Could not reach the verification service. Please try again.",
+        };
+      }
+    },
     INITIAL_OTP_STATE
   );
   const [regNo, setRegNo] = useState("");
   const [uniEmail, setUniEmail] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
   const otpSlotRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const [otpEditMode, setOtpEditMode] = useState(false);
+  const otpFormRef = useRef<HTMLFormElement>(null);
+  const [edited, setEdited] = useState<Record<string, boolean>>({});
+  const otpSent = otpState.step === "otp_sent";
+  const errors = otpState.fieldErrors ?? {};
+  const regError = !edited.studentRegNo && errors.studentRegNo;
+  const emailError = !edited.uniEmail && errors.uniEmail;
+  const codeError = !edited.otp && errors.otp;
 
-  const otpSent =
-    !otpEditMode &&
-    (otpRequestState.step === "otp_sent" || otpVerifyState.step === "otp_sent") &&
-    otpVerifyState.step !== "verified";
-
-  useEffect(() => {
-    if (otpRequestState.step === "otp_sent") {
-      setOtpEditMode(false);
-      setOtpDigits(["", "", "", "", "", ""]);
-      requestAnimationFrame(() => otpSlotRefs.current[0]?.focus());
-    }
-  }, [otpRequestState]);
+  const resetVerification = () => {
+    startTransition(() => otpAction(null));
+  };
 
   useEffect(() => {
-    if (otpVerifyState.step === "verified") {
-      const timer = setTimeout(() => {
-        window.location.assign("/?welcome=1");
-      }, 650);
+    setEdited({});
+    setOtpDigits(["", "", "", "", "", ""]);
+    if (otpState.step === "verified") {
+      const timer = setTimeout(() => window.location.assign(nextPath), 650);
       return () => clearTimeout(timer);
     }
-  }, [otpVerifyState.step]);
+    if (otpState.step === "otp_sent") {
+      otpSlotRefs.current[0]?.focus();
+      return;
+    }
+    const fields = otpState.fieldErrors;
+    const selector = fields?.universityId
+      ? "[data-change-campus]"
+      : fields?.studentRegNo
+        ? '[name="studentRegNo"]'
+        : fields?.uniEmail
+          ? '[name="uniEmail"]'
+          : '[role="alert"]';
+    otpFormRef.current?.querySelector<HTMLElement>(selector)?.focus();
+  }, [otpState, nextPath]);
 
   const handleOtpSlotChange = (idx: number, raw: string) => {
+    if (codeError) setEdited({ otp: true });
     const clean = raw.replace(/\D/g, "");
     if (!clean) {
       setOtpDigits((prev) => {
@@ -499,7 +584,8 @@ export default function OnboardingForm({
           : "Verify instantly with your campus mailbox, or skip and finish anytime in settings."
       }
       onStageClick={(target) => {
-        if (target === 2 && stage === 3 && !otpVerifyPending) {
+        if (target === 2 && stage === 3 && !otpPending && otpState.step !== "verified") {
+          resetVerification();
           setStage(2);
         }
       }}
@@ -527,8 +613,13 @@ export default function OnboardingForm({
                   type="button"
                   className="onboard-text-link"
                   onClick={() => {
+                    holdForMoreUniRef.current = false;
+                    setPickerError(null);
                     setCustomPickerOpen(false);
                     setAnswers((prev) => {
+                      if (prev.university?.selectedIds?.[0] !== "__more__") {
+                        return prev;
+                      }
                       const next = { ...prev };
                       delete next.university;
                       return next;
@@ -556,7 +647,7 @@ export default function OnboardingForm({
                     setPickerError(null);
                   }}
                   options={universityOptions}
-                  placeholder="Search all 25+ campuses…"
+                  placeholder={placeholders.university}
                   searchable
                 />
               </div>
@@ -566,12 +657,18 @@ export default function OnboardingForm({
                   <span>Institute name *</span>
                   <input
                     type="text"
-                    placeholder="e.g. Sri Lanka Institute of Advanced Technological Education"
+                    placeholder={placeholders.universityName}
                     maxLength={120}
                     value={pickerCustomName}
                     onChange={(e) => {
                       setPickerCustomName(e.target.value);
                       setPickerError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        confirmCustomPicker();
+                      }
                     }}
                   />
                 </label>
@@ -642,53 +739,55 @@ export default function OnboardingForm({
           <div className="auth-form-head">
             <p className="eyebrow">Step 3 of 3 · Student verification</p>
             <h1 className="auth-form-title">
-              {otpVerifyState.step === "verified"
+              {otpState.step === "verified"
                 ? "Student email verified!"
                 : "Verify your student status"}
             </h1>
           </div>
 
-          {otpVerifyState.step === "verified" ? (
+          {otpState.step === "verified" ? (
             <div className="onboard-verify-done">
               <span className="onboard-verify-done__icon" aria-hidden="true">
                 <Check size={24} strokeWidth={2.5} />
               </span>
               <p className="account-lead" style={{ textAlign: "center" }}>
                 Your Verified Student badge, Campus Chat, and UniMe AI are now
-                unlocked. Taking you home…
+                unlocked. Continuing…
               </p>
             </div>
           ) : canVerifyByEmail && resolvedUniversityRecord ? (
             otpSent ? (
-              <form action={otpVerifyAction} className="auth-form">
+              <form ref={otpFormRef} action={otpAction} className="auth-form">
                 <div className="onboard-otp-dest">
                   <Mail size={16} aria-hidden="true" />
                   <span>
                     Code sent to{" "}
-                    <strong>
-                      {otpVerifyState.maskedEmail ??
-                        otpRequestState.maskedEmail ??
-                        uniEmail}
-                    </strong>
+                    <strong>{otpState.maskedEmail ?? uniEmail}</strong>
                   </span>
                   <button
                     type="button"
                     className="onboard-text-link"
-                    onClick={() => setOtpEditMode(true)}
+                    disabled={otpPending}
+                    onClick={resetVerification}
                   >
                     Change
                   </button>
                 </div>
 
-                {(otpVerifyState.error || otpRequestState.error) && (
+                {otpState.error && (
                   <div className="account-alert account-alert--error" role="alert">
-                    {otpVerifyState.error ?? otpRequestState.error}
+                    {otpState.error}
                   </div>
                 )}
 
                 <input type="hidden" name="otp" value={otpDigits.join("")} />
 
-                <div className="onboard-otp-slots" role="group" aria-label="6-digit code">
+                <div
+                  className="onboard-otp-slots verify-otp-group"
+                  data-invalid={codeError ? "true" : undefined}
+                  role="group"
+                  aria-label="6-digit code"
+                >
                   {otpDigits.map((d, i) => (
                     <input
                       key={i}
@@ -700,35 +799,42 @@ export default function OnboardingForm({
                       autoComplete={i === 0 ? "one-time-code" : "off"}
                       maxLength={6}
                       value={d}
-                      placeholder="•"
+                      placeholder={placeholders.otpDigit}
                       onChange={(e) => handleOtpSlotChange(i, e.target.value)}
                       onFocus={(e) => e.currentTarget.select()}
                       className="verify-otp-slot"
                       data-filled={d ? "true" : undefined}
-                      disabled={otpVerifyPending}
+                      disabled={otpPending}
                       aria-label={`Digit ${i + 1}`}
+                      aria-invalid={Boolean(codeError) || undefined}
+                      aria-describedby={codeError ? "onboard-code-error" : undefined}
                     />
                   ))}
                 </div>
+                {codeError && (
+                  <small id="onboard-code-error" className="account-field__error" role="alert">
+                    {codeError}
+                  </small>
+                )}
 
                 <button
                   type="submit"
                   className="btn btn--primary auth-submit"
-                  disabled={otpVerifyPending || otpDigits.join("").length < 6}
+                  disabled={otpPending || otpDigits.join("").length < 6}
                 >
-                  {otpVerifyPending ? "Verifying…" : "Verify & go home"}
+                  {otpPending ? "Verifying…" : "Verify & continue"}
                 </button>
 
                 <button
                   type="button"
                   className="onboard-skip-btn"
-                  onClick={() => window.location.assign("/?welcome=1")}
+                  onClick={() => window.location.assign(nextPath)}
                 >
-                  Skip for now &amp; go home
+                  Skip for now &amp; continue
                 </button>
               </form>
             ) : (
-              <form action={otpRequestAction} className="auth-form">
+              <form ref={otpFormRef} action={otpAction} className="auth-form">
                 <input
                   type="hidden"
                   name="universityId"
@@ -746,13 +852,33 @@ export default function OnboardingForm({
                   </span>
                 </div>
 
-                {otpRequestState.error && (
-                  <div className="account-alert account-alert--error" role="alert">
-                    {otpRequestState.error}
+                {errors.universityId && (
+                  <div className="account-alert account-alert--error">
+                    <span id="onboard-campus-error" role="alert">{errors.universityId}</span>{" "}
+                    <button
+                      type="button"
+                      className="onboard-text-link"
+                      data-change-campus
+                      aria-describedby="onboard-campus-error"
+                      disabled={otpPending}
+                      onClick={() => {
+                        resetVerification();
+                        setQuestionIndex(2);
+                        setStage(2);
+                      }}
+                    >
+                      Change university
+                    </button>
                   </div>
                 )}
 
-                <label className="auth-field">
+                {otpState.error && !otpState.fieldErrors && (
+                  <div className="account-alert account-alert--error" role="alert" tabIndex={-1}>
+                    {otpState.error}
+                  </div>
+                )}
+
+                <label className="auth-field" data-state={regError ? "invalid" : undefined}>
                   <span className="auth-field__label">
                     Student registration / index no
                   </span>
@@ -763,16 +889,27 @@ export default function OnboardingForm({
                       required
                       minLength={3}
                       maxLength={40}
-                      placeholder="e.g. COHNDSE261F-022"
+                      placeholder={placeholders.studentRegNo}
                       value={regNo}
-                      onChange={(e) => setRegNo(e.target.value)}
+                      onChange={(e) => {
+                        setRegNo(e.target.value);
+                        if (regError) setEdited((prev) => ({ ...prev, studentRegNo: true }));
+                      }}
+                      disabled={otpPending}
+                      aria-invalid={Boolean(regError) || undefined}
+                      aria-describedby={regError ? "onboard-reg-error" : undefined}
                       autoCapitalize="characters"
                       autoCorrect="off"
                     />
                   </div>
                 </label>
+                {regError && (
+                  <small id="onboard-reg-error" className="account-field__error" role="alert">
+                    {regError}
+                  </small>
+                )}
 
-                <label className="auth-field">
+                <label className="auth-field" data-state={emailError ? "invalid" : undefined}>
                   <span className="auth-field__label">University student email</span>
                   <div className="auth-field__row">
                     <input
@@ -780,25 +917,36 @@ export default function OnboardingForm({
                       name="uniEmail"
                       required
                       maxLength={160}
-                      placeholder={`your_index@${resolvedUniversityRecord.allowedEmailDomains[0]}`}
+                      placeholder={placeholders.universityEmail(resolvedUniversityRecord.allowedEmailDomains[0])}
                       value={uniEmail}
-                      onChange={(e) => setUniEmail(e.target.value)}
+                      onChange={(e) => {
+                        setUniEmail(e.target.value);
+                        if (emailError) setEdited((prev) => ({ ...prev, uniEmail: true }));
+                      }}
+                      disabled={otpPending}
+                      aria-invalid={Boolean(emailError) || undefined}
+                      aria-describedby={emailError ? "onboard-email-error" : undefined}
                     />
                   </div>
                 </label>
+                {emailError && (
+                  <small id="onboard-email-error" className="account-field__error" role="alert">
+                    {emailError}
+                  </small>
+                )}
 
                 <button
                   type="submit"
                   className="btn btn--primary auth-submit"
-                  disabled={otpRequestPending}
+                  disabled={otpPending}
                 >
-                  {otpRequestPending ? "Sending code…" : "Send 6-digit code"}
+                  {otpPending ? "Sending code…" : "Send 6-digit code"}
                 </button>
 
                 <button
                   type="button"
                   className="onboard-skip-btn"
-                  onClick={() => window.location.assign("/?welcome=1")}
+                  onClick={() => window.location.assign(nextPath)}
                 >
                   Skip for now — verify later in Settings
                 </button>
@@ -813,7 +961,7 @@ export default function OnboardingForm({
               <button
                 type="button"
                 className="btn btn--primary auth-submit"
-                onClick={() => window.location.assign("/?welcome=1")}
+                onClick={() => window.location.assign(nextPath)}
               >
                 <span>Finish &amp; explore UniMe</span>
                 <ArrowRight size={16} aria-hidden="true" />

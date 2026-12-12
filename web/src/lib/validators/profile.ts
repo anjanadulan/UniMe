@@ -82,6 +82,26 @@ export const handleSchema = z
     message: "That username is reserved.",
   });
 
+export const facultySchema = z
+  .string()
+  .trim()
+  .max(80, "Faculty must be at most 80 characters.");
+
+export const degreeProgramSchema = z
+  .string()
+  .trim()
+  .min(2, "Enter your degree program.")
+  .max(100, "Degree program must be at most 100 characters.");
+
+export const intakeYearSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => !val || (/^\d{4}$/.test(val) && Number(val) >= 2015 && Number(val) <= 2040),
+    { message: "Intake year must be between 2015 and 2040." }
+  )
+  .transform((val) => (val ? Number(val) : null));
+
 export const onboardingSchema = z
   .object({
     handle: handleSchema,
@@ -97,27 +117,9 @@ export const onboardingSchema = z
       .max(120, "University name must be at most 120 characters.")
       .optional()
       .default(""),
-    faculty: z
-      .string()
-      .trim()
-      .max(80, "Faculty must be at most 80 characters.")
-      .optional()
-      .default(""),
-    degreeProgram: z
-      .string()
-      .trim()
-      .min(2, "Enter your degree program.")
-      .max(100, "Degree program must be at most 100 characters."),
-    intakeYear: z
-      .string()
-      .trim()
-      .optional()
-      .default("")
-      .transform((val) => (val ? Number.parseInt(val, 10) : null))
-      .refine(
-        (val) => val === null || (Number.isInteger(val) && val >= 2015 && val <= 2040),
-        { message: "Intake year must be between 2015 and 2040." }
-      ),
+    faculty: facultySchema.optional().default(""),
+    degreeProgram: degreeProgramSchema,
+    intakeYear: intakeYearSchema.optional().default(null),
     bio: z
       .string()
       .trim()
@@ -341,12 +343,11 @@ export function getMissingRequiredProfileFields(
 
   const hasUniversityId = Boolean(profile.universityId?.trim());
   const customUni = (profile.customUniversityName ?? "").trim();
-  if (!hasUniversityId && customUni.length < 3) {
+  if (!hasUniversityId && (customUni.length < 3 || customUni.length > 120)) {
     missing.push("universityId");
   }
 
-  const degree = (profile.degreeProgram ?? "").trim();
-  if (degree.length < 2 || degree.length > 100) {
+  if (!degreeProgramSchema.safeParse(profile.degreeProgram).success) {
     missing.push("degreeProgram");
   }
 
@@ -393,11 +394,9 @@ export function validateRequiredProfileFields(input: {
     fieldErrors.universityId = "Invalid university selection.";
   }
 
-  const cleanDegree = input.degreeProgram.trim();
-  if (cleanDegree.length < 2) {
-    fieldErrors.degreeProgram = "Enter your degree program.";
-  } else if (cleanDegree.length > 100) {
-    fieldErrors.degreeProgram = "Degree program must be at most 100 characters.";
+  const degree = degreeProgramSchema.safeParse(input.degreeProgram);
+  if (!degree.success) {
+    fieldErrors.degreeProgram = degree.error.issues[0].message;
   }
 
   return fieldErrors;

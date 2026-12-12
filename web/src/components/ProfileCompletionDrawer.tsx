@@ -15,6 +15,7 @@ import { authClient } from "@/lib/auth/client";
 import { DEGREE_SUGGESTIONS } from "@/lib/data/academics";
 import { shakeElements } from "@/lib/motion/shake";
 import { validateRequiredProfileFields } from "@/lib/validators/profile";
+import { placeholders } from "@/lib/placeholders";
 
 type NavProfilePayload = {
   handle: string | null;
@@ -435,7 +436,7 @@ export default function ProfileCompletionDrawer() {
                 maxLength={24}
                 autoCapitalize="none"
                 autoCorrect="off"
-                placeholder="your_username"
+                placeholder={placeholders.handle}
                 aria-invalid={
                   Boolean(fieldErrors.handle || handleStatus.available === false) ||
                   undefined
@@ -482,7 +483,7 @@ export default function ProfileCompletionDrawer() {
                 clearFieldError("displayName");
                 setGuardBanner(null);
               }}
-              placeholder="Your name"
+              placeholder={placeholders.displayName}
             />
             {fieldErrors.displayName && (
               <small className="account-field__error">{fieldErrors.displayName}</small>
@@ -506,7 +507,7 @@ export default function ProfileCompletionDrawer() {
                 setGuardBanner(null);
               }}
               options={universityOptions}
-              placeholder="Select your university or institute"
+              placeholder={placeholders.university}
               searchable
               required
               invalid={Boolean(fieldErrors.universityId)}
@@ -538,7 +539,7 @@ export default function ProfileCompletionDrawer() {
                   clearFieldError("customUniversityName");
                   setGuardBanner(null);
                 }}
-                placeholder="e.g. Sri Lanka Technological Campus"
+                placeholder={placeholders.universityName}
               />
               {fieldErrors.customUniversityName && (
                 <small className="account-field__error">
@@ -565,7 +566,7 @@ export default function ProfileCompletionDrawer() {
               }}
               required
               ariaInvalid={Boolean(fieldErrors.degreeProgram)}
-              placeholder="e.g. BSc (Hons) in IT"
+              placeholder={placeholders.degreeProgram}
               suggestions={DEGREE_SUGGESTIONS}
             />
             {fieldErrors.degreeProgram && (

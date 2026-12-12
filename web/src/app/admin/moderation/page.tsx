@@ -9,6 +9,7 @@ import { PAGE_SIZE } from "@/lib/admin/queries";
 import { pageNumber, searchPattern, searchText } from "@/lib/admin/validators";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { moderateUser } from "./actions";
+import { placeholders } from "@/lib/placeholders";
 
 const path = "/admin/moderation";
 const time = new Intl.DateTimeFormat("en-LK", { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" });
@@ -56,7 +57,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
       <section className="admin-panel">
         <h2>Moderate an account</h2>
         <form className="admin-filters" action={path}>
-          <label>Find a user<input name="user" maxLength={100} defaultValue={userQuery} placeholder="Name, email, or handle" required /></label>
+          <label>Find a user<input name="user" maxLength={100} defaultValue={userQuery} placeholder={placeholders.userSearch} required /></label>
           <div><button className="admin-button admin-button--primary">Find users</button></div>
         </form>
         {userQuery && <AdminTable headers={["User", "Current status", "Actions"]} empty={!users.length ? "No eligible users match." : undefined}>
@@ -71,7 +72,7 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
                   {status !== "active" && <option value="active">Restore access</option>}
                 </select></label>
                 <label>Expires at (optional, Sri Lanka time)<input type="datetime-local" name="expiresAt" /></label>
-                <label>Reason<textarea name="reason" required minLength={3} maxLength={240} /></label>
+                <label>Reason<textarea name="reason" placeholder={placeholders.reason} required minLength={3} maxLength={240} /></label>
               </AdminForm>
             </AdminDialog></td>
           </tr>)}
@@ -83,8 +84,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
           <label>Action<select name="action" defaultValue={action}><option value="">All actions</option>
             {kinds.map((kind) => <option key={kind.action} value={kind.action}>{kind.action.replaceAll("_", " ")}</option>)}
           </select></label>
-          <label>Actor<input name="actor" defaultValue={actorQuery} maxLength={100} /></label>
-          <label>Target<input name="target" defaultValue={targetQuery} maxLength={100} /></label>
+          <label>Actor<input name="actor" placeholder={placeholders.accountSearch} defaultValue={actorQuery} maxLength={100} /></label>
+          <label>Target<input name="target" placeholder={placeholders.accountSearch} defaultValue={targetQuery} maxLength={100} /></label>
           <label>From<input name="from" type="date" defaultValue={params.from} /></label>
           <label>Through<input name="until" type="date" defaultValue={params.until} /></label>
           <div className="admin-actions"><button className="admin-button admin-button--primary">Filter</button><Link className="admin-button" href={path}>Reset</Link></div>
